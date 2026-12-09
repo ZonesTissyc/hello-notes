@@ -1,0 +1,22 @@
+#!/bin/sh
+# 阻止直接提交到 main / master。
+# 合并提交（存在 MERGE_HEAD）放行；确需直接提交时用 ALLOW_MAIN_COMMIT=1。
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+git_dir=$(git rev-parse --git-dir 2>/dev/null)
+
+case "$branch" in
+  main|master)
+    [ -f "$git_dir/MERGE_HEAD" ] && exit 0
+    [ "${ALLOW_MAIN_COMMIT:-0}" = "1" ] && exit 0
+
+    printf '\n[拒绝] 当前在 %s 分支，不允许直接提交。\n\n' "$branch" >&2
+    printf '  1. 新建分支：git switch -c <type>/<简短说明>\n' >&2
+    printf '  2. 在分支上提交，验证构建后再合并回 %s\n' "$branch" >&2
+    printf '  详见 CONTRIBUTING.md\n\n' >&2
+    printf '  确需直接提交：ALLOW_MAIN_COMMIT=1 git commit ...\n\n' >&2
+    exit 1
+    ;;
+esac
+
+exit 0
