@@ -7,7 +7,7 @@ subject=$(head -n 1 "$msg_file")
 
 # 自动生成的消息放行
 case "$subject" in
-  "Merge "*|"合并 "*|"Revert "*|"fixup! "*|"squash! "*|"Initial commit"*)
+  "Merge "*|"合并"*|"Revert "*|"fixup! "*|"squash! "*|"Initial commit"*)
     exit 0
     ;;
 esac
