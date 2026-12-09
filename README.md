@@ -76,6 +76,18 @@ Remove-Item -Recurse -Force hello-algo/.git
 - `temp/` 供 agent 存放临时文件，完全忽略，也不要在里面留需要长期保留的东西。
 - 搭建过程中需要写的缓存工具、一次性测试脚本，直接放在本文件夹下（或对应子目录），不要塞进 agent 工具自身的 work 目录。
 
+## 贡献与提交规范
+
+改动**不允许直接提交到 `main`**：先建分支（`<type>/<说明>`），在分支上提交，构建通过后再合并。
+
+提交信息采用 `<type>(<scope>): <subject>`，type 取值 `content` `site` `feat` `fix` `docs` `style` `refactor` `build` `ci` `chore` `revert`。完整规则、示例与钩子说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+克隆后启用仓库自带的钩子（会拦住 main 上的直接提交与不合规的提交信息）：
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## 致谢
 
 站点结构、交互与行文风格参考 [hello-algo](https://github.com/krahets/hello-algo)（MIT License）。
