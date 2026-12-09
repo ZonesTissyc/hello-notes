@@ -31,6 +31,15 @@ case "$subject" in
     ;;
 esac
 
+# 除 type/scope 关键字外必须用中文
+if ! printf '%s' "$subject" | LC_ALL=C grep -q '[^ -~]'; then
+  printf '\n[拒绝] 提交信息请用中文：\n  %s\n\n' "$subject" >&2
+  printf '  type 与 scope 保留英文，其余部分写中文。\n' >&2
+  printf '  示例：content(ch2): 补充 NW 回溯路径的手算示例\n' >&2
+  printf '  详见 CONTRIBUTING.md\n\n' >&2
+  exit 1
+fi
+
 length=$(printf '%s' "$subject" | wc -m | tr -d ' ')
 if [ "$length" -gt 72 ]; then
   printf '\n[提示] 标题 %s 字符，建议压缩到 72 以内，细节写进正文。\n\n' "$length" >&2
