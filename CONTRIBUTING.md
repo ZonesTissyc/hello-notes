@@ -172,7 +172,7 @@ cd web
 | 钩子 | 作用 |
 |---|---|
 | `pre-commit` | 在 `main`/`master` 上拒绝提交；合并提交（存在 `MERGE_HEAD`）放行 |
-| `commit-msg` | 校验 `<type>(<scope>): <subject>` 格式、结尾句号、标题长度 |
+| `commit-msg` | 校验 `<type>(<scope>): <subject>` 格式、是否为中文、结尾句号、标题长度 |
 
 克隆后执行一次启用（仅当前仓库有效）：
 
