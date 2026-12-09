@@ -1,0 +1,30 @@
+# ---------- agent 临时工作区（保留目录占位） ----------
+/temp/*
+!/temp/.gitkeep
+
+# ---------- 第三方对标项目：按需浅克隆，不入库 ----------
+/hello-algo/*
+!/hello-algo/.gitkeep
+
+# ---------- 参考教材：只追踪 md 说明与占位文件 ----------
+/reference/**
+!/reference/**/
+!/reference/**/*.md
+!/reference/**/.gitkeep
+
+# ---------- Python / 构建产物 ----------
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+site/
+
+# ---------- 编辑器与系统文件 ----------
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 日志与临时文件 ----------
+*.log
+*.tmp

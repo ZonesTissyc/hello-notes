@@ -1,0 +1,50 @@
+[project]
+site_name = "生物信息学"
+site_description = "从测序和生物数据库到双序列比对的生物信息学教程"
+use_directory_urls = false
+extra_css = ["assets/alignment.css"]
+extra_javascript = ["assets/alignment.js"]
+nav = [
+  { "生物信息学" = [
+    { "第0章　绪论" = [
+      { "0.1　生物信息学基础" = "index.md" },
+      { "0.2　HGP 与 ENCODE" = "genome-projects.md" },
+      { "0.3　研究问题与方法" = "bioinformatics-methods.md" },
+      { "0.4　DNA 测序技术" = "sequencing.md" },
+    ] },
+    { "第1章　数据库" = [
+      { "1.1　生物数据库基础" = "databases.md" },
+      { "1.2　核酸记录与序列格式" = "nucleotide-databases.md" },
+      { "1.3　基因组、读段与变异" = "genomic-databases.md" },
+      { "1.4　蛋白质与结构数据库" = "protein-databases.md" },
+      { "1.5　通路与文献检索" = "pathways-literature.md" },
+      { "1.6　数据存储与交换格式" = "database-formats.md" },
+      { "1.7　Entrez 综合检索" = "entrez-search.md" },
+    ] },
+    { "第2章　双序列比对" = [
+      { "2.1　双序列比对基础" = "alignment.md" },
+      { "2.2　比对评分规则" = "scoring.md" },
+      { "2.3　全局比对（NW）" = "algorithms.md" },
+      { "2.4　局部比对（SW）" = "local.md" },
+      { "2.5　比对实验" = "lab.md" },
+      { "2.6　算法实现" = "implementation.md" },
+    ] },
+  ] },
+]
+
+[project.theme]
+language = "zh"
+font = false
+features = ["content.code.copy", "navigation.footer", "toc.follow"]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "teal"
+accent = "teal"
+toggle = { icon = "material/brightness-7", name = "切换到深色模式" }
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "teal"
+accent = "teal"
+toggle = { icon = "material/brightness-4", name = "切换到浅色模式" }
