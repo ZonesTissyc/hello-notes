@@ -44,6 +44,26 @@
 
 只有第一行（`subject`）是必需的，`scope`、`body`、`footer` 按需添加。
 
+### 语言：一律中文
+
+提交信息用中文写，标题和正文都是。`type` 与 `scope` 是给机器检索的标识符，保留英文小写；除此之外不写英文句子，也不写中英混排的半截话。
+
+```
+content(ch2): 补充 NW 回溯路径的手算示例          ✓
+content(ch2): add NW traceback example            ✗ 全英文
+content(ch2): 添加 NW traceback 的手算示例         ✗ 关键字以外的英文
+```
+
+代码标识符、文件名、命令、链接可以原样写，例如 `fix(align): dp 数组越界时回退到 0`、`docs(repo): 补 preview.ps1 的 -Port 用法`。
+
+同理，合并提交也用中文，不用 Git 默认的 `Merge branch 'xxx'`：
+
+```bash
+git merge --no-ff -m "合并分支 content/ch2-scoring" content/ch2-scoring
+```
+
+在 GitHub 上点 *Merge pull request* 时，把默认的英文标题改成中文说明。
+
 ### type
 
 | type | 含义 | 典型内容 |
@@ -79,14 +99,14 @@
 
 ### subject
 
-- 用中文写，说清「做了什么」，动宾结构；
+- 中文，说清「做了什么」，动宾结构；
 - 不超过 50 字（钩子超过 72 字会警告）；
 - **不加句号**，中英文句号都不加；
 - 不以 `update`、`修改`、`fix` 之类的空词充当整句。
 
 ### body
 
-需要解释时再写，回答三件事：为什么改、怎么改、影响哪些页面。每行 72 字符内换行。正文可以用全角标点。
+需要解释时再写，同样用中文，回答三件事：为什么改、怎么改、影响哪些页面。每行 72 字符内换行。正文可以用全角标点。
 
 ### footer
 
@@ -152,7 +172,7 @@ cd web
 | 钩子 | 作用 |
 |---|---|
 | `pre-commit` | 在 `main`/`master` 上拒绝提交；合并提交（存在 `MERGE_HEAD`）放行 |
-| `commit-msg` | 校验 `<type>(<scope>): <subject>` 格式、结尾句号、标题长度 |
+| `commit-msg` | 校验 `<type>(<scope>): <subject>` 格式、是否为中文、结尾句号、标题长度 |
 
 克隆后执行一次启用（仅当前仓库有效）：
 
