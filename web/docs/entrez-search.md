@@ -1,3 +1,7 @@
+---
+comment_id: bioinformatics-entrez-search
+---
+
 # 1.7　Entrez 综合检索
 
 在网站上直接搜 `TRPV1`，会同时看见基因、核酸、蛋白质和文献。你的任务可能是找人类基因的一个转录本及其翻译产物，再判断找到的三维结构能不能与它放在同一个报告里。先选数据库、再用字段缩小范围、最后跟链接换到另一种记录，能回答这几个问题。这正是 **Entrez** 综合检索的用途。[NCBI E-utilities 介绍](https://www.ncbi.nlm.nih.gov/books/NBK25497/)

@@ -1,0 +1,11 @@
+{% if page and page.meta.comments != false %}
+<section class="article-comments" aria-labelledby="discussion"
+         data-comment-id="{{ page.meta.comment_id | default(page.url, true) | e }}">
+  <h2 id="discussion">讨论与交流</h2>
+  <p>欢迎提问、勘误或分享你的理解。可以直接用昵称参与讨论，邮箱选填。</p>
+  <div class="comments-thread" aria-label="文章评论"></div>
+  <p class="comments-status" role="status">正在加载评论…</p>
+  <noscript>请启用 JavaScript 查看评论。</noscript>
+</section>
+<script type="module" src="{{ 'assets/comments.js' | url }}"></script>
+{% endif %}
