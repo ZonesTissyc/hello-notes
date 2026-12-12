@@ -1,3 +1,7 @@
+---
+comment_id: bioinformatics-genome-projects
+---
+
 # 0.2　HGP 与 ENCODE
 
 想知道一段人类 DNA 在哪个位置，首先得有一份大家都能使用的参考序列。**人类基因组计划（Human Genome Project，HGP）**从 1990 年启动，到 2003 年宣布完成。研究人员在 2001 年发表了人类基因组草图，随后继续补足和校正。计划还推动了遗传图谱、测序技术和数据公开，让不同团队能在同一份参考序列上标记各自的发现。[NHGRI 人类基因组计划时间线](https://www.genome.gov/human-genome-project/timeline)

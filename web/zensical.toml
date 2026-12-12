@@ -2,7 +2,7 @@
 site_name = "hello-notes"
 site_description = "多学科学习笔记与教程：从测序和生物数据库到双序列比对"
 use_directory_urls = false
-extra_css = ["assets/alignment.css"]
+extra_css = ["assets/alignment.css", "assets/waline-3.16.3/waline.css", "assets/comments.css"]
 extra_javascript = ["assets/alignment.js"]
 nav = [
   { "生物信息学" = [
@@ -33,6 +33,7 @@ nav = [
 ]
 
 [project.theme]
+custom_dir = "overrides"
 language = "zh"
 font = false
 features = ["content.code.copy", "navigation.footer", "toc.follow"]

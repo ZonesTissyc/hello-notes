@@ -29,3 +29,17 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 ```powershell
 .\preview.ps1 -BuildOnly
 ```
+
+## 文章评论
+
+文章默认显示评论区。新建文章时，在 Markdown 文件开头指定全站唯一的 `comment_id`，例如下面的写法。
+
+```yaml
+---
+comment_id: bioinformatics-example
+---
+```
+
+标题或文件名变更时请保留原标识。复制文章创建新页面时请换一个标识，以免两篇文章共用评论。没有标识的页面默认按网址区分。要关闭某页评论，在同一段元数据中加入 `comments: false`。
+
+评论模板在 `overrides/partials/comments.html`，客户端在 `docs/assets/waline-3.16.3/`，来自 `@waline/client@3.16.3` 的发布包，附带原许可。评论区接近可视范围时才加载客户端。本地预览也连接线上评论服务，提交的内容会公开显示。

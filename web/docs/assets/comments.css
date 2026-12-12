@@ -1,0 +1,31 @@
+.md-typeset .article-comments {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  margin-top: 2.5rem;
+  padding-top: 1.4rem;
+  --waline-font-size: .78rem;
+  --waline-theme-color: var(--md-typeset-a-color);
+  --waline-active-color: var(--md-accent-fg-color);
+  --waline-color: var(--md-default-fg-color);
+  --waline-bg-color: var(--md-default-bg-color);
+  --waline-bg-color-light: var(--md-code-bg-color);
+  --waline-border-color: var(--md-default-fg-color--lightest);
+  --waline-dark-grey: var(--md-default-fg-color--light);
+  --waline-light-grey: var(--md-default-fg-color--light);
+}
+.md-typeset .article-comments h2 {
+  margin: 0 0 .4rem;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.md-typeset .article-comments > p {
+  margin: 0 0 1rem;
+  color: var(--md-default-fg-color--light);
+  font-size: .74rem;
+}
+.md-typeset .article-comments .wl-editor {
+  min-height: 6rem;
+  font-family: inherit;
+}
+.md-typeset .article-comments .wl-header input {
+  min-width: 0;
+}
