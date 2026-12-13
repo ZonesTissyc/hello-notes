@@ -20,8 +20,17 @@ async function showComments() {
       imageUploader: false,
       search: false,
       pageview: false,
-      reaction: false,
+      // 表态按序号计数，保留 Waline 默认顺序。
+      reaction: ["agree", "look_down", "sunglasses", "pick_nose", "awkward", "sleep"].map(
+        (name) => new URL(`./waline-emojis-1.4.0/tieba/tieba_${name}.png`, import.meta.url).href,
+      ),
       locale: {
+        reaction0: "赞",
+        reaction1: "不赞同",
+        reaction2: "酷",
+        reaction3: "一般",
+        reaction4: "有点懵",
+        reaction5: "困了",
         placeholder: "写下你的问题或想法，支持 Markdown 和数学公式。",
         admin: "作者",
       },
