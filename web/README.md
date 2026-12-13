@@ -43,3 +43,5 @@ comment_id: bioinformatics-example
 标题或文件名变更时请保留原标识。复制文章创建新页面时请换一个标识，以免两篇文章共用评论。没有标识的页面默认按网址区分。要关闭某页评论，在同一段元数据中加入 `comments: false`。
 
 评论模板在 `overrides/partials/comments.html`，客户端在 `docs/assets/waline-3.16.3/`，来自 `@waline/client@3.16.3` 的发布包，附带原许可。评论区接近可视范围时才加载客户端。本地预览也连接线上评论服务，提交的内容会公开显示。
+
+评论表情使用 `@waline/emojis@1.4.0` 中的 B 站小黄脸、B 站表情和贴吧表情。图片、清单与原始许可存放在 `docs/assets/waline-emojis-1.4.0/`。升级时请保留原有表情标识，确保旧评论中的表情仍能显示。

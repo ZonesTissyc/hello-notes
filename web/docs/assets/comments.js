@@ -14,7 +14,9 @@ async function showComments() {
       meta: ["nick", "mail"],
       requiredMeta: ["nick"],
       login: "enable",
-      emoji: false,
+      emoji: ["bmoji", "bilibili", "tieba"].map(
+        (name) => new URL(`./waline-emojis-1.4.0/${name}`, import.meta.url).href,
+      ),
       imageUploader: false,
       search: false,
       pageview: false,
