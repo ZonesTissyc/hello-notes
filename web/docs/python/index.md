@@ -1,5 +1,6 @@
 ---
 comment_id: python-introduction
+icon: fontawesome/brands/python
 ---
 
 # Python 语言编程
