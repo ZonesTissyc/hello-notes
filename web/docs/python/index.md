@@ -22,7 +22,7 @@ icon: fontawesome/brands/python
 
 ## 内容细则
 
-### 语言基础
+### 一、语言基础
 
 | 序号 | 条目 | 细则 |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ icon: fontawesome/brands/python
 | 6 | Python 数据类型 | tuple、list、dict、set、array、collections 里的结构体 |
 | 7 | Python 函数 | 定义、全局变量、局部变量、可变长参数、默认参数、匿名函数、函数内定义函数 |
 
-### 软件工程
+### 二、软件工程
 
 | 序号 | 条目 | 细则 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ icon: fontawesome/brands/python
 | 3 | 其他软件工程思想 | 函数式编程、响应式编程、组合式 |
 | 4 | 模块与库的定义与导入 | import、from...import、包 package、__init__.py |
 
-### 高级语法特性
+### 三、高级语法特性
 
 | 序号 | 条目 | 细则 |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ icon: fontawesome/brands/python
 | 6 | 异常处理 | try/except/else/finally、raise、自定义异常 |
 | 7 | 异步架构 | async/await、协程 |
 
-### 高级应用
+### 四、高级应用
 
 | 序号 | 条目 | 细则 |
 | --- | --- | --- |
