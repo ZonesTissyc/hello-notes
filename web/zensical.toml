@@ -30,6 +30,7 @@ nav = [
       { "2.6　算法实现" = "implementation.md" },
     ] },
   ] },
+  { "Python 语言编程" = "python/index.md" },
 ]
 
 [project.theme]
