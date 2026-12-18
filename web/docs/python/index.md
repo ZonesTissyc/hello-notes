@@ -7,6 +7,22 @@ icon: fontawesome/brands/python
 
 本部分整理 Python 语言编程的课程内容，按课件顺序列出全部 16 讲，并按语言基础、软件工程、高级语法特性与高级应用四个方向梳理具体条目。后续正文将围绕这份大纲逐项展开。
 
+## 试一试
+
+下面这段代码可以直接修改并运行。点击「运行」或按 `Ctrl + Enter`，输出会显示在代码下方；首次运行需要联网加载 Python 运行环境，需要多等几秒。
+
+<div class="py-run" data-py-run data-title="第一个 Python 程序">
+<script type="text/x-python">
+names = ["小满", "阿禾"]
+for name in names:
+    print(f"你好，{name}！")
+
+scores = [3, 8, 5]
+print("总和：", sum(scores))
+print("平均值：", sum(scores) / len(scores))
+</script>
+</div>
+
 ## 课件目录
 
 | 编号 | 名称 | 编号 | 名称 |

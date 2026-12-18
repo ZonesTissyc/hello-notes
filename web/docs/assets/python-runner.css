@@ -1,0 +1,173 @@
+.md-typeset .py-run {
+  overflow: hidden;
+  margin: 1rem 0;
+  border: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  border-radius: .75rem;
+  background: var(--seq-panel, var(--md-code-bg-color));
+  font-size: .78rem;
+}
+
+.md-typeset .py-run__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+  padding: .5rem .75rem;
+}
+
+.md-typeset .py-run__title {
+  margin-right: auto;
+  color: var(--md-default-fg-color);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.md-typeset .py-run__shortcut {
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+  font-size: .62rem;
+}
+
+.md-typeset .py-run__button {
+  padding: .28rem .62rem;
+  border: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  border-radius: .32rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: .7rem;
+  line-height: 1.4;
+}
+
+.md-typeset .py-run__button:hover:not(:disabled) {
+  border-color: var(--seq-accent, var(--md-accent-fg-color));
+}
+
+.md-typeset .py-run__button:disabled {
+  opacity: .52;
+  cursor: default;
+}
+
+.md-typeset .py-run__run {
+  min-width: 3.6rem;
+  border-color: transparent;
+  background: var(--seq-accent, #076761);
+  color: #fff;
+  font-weight: 700;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .py-run__run {
+  color: #08231f;
+}
+
+.md-typeset .py-run__run:hover:not(:disabled) {
+  border-color: transparent;
+  filter: brightness(.94);
+}
+
+.md-typeset .py-run__button:focus-visible,
+.md-typeset .py-run__code:focus-visible,
+.md-typeset .py-run__output:focus-visible {
+  outline: .12rem solid var(--seq-accent, var(--md-accent-fg-color));
+  outline-offset: -.12rem;
+}
+
+.md-typeset .py-run__code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 7rem;
+  max-height: 28rem;
+  margin: 0;
+  padding: .7rem .85rem;
+  border: 0;
+  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  border-radius: 0;
+  background: var(--md-code-bg-color);
+  color: var(--md-code-fg-color, var(--md-default-fg-color));
+  font: .74rem/1.55 var(--md-code-font);
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+.md-typeset .py-run__output {
+  max-height: 18rem;
+  margin: 0;
+  padding: .65rem .85rem;
+  overflow: auto;
+  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font: .74rem/1.55 var(--md-code-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+
+.md-typeset .py-run__output[hidden] {
+  display: none;
+}
+
+.md-typeset .py-run__stderr {
+  color: #b3261e;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .py-run__stderr {
+  color: #ffb4ab;
+}
+
+.md-typeset .py-run__meta {
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+}
+
+.md-typeset .py-run__status {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  padding: .45rem .75rem;
+  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+  font-size: .64rem;
+  line-height: 1.4;
+}
+
+.md-typeset .py-run[data-state="error"] .py-run__status {
+  color: #b3261e;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .py-run[data-state="error"] .py-run__status {
+  color: #ffb4ab;
+}
+
+.md-typeset .py-run[data-state="loading"] .py-run__status::before,
+.md-typeset .py-run[data-state="running"] .py-run__status::before {
+  width: .7rem;
+  height: .7rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: py-run-spin .8s linear infinite;
+}
+
+@keyframes py-run-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .py-run[data-state="loading"] .py-run__status::before,
+  .md-typeset .py-run[data-state="running"] .py-run__status::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .md-typeset .py-run__shortcut {
+    display: none;
+  }
+}
