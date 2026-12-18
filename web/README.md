@@ -4,7 +4,7 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 
 ## 预览
 
-双击 `site/index.html` 可以阅读预构建的教程和运行交互实验。全文搜索需要通过本地 HTTP 服务打开。
+双击 `site/index.html` 可以阅读预构建的教程和运行交互实验，但「Python 在线运行」使用 Worker，需要经下面的 HTTP 预览打开；全文搜索也需要 HTTP 服务。
 
 安装 Python 后，在 `web/` 目录用 PowerShell 启动预览。首次运行会在本目录创建 `.venv/` 并安装依赖，后续直接复用该环境。
 
@@ -30,6 +30,24 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 ```powershell
 .\preview.ps1 -BuildOnly
 ```
+
+## Python 在线运行
+
+教程页可以嵌入可编辑、可运行的 Python 示例，由浏览器里的 Pyodide（CPython 的 WebAssembly 版本）执行，不需要服务端。
+
+在 Markdown 里放入下面的 HTML 块即可，`<script type="text/x-python">` 内就是初始代码，不要写 `</script>`：
+
+```html
+<div class="py-run" data-py-run data-title="第一个程序">
+<script type="text/x-python">
+print("你好，Python")
+</script>
+</div>
+```
+
+脚本会把占位块替换成编辑器、运行/重置按钮和输出区。`data-title` 是工具栏标题，可省略。每个示例有独立的命名空间，重复运行会保留变量，点「重置」恢复示例代码并清空该示例的变量。支持标准库和顶层 `await`；不支持 `input()`；单次运行超过 15 秒会被中断并重启运行环境。
+
+实现位于 `docs/assets/python-runner.js`（界面与交互）、`python-runner-worker.js`（模块 Worker 内加载 Pyodide 并执行）和 `python-runner.css`（样式）。Pyodide 版本固定在 worker 顶部的 `PYODIDE_VERSION`（当前 `314.0.8`），默认从 jsDelivr 加载，每次打开页面后的首次运行需要联网下载运行环境。若 CDN 访问不稳定，可将 `PYODIDE_BASE` 改为自托管目录或其它镜像；直接双击本地 HTML 文件（`file://`）时 Worker 无法启动，需用 `.\preview.ps1` 或其它 HTTP 服务访问。
 
 ## 文章评论
 

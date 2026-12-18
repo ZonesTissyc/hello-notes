@@ -67,12 +67,12 @@ Remove-Item -Recurse -Force hello-algo/.git
 .\preview.ps1 -BuildOnly    # 只构建 web/site/，不启服务
 ```
 
-也可以直接双击 `web/site/index.html` 阅读已构建的教程并运行交互实验，只是**全文搜索需要经 HTTP 服务打开**才能用。
+也可以直接双击 `web/site/index.html` 阅读已构建的教程并运行交互实验，只是**全文搜索和 Python 在线运行需要经 HTTP 服务打开**才能用（Python 组件使用 Worker，`file://` 下无法启动）。
 
 ## 编写约定
 
 - 正文写在 `web/docs/*.md`；新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
-- 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算。
+- 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算；`python-runner.js` 在浏览器里用 Pyodide 运行教程中的 Python 示例，用法见 `web/README.md`。
 - `reference/<科目>/` 按科目建子目录。ppt、pdf、教材原文等大文件**不要提交**，改用同名 md 记录书名、版本、来源链接与获取方式，方便换机器时重新拿到。
 - `temp/` 供 agent 存放临时文件，完全忽略，也不要在里面留需要长期保留的东西。
 - 搭建过程中需要写的缓存工具、一次性测试脚本，直接放在本文件夹下（或对应子目录），不要塞进 agent 工具自身的 work 目录。
