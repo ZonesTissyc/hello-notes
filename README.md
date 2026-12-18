@@ -63,6 +63,7 @@ Remove-Item -Recurse -Force hello-algo/.git
 
 ```powershell
 .\preview.ps1 -Port 8080    # 换端口
+.\preview.ps1 -BindAddress 192.168.31.20    # 监听指定网卡地址，局域网可访问
 .\preview.ps1 -BuildOnly    # 只构建 web/site/，不启服务
 ```
 

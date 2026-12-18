@@ -12,10 +12,11 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 .\preview.ps1
 ```
 
-打开 `http://127.0.0.1:8000`。保存源码后，Zensical 会自动重新构建并刷新预览。按 `Ctrl+C` 停止。需要换端口时传入 `-Port`。
+打开 `http://127.0.0.1:8000`。保存源码后，Zensical 会自动重新构建并刷新预览。按 `Ctrl+C` 停止。需要换端口时传入 `-Port`，需要让同一局域网的设备访问时用 `-BindAddress` 指定本机网卡地址（默认只监听 `127.0.0.1`）。
 
 ```powershell
 .\preview.ps1 -Port 8080
+.\preview.ps1 -BindAddress 192.168.31.20
 ```
 
 ## 编辑和构建
