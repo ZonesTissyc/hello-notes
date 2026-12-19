@@ -69,20 +69,6 @@ print(f"你好，{name}！欢迎学习 Python。")
 
 运行后会看到 `你的名字：小满` 和 `你好，小满！欢迎学习 Python。`。把输入框里的名字改成别的内容再运行，输出也会跟着变。
 
-多次输入可以配合循环。下面这个示例依次读入 3 个数并求和，预设的示例输入是 `3,5,7`：
-
-<div class="py-run" data-py-run data-title="三次输入求和" data-py-input="3,5,7">
-<script type="text/x-python">
-total = 0
-for i in range(3):
-    score = int(input(f"第 {i + 1} 个数："))
-    total += score
-print("总和：", total)
-</script>
-</div>
-
-点击「示例输入1」展开输入框后运行，输出会依次显示 `第 1 个数：3`、`第 2 个数：5`、`第 3 个数：7`，最后是 `总和： 15`。如果展开后删掉其中一行再运行，缺的那次输入会弹窗询问。
-
 ## 报错怎么看
 
 代码写错时，运行结果会显示错误类型和说明，例如除以零会提示 `ZeroDivisionError: division by zero`，下标越界会提示 `IndexError`。先看最后一行的错误类型，再对照报错里指出的行号回到代码中检查。
