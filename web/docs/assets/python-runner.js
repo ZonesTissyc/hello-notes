@@ -332,6 +332,7 @@
     runner.code.value = runner.source;
     if (runner.stdinWrap) {
       runner.stdin.value = runner.presetInputs.join("\n");
+      syncStdinRows(runner);
       setStdinOpen(runner, false);
     }
     syncRows(runner);
@@ -390,6 +391,12 @@
   function syncRows(runner) {
     const lines = runner.code.value.split("\n").length;
     runner.code.rows = Math.min(Math.max(lines, 4), 20);
+  }
+
+  function syncStdinRows(runner) {
+    if (!runner.stdin) return;
+    const lines = runner.stdin.value.split("\n").length;
+    runner.stdin.rows = Math.min(Math.max(lines, 2), 10);
   }
 
   function applyIndent(area, outdent) {
@@ -572,11 +579,13 @@
       status,
     );
     syncRows(runner);
+    syncStdinRows(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
     if (presetButton) {
       presetButton.addEventListener("click", () => setStdinOpen(runner, runner.stdinWrap.hidden));
       stdinRunButton.addEventListener("click", () => runRunner(runner));
+      stdinInput.addEventListener("input", () => syncStdinRows(runner));
       stdinInput.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
