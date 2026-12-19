@@ -293,18 +293,40 @@
     setStatus(runner, statusText, "error");
   }
 
-  function parsePresetInput(raw) {
+  function parsePresetGroups(raw) {
     const text = String(raw == null ? "" : raw).trim();
     if (!text) return [];
-    const parts = /[\r\n]/.test(text) ? text.split(/[\r\n]+/) : text.split(/[,，]/);
-    return parts.map((part) => part.trim()).filter(Boolean);
+    return text
+      .split(/[;；]/)
+      .map((group) => {
+        const trimmed = group.trim();
+        if (!trimmed) return null;
+        const parts = /[\r\n]/.test(trimmed) ? trimmed.split(/[\r\n]+/) : trimmed.split(/[,，]/);
+        const values = parts.map((part) => part.trim()).filter(Boolean);
+        return values.length ? values : null;
+      })
+      .filter(Boolean);
   }
 
   function setStdinOpen(runner, open) {
     if (!runner.stdinWrap) return;
     runner.stdinWrap.hidden = !open;
-    runner.presetButton.setAttribute("aria-expanded", String(open));
+    if (!open) runner.activePreset = -1;
+    runner.presetButtons.forEach((button, index) => {
+      button.setAttribute("aria-expanded", String(open && index === runner.activePreset));
+    });
     if (open) runner.stdin.focus();
+  }
+
+  function togglePreset(runner, index) {
+    if (runner.activePreset === index && !runner.stdinWrap.hidden) {
+      setStdinOpen(runner, false);
+      return;
+    }
+    runner.activePreset = index;
+    runner.stdin.value = runner.presetGroups[index].join("\n");
+    syncStdinRows(runner);
+    setStdinOpen(runner, true);
   }
 
   function finishCancelled(runner) {
@@ -326,9 +348,9 @@
     if (runner.busy) return;
     runner.code.value = runner.source;
     if (runner.stdinWrap) {
-      runner.stdin.value = runner.presetInputs.join("\n");
-      syncStdinRows(runner);
       setStdinOpen(runner, false);
+      runner.stdin.value = runner.presetGroups[0] ? runner.presetGroups[0].join("\n") : "";
+      syncStdinRows(runner);
     }
     syncRows(runner);
     clearOutput(runner);
@@ -348,7 +370,9 @@
     runner.runButton.disabled = busy;
     runner.resetButton.disabled = busy;
     runner.runButton.textContent = busy ? "运行中…" : "运行";
-    if (runner.presetButton) runner.presetButton.disabled = busy;
+    runner.presetButtons.forEach((button) => {
+      button.disabled = busy;
+    });
     if (runner.stdinRunButton) {
       runner.stdinRunButton.disabled = busy;
       runner.stdinRunButton.textContent = busy ? "运行中…" : "运行";
@@ -471,6 +495,9 @@
       timer: 0,
       startedAt: 0,
       elapsed: 0,
+      presetGroups: [],
+      presetButtons: [],
+      activePreset: -1,
     };
 
     const toolbar = makeElement("div", "py-run__toolbar");
@@ -495,21 +522,24 @@
     code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
     code.value = source;
 
-    const presetInputs = parsePresetInput(root.dataset.pyInput);
+    const presetGroups = parsePresetGroups(root.dataset.pyInput);
     let presetsWrap = null;
-    let presetButton = null;
+    const presetButtons = [];
     let stdinWrap = null;
     let stdinInput = null;
     let stdinRunButton = null;
-    if (presetInputs.length) {
+    if (presetGroups.length) {
       presetsWrap = makeElement("div", "py-run__presets");
-      const presetText = presetInputs.join("、");
-      presetButton = makeElement("button", "py-run__button py-run__preset", `示例输入：${presetText}`);
-      presetButton.type = "button";
-      presetButton.setAttribute("aria-label", `展开或收起示例输入框：${presetText}`);
-      presetButton.setAttribute("aria-expanded", "false");
-      presetButton.setAttribute("aria-controls", `${runner.id}-stdin`);
-      presetsWrap.append(presetButton);
+      presetGroups.forEach((group, index) => {
+        const presetLabel = `示例输入${index + 1}`;
+        const button = makeElement("button", "py-run__button py-run__preset", presetLabel);
+        button.type = "button";
+        button.setAttribute("aria-label", `${presetLabel}（${group.join("、")}）：展开或收起输入框`);
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-controls", `${runner.id}-stdin`);
+        presetButtons.push(button);
+        presetsWrap.append(button);
+      });
 
       stdinWrap = makeElement("div", "py-run__stdin");
       stdinWrap.hidden = true;
@@ -526,7 +556,7 @@
       stdinInput.setAttribute("autocomplete", "off");
       stdinInput.setAttribute("autocorrect", "off");
       stdinInput.setAttribute("aria-label", `示例输入（每行对应一次 input()）：${titleText}`);
-      stdinInput.value = presetInputs.join("\n");
+      stdinInput.value = presetGroups[0].join("\n");
       stdinRunButton = makeElement("button", "py-run__button py-run__run py-run__stdin-run", "运行");
       stdinRunButton.type = "button";
       stdinRunButton.setAttribute("aria-label", `使用输入框内容运行：${titleText}`);
@@ -546,8 +576,8 @@
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
     runner.code = code;
-    runner.presetInputs = presetInputs;
-    runner.presetButton = presetButton;
+    runner.presetGroups = presetGroups;
+    runner.presetButtons = presetButtons;
     runner.stdinWrap = stdinWrap;
     runner.stdin = stdinInput;
     runner.stdinRunButton = stdinRunButton;
@@ -570,8 +600,10 @@
     syncStdinRows(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
-    if (presetButton) {
-      presetButton.addEventListener("click", () => setStdinOpen(runner, runner.stdinWrap.hidden));
+    if (presetGroups.length) {
+      presetButtons.forEach((button, index) => {
+        button.addEventListener("click", () => togglePreset(runner, index));
+      });
       stdinRunButton.addEventListener("click", () => runRunner(runner));
       stdinInput.addEventListener("input", () => syncStdinRows(runner));
       stdinInput.addEventListener("keydown", (event) => {
