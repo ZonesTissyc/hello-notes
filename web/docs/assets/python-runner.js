@@ -16,6 +16,11 @@
   let worker = null;
   let runSequence = 0;
 
+  let dialogEl = null;
+  let dialogInput = null;
+  let dialogLabel = null;
+  let dialogOwner = null;
+
   function makeWorker() {
     // 模块 Worker，便于从 CDN 动态导入 Pyodide 的 ES 模块版本。
     const instance = new Worker(workerUrl, { type: "module" });
@@ -47,6 +52,12 @@
       case "phase":
         beginExecution(runner);
         break;
+      case "input-request":
+        pauseForInput(runner, data.prompt || "");
+        break;
+      case "cancelled":
+        finishCancelled(runner);
+        break;
       case "done":
         finishSuccess(runner);
         break;
@@ -64,12 +75,14 @@
   }
 
   function handleWorkerError() {
+    closeInputDialog();
     terminateWorker();
     failAll("Python 运行环境出现异常，请刷新页面后重试。", "运行环境异常");
   }
 
   function handleTimeout(runner) {
     if (!runner.busy) return;
+    closeInputDialog();
     const wasRunning = runner.phase === "running";
     terminateWorker();
     for (const other of runners) {
@@ -89,9 +102,132 @@
   }
 
   function failAll(message, statusText) {
+    closeInputDialog();
     for (const runner of runners) {
       if (runner.busy) finishError(runner, message, statusText);
     }
+  }
+
+  function ensureDialog() {
+    if (dialogEl) return dialogEl;
+    dialogEl = document.createElement("dialog");
+    dialogEl.className = "py-run-dialog";
+    dialogEl.setAttribute("aria-labelledby", "py-run-dialog-label");
+
+    const form = document.createElement("form");
+    form.className = "py-run-dialog__form";
+
+    const hint = document.createElement("p");
+    hint.className = "py-run-dialog__hint";
+    hint.textContent = "程序运行到 input()，正在等待你的输入";
+
+    dialogLabel = document.createElement("label");
+    dialogLabel.className = "py-run-dialog__label";
+    dialogLabel.id = "py-run-dialog-label";
+    dialogLabel.setAttribute("for", "py-run-dialog-input");
+
+    dialogInput = document.createElement("input");
+    dialogInput.className = "py-run-dialog__input";
+    dialogInput.id = "py-run-dialog-input";
+    dialogInput.type = "text";
+    dialogInput.autocomplete = "off";
+    dialogInput.setAttribute("autocapitalize", "off");
+    dialogInput.setAttribute("autocorrect", "off");
+    dialogInput.spellcheck = false;
+
+    const actions = document.createElement("div");
+    actions.className = "py-run-dialog__actions";
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "py-run-dialog__button";
+    cancelButton.textContent = "取消运行";
+    const okButton = document.createElement("button");
+    okButton.type = "submit";
+    okButton.className = "py-run-dialog__button py-run-dialog__button--primary";
+    okButton.textContent = "确定";
+    actions.append(cancelButton, okButton);
+
+    form.append(hint, dialogLabel, dialogInput, actions);
+    dialogEl.append(form);
+    document.body.append(dialogEl);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitInput();
+    });
+    cancelButton.addEventListener("click", () => cancelInput());
+    dialogEl.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      cancelInput();
+    });
+    return dialogEl;
+  }
+
+  function setInputDialogPrompt(prompt) {
+    const dialog = ensureDialog();
+    const text = String(prompt);
+    dialogLabel.textContent = text || "请输入：";
+    return dialog;
+  }
+
+  function openInputDialog(runner, prompt, runId) {
+    const dialog = setInputDialogPrompt(prompt);
+    dialogOwner = { runner, runId };
+    dialogInput.value = "";
+    if (dialog.open) dialog.close();
+    dialog.showModal();
+    dialogInput.focus();
+  }
+
+  function closeInputDialog() {
+    dialogOwner = null;
+    if (dialogEl && dialogEl.open) dialogEl.close();
+  }
+
+  function pauseForInput(runner, prompt) {
+    clearTimer(runner);
+    if (runner.startedAt) {
+      runner.elapsed += performance.now() - runner.startedAt;
+      runner.startedAt = 0;
+    }
+    runner.phase = "input";
+    clearOutput(runner);
+    setStatus(runner, "等待输入…", "input");
+    openInputDialog(runner, prompt, runner.runId);
+  }
+
+  function submitInput() {
+    if (!dialogOwner) return;
+    const owner = dialogOwner;
+    closeInputDialog();
+    const runner = owner.runner;
+    if (!runner.busy) return;
+    clearTimer(runner);
+    runner.phase = "running";
+    runner.startedAt = performance.now();
+    setStatus(runner, "正在运行…", "running");
+    runner.timer = setTimeout(() => handleTimeout(runner), RUN_TIMEOUT);
+    ensureWorker().postMessage({
+      type: "input-response",
+      runnerId: runner.id,
+      runId: owner.runId,
+      value: dialogInput.value,
+    });
+  }
+
+  function cancelInput() {
+    if (!dialogOwner) return;
+    const owner = dialogOwner;
+    closeInputDialog();
+    const runner = owner.runner;
+    if (!runner.busy) return;
+    setStatus(runner, "正在取消…", "running");
+    ensureWorker().postMessage({
+      type: "input-response",
+      runnerId: runner.id,
+      runId: owner.runId,
+      action: "abort",
+    });
   }
 
   function runRunner(runner) {
@@ -103,20 +239,11 @@
       return;
     }
 
-    const usesInput = /\binput\s*\(/.test(code);
-    if (usesInput) {
-      runner.stdinWrap.hidden = false;
-      if (!runner.stdin.value.trim()) {
-        setStatus(runner, "代码用到了 input()，请先在「输入」框里每行填写一次返回值，再点击运行。", "idle");
-        runner.stdin.focus();
-        return;
-      }
-    }
-
     runner.busy = true;
     runner.runId = String(++runSequence);
     runner.phase = "loading";
     runner.startedAt = 0;
+    runner.elapsed = 0;
     setBusy(runner, true);
     clearOutput(runner);
     setStatus(runner, "正在准备 Python 运行环境…", "loading");
@@ -126,7 +253,6 @@
       runnerId: runner.id,
       runId: runner.runId,
       code,
-      stdin: runner.stdin.value,
     });
   }
 
@@ -141,7 +267,9 @@
   function finishSuccess(runner) {
     if (!runner.busy) return;
     clearTimer(runner);
-    const elapsed = runner.startedAt ? (performance.now() - runner.startedAt) / 1000 : null;
+    const hasTiming = runner.startedAt > 0 || runner.elapsed > 0;
+    const total = runner.elapsed + (runner.startedAt ? performance.now() - runner.startedAt : 0);
+    const elapsed = hasTiming ? total / 1000 : null;
     settleRunner(runner);
     if (runner.output.hidden || !runner.output.textContent) {
       appendOutput(runner, "（程序没有输出，可以用 print() 打印结果。）", "meta");
@@ -157,10 +285,18 @@
     setStatus(runner, statusText, "error");
   }
 
+  function finishCancelled(runner) {
+    if (!runner.busy) return;
+    clearTimer(runner);
+    settleRunner(runner);
+    setStatus(runner, "已取消运行。", "idle");
+  }
+
   function settleRunner(runner) {
     runner.busy = false;
     runner.phase = "";
     runner.startedAt = 0;
+    runner.elapsed = 0;
     setBusy(runner, false);
   }
 
@@ -168,8 +304,6 @@
     if (runner.busy) return;
     runner.code.value = runner.source;
     syncRows(runner);
-    runner.stdin.value = "";
-    runner.stdinWrap.hidden = true;
     clearOutput(runner);
     setStatus(runner, "已重置为示例代码。", "idle");
     if (worker) worker.postMessage({ type: "reset", runnerId: runner.id });
@@ -298,6 +432,7 @@
       runId: "",
       timer: 0,
       startedAt: 0,
+      elapsed: 0,
     };
 
     const toolbar = makeElement("div", "py-run__toolbar");
@@ -322,19 +457,6 @@
     code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
     code.value = source;
 
-    const inputs = makeElement("div", "py-run__stdin");
-    inputs.hidden = true;
-    const stdinLabel = makeElement("label", "py-run__stdin-label", "输入（每行对应一次 input() 的返回值）");
-    stdinLabel.setAttribute("for", `${runner.id}-stdin`);
-    const stdin = document.createElement("textarea");
-    stdin.className = "py-run__stdin-input";
-    stdin.id = `${runner.id}-stdin`;
-    stdin.rows = 2;
-    stdin.spellcheck = false;
-    stdin.placeholder = "例如输入两行：\n12\n8";
-    stdin.setAttribute("aria-label", `运行时的输入：${titleText}`);
-    inputs.append(stdinLabel, stdin);
-
     const output = document.createElement("pre");
     output.className = "py-run__output";
     output.hidden = true;
@@ -347,8 +469,6 @@
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
     runner.code = code;
-    runner.stdin = stdin;
-    runner.stdinWrap = inputs;
     runner.output = output;
     runner.status = status;
     runner.runButton = runButton;
@@ -357,7 +477,7 @@
     runnerById.set(runner.id, runner);
 
     root.dataset.state = "idle";
-    root.replaceChildren(toolbar, code, inputs, output, status);
+    root.replaceChildren(toolbar, code, output, status);
     syncRows(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
@@ -373,12 +493,6 @@
       }
     });
     code.addEventListener("input", () => syncRows(runner));
-    stdin.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        runRunner(runner);
-      }
-    });
   }
 
   blocks.forEach(setup);

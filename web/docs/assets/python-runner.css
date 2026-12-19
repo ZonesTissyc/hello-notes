@@ -67,7 +67,6 @@
 
 .md-typeset .py-run__button:focus-visible,
 .md-typeset .py-run__code:focus-visible,
-.md-typeset .py-run__stdin-input:focus-visible,
 .md-typeset .py-run__output:focus-visible {
   outline: .12rem solid var(--seq-accent, var(--md-accent-fg-color));
   outline-offset: -.12rem;
@@ -90,37 +89,6 @@
   tab-size: 4;
   white-space: pre;
   overflow: auto;
-  resize: vertical;
-}
-
-.md-typeset .py-run__stdin {
-  padding: .5rem .85rem .65rem;
-  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
-  background: var(--md-default-bg-color);
-}
-
-.md-typeset .py-run__stdin[hidden] {
-  display: none;
-}
-
-.md-typeset .py-run__stdin-label {
-  display: block;
-  margin-bottom: .3rem;
-  color: var(--seq-muted, var(--md-default-fg-color--light));
-  font-size: .66rem;
-}
-
-.md-typeset .py-run__stdin-input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 2.8rem;
-  padding: .4rem .55rem;
-  border: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
-  border-radius: .32rem;
-  background: var(--md-code-bg-color);
-  color: var(--md-code-fg-color, var(--md-default-fg-color));
-  font: .72rem/1.5 var(--md-code-font);
   resize: vertical;
 }
 
@@ -202,4 +170,104 @@
   .md-typeset .py-run__shortcut {
     display: none;
   }
+}
+
+/* input() 运行时弹出的输入对话框 */
+.py-run-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--md-default-fg-color--lightest, #d0d0d0);
+  border-radius: .75rem;
+  background: var(--md-default-bg-color, #fff);
+  color: var(--md-default-fg-color, #222);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .25);
+  font-family: inherit;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.py-run-dialog::backdrop {
+  background: rgba(0, 0, 0, .45);
+}
+
+.py-run-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin: 0;
+  padding: .9rem 1rem 1rem;
+}
+
+.py-run-dialog__hint {
+  margin: 0;
+  color: var(--md-default-fg-color--light, #777);
+  font-size: .66rem;
+}
+
+.py-run-dialog__label {
+  margin: 0;
+  font-size: .84rem;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.py-run-dialog__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .48rem .6rem;
+  border: 1px solid var(--md-default-fg-color--lightest, #d0d0d0);
+  border-radius: .35rem;
+  background: var(--md-code-bg-color, #f6f6f6);
+  color: var(--md-code-fg-color, var(--md-default-fg-color, #222));
+  font: .78rem/1.45 var(--md-code-font, monospace);
+}
+
+.py-run-dialog__input:focus-visible {
+  outline: .12rem solid var(--md-accent-fg-color, #076761);
+  outline-offset: -.12rem;
+}
+
+.py-run-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .45rem;
+  margin-top: .15rem;
+}
+
+.py-run-dialog__button {
+  padding: .32rem .72rem;
+  border: 1px solid var(--md-default-fg-color--lightest, #d0d0d0);
+  border-radius: .32rem;
+  background: var(--md-default-bg-color, #fff);
+  color: var(--md-default-fg-color, #222);
+  cursor: pointer;
+  font: inherit;
+  font-size: .72rem;
+  line-height: 1.4;
+}
+
+.py-run-dialog__button:hover {
+  border-color: var(--md-accent-fg-color, #076761);
+}
+
+.py-run-dialog__button:focus-visible {
+  outline: .12rem solid var(--md-accent-fg-color, #076761);
+  outline-offset: -.12rem;
+}
+
+.py-run-dialog__button--primary {
+  border-color: transparent;
+  background: var(--seq-accent, #076761);
+  color: #fff;
+  font-weight: 700;
+}
+
+[data-md-color-scheme="slate"] .py-run-dialog__button--primary {
+  color: #08231f;
+}
+
+.py-run-dialog__button--primary:hover {
+  filter: brightness(.94);
 }
