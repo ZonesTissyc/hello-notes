@@ -3,6 +3,9 @@ param(
     [ValidateRange(1, 65535)]
     [int]$Port = 8000,
 
+    [ValidateNotNullOrEmpty()]
+    [string]$BindAddress = '127.0.0.1',
+
     [switch]$BuildOnly
 )
 
@@ -36,7 +39,7 @@ try {
     if ($BuildOnly) {
         & $zensical build --strict
     } else {
-        & $zensical serve --dev-addr "127.0.0.1:$Port"
+        & $zensical serve --dev-addr "${BindAddress}:$Port"
     }
 
     if ($LASTEXITCODE -ne 0) {

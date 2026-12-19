@@ -45,4 +45,4 @@ GACTA
 GCTA
 ```
 
-要比对，通常只需要 FASTA 中的字母和编号。研究问题涉及外显子、链方向或论文出处时，应同时保存带注释的记录。想批量读取注释和交叉链接，可以继续看同一条记录怎样用 XML 和 JSON 表示。如果想从测序仪最初读出的片段做起，就要另找读段和质量信息。[U49845.1 的 FASTA](https://www.ncbi.nlm.nih.gov/sviewer/viewer.fcgi?id=U49845.1&db=nuccore&report=fasta&retmode=html) · [1.6　数据存储与交换格式](database-formats.md) · [1.3　基因组、读段与变异](genomic-databases.md)
+要比对，通常只需要 FASTA 中的字母和编号。研究问题涉及外显子、链方向或论文出处时，应同时保存带注释的记录。想批量读取注释和交叉链接，可以继续看同一条记录怎样用 XML 和 JSON 表示。如果想从测序仪最初读出的片段做起，就要另找读段和质量信息。[U49845.1 的 FASTA](https://www.ncbi.nlm.nih.gov/sviewer/viewer.fcgi?id=U49845.1&db=nuccore&report=fasta&retmode=html) · [1.6　数据存储与交换格式](../06-database-formats/index.md) · [1.3　基因组、读段与变异](../03-genomic-databases/index.md)

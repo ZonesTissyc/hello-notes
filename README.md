@@ -17,8 +17,16 @@
 ```
 .
 ├── web/                  站点源码
-│   ├── docs/             教程正文、练习与实验（*.md）
-│   │   └── assets/       样式与交互脚本（比对动画等）
+│   ├── docs/             教程正文，按学科、章、页面逐级分目录
+│   │   ├── bioinformatics/  生物信息学
+│   │   │   ├── ch0-introduction/      第0章 绪论
+│   │   │   │   ├── 01-bioinformatics-basics/  0.1 生物信息学基础（index.md 与本页资源同级）
+│   │   │   │   └── …                   每篇文章各占一个带序号前缀的文件夹
+│   │   │   ├── ch1-databases/         第1章 数据库
+│   │   │   └── ch2-alignment/         第2章 双序列比对
+│   │   ├── python/         Python 语言编程
+│   │   │   └── ch0-preface/            前言（01-python-introduction / 02-online-python-runner / 03-python-basics-quiz）
+│   │   └── assets/        公共资源：样式、交互脚本与共用图片
 │   ├── zensical.toml     导航、主题、静态资源配置
 │   ├── preview.ps1       一键建虚拟环境、装依赖、本地预览/构建
 │   ├── requirements.txt  zensical==0.1.0
@@ -63,15 +71,17 @@ Remove-Item -Recurse -Force hello-algo/.git
 
 ```powershell
 .\preview.ps1 -Port 8080    # 换端口
+.\preview.ps1 -BindAddress 192.168.31.20    # 监听指定网卡地址，局域网可访问
 .\preview.ps1 -BuildOnly    # 只构建 web/site/，不启服务
 ```
 
-也可以直接双击 `web/site/index.html` 阅读已构建的教程并运行交互实验，只是**全文搜索需要经 HTTP 服务打开**才能用。
+也可以直接双击 `web/site/index.html` 阅读已构建的教程并运行交互实验，只是**全文搜索和 Python 在线运行需要经 HTTP 服务打开**才能用（Python 组件使用 Worker，`file://` 下无法启动）。
 
 ## 编写约定
 
-- 正文写在 `web/docs/*.md`；新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
-- 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算。
+- 正文按「学科 → 单元/章 → 页面」逐级分目录存放在 `web/docs/<学科>/<章>/<页面>/*.md`：每一单元或章节都要有专门的文件夹，章内每一篇文章也各自占一个带序号前缀的文件夹，如 `web/docs/bioinformatics/ch0-introduction/01-bioinformatics-basics/index.md`、`ch1-databases/01-databases/index.md`。页面正文统一命名为 `index.md`。
+- 页面专用的资源（图片、该页独用的脚本或数据等）与该页的 `index.md` 放在同一级目录，随该页面文件夹一起管理；多页共用的样式、脚本、图片才放 `web/docs/assets/`。`web/docs/index.md` 是站点入口页，目前自动跳转到生物信息学首篇文章；Python 的大纲页已归入 `web/docs/python/ch0-preface/01-python-introduction/index.md`（前言章节），后续按单元拆页时同样逐级建文件夹。新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
+- 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算；`python-runner.js` 在浏览器里用 Pyodide 运行教程中的 Python 示例；`quiz/` 是与学科、语言无关的通用测验组件（单选、多选、填空、主观题、代码题），任何课程页面都可用页面同目录的题库 JSON 接入。用法见 `web/README.md`。
 - `reference/<科目>/` 按科目建子目录。ppt、pdf、教材原文等大文件**不要提交**，改用同名 md 记录书名、版本、来源链接与获取方式，方便换机器时重新拿到。
 - `temp/` 供 agent 存放临时文件，完全忽略，也不要在里面留需要长期保留的东西。
 - 搭建过程中需要写的缓存工具、一次性测试脚本，直接放在本文件夹下（或对应子目录），不要塞进 agent 工具自身的 work 目录。
