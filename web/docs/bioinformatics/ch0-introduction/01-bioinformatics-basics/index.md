@@ -32,4 +32,4 @@ comment_id: bioinformatics-introduction
 
 </div>
 
-把几个年份连起来看。1953 年，DNA 双螺旋模型帮助人们理解遗传信息怎样保存和复制。1977 年，链终止法让读出 DNA 碱基顺序有了可以反复使用的实验方法。1982 年，GenBank 建立，越来越多的序列可以拿编号查找。到了 1990 年启动人类基因组计划时，测序、储存和计算已经要一起解决同一个问题。[NHGRI 遗传学与基因组学发展年表](https://www.genome.gov/sites/default/files/media/files/2020-09/HGP_Timeline.pdf) · [0.2　HGP 与 ENCODE](genome-projects.md)
+把几个年份连起来看。1953 年，DNA 双螺旋模型帮助人们理解遗传信息怎样保存和复制。1977 年，链终止法让读出 DNA 碱基顺序有了可以反复使用的实验方法。1982 年，GenBank 建立，越来越多的序列可以拿编号查找。到了 1990 年启动人类基因组计划时，测序、储存和计算已经要一起解决同一个问题。[NHGRI 遗传学与基因组学发展年表](https://www.genome.gov/sites/default/files/media/files/2020-09/HGP_Timeline.pdf) · [0.2　HGP 与 ENCODE](../02-genome-projects/index.md)

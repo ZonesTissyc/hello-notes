@@ -29,4 +29,4 @@ TRPV1[Title/Abstract] AND ("cryo-EM"[Title/Abstract] OR "electron cryo-microscop
 ??? question "可以用哪些信息核对？"
     人类 TRPV1 的一条参考转录本是 `NM_080704.4`，对应蛋白质为 `NP_542435.2`。UniProtKB 的 `Q8NER1` 对应人类蛋白质，`3J5P` 则来自大鼠 TRPV1 的冷冻电镜实验。记录把你带到论文，论文进一步说明了实验对象和构建体。
 
-到这里，你已经能从网页上找到一条序列和它的文献。下一节会把真实条目取成 XML 和 JSON，看看程序怎样读取这些信息。[1.6　数据存储与交换格式](database-formats.md)
+到这里，你已经能从网页上找到一条序列和它的文献。下一节会把真实条目取成 XML 和 JSON，看看程序怎样读取这些信息。[1.6　数据存储与交换格式](../06-database-formats/index.md)

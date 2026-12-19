@@ -8,7 +8,7 @@ comment_id: bioinformatics-lab
 
 下面已经放好了第一节的两条序列。界面里的序列 A 对应甲，序列 B 对应乙，初次打开时显示全局比对的结果。结果有三行，上下两行是排好的序列，中间的竖线连着相同的碱基，小点表示上下两个碱基不同。横线是为比对留出的缺口。读到坐标“第 2–6 位”时，首尾两位都算在内，缺口不占原序列的编号。点示例按钮会同时载入该题的序列和分值，比对方式由你选择。
 
-<noscript><p>启用浏览器的 JavaScript 即可运行实验。也可以在<a href="algorithms.html">2.3　全局比对（NW）</a>跟着示例手算矩阵。</p></noscript>
+<noscript><p>启用浏览器的 JavaScript 即可运行实验。也可以在<a href="../03-algorithms/index.html">2.3　全局比对（NW）</a>跟着示例手算矩阵。</p></noscript>
 
 <div class="seq-lab" id="alignment-lab">
   <form id="alignment-form" class="seq-panel">
@@ -94,4 +94,4 @@ comment_id: bioinformatics-lab
 ??? question "一组可用的分值"
     直接把 AC 和 CA 上下对齐，两列都是错配，恒得 −2 分。用两个缺口换一个匹配时，若每个缺口扣 1 分，总分是 0，多得 2 分。如果每个缺口扣 3 分，总分是 −4，直接对齐胜出。恰好每个扣 2 分时，两种办法打平。
 
-如果想知道程序遇到同分时具体执行了哪一行，下一节可以在完整代码里找到这个决定。[2.6　算法实现](implementation.md)
+如果想知道程序遇到同分时具体执行了哪一行，下一节可以在完整代码里找到这个决定。[2.6　算法实现](../06-implementation/index.md)
