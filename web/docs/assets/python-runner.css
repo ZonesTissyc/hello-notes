@@ -67,6 +67,7 @@
 
 .md-typeset .py-run__button:focus-visible,
 .md-typeset .py-run__code:focus-visible,
+.md-typeset .py-run__stdin-input:focus-visible,
 .md-typeset .py-run__output:focus-visible {
   outline: .12rem solid var(--seq-accent, var(--md-accent-fg-color));
   outline-offset: -.12rem;
@@ -123,6 +124,49 @@
   color: var(--seq-muted, var(--md-default-fg-color--light));
   font-size: .64rem;
   line-height: 1.5;
+}
+
+.md-typeset .py-run__stdin {
+  padding: .5rem .85rem .65rem;
+  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  background: var(--md-default-bg-color);
+}
+
+.md-typeset .py-run__stdin[hidden] {
+  display: none;
+}
+
+.md-typeset .py-run__stdin-label {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+  font-size: .66rem;
+  line-height: 1.5;
+}
+
+.md-typeset .py-run__stdin-row {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.md-typeset .py-run__stdin-input {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: .4rem .55rem;
+  border: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  border-radius: .32rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-code-fg-color, var(--md-default-fg-color));
+  font: .72rem/1.5 var(--md-code-font);
+  resize: vertical;
+}
+
+.md-typeset .py-run__stdin-run {
+  flex: 0 0 auto;
+  padding: .4rem .8rem;
 }
 
 .md-typeset .py-run__output {
