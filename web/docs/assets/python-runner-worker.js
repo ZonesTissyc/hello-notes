@@ -124,7 +124,13 @@ function requestInput(runnerId, runId, prompt) {
   });
 }
 
-async function execute({ runnerId, runId, code }) {
+function splitInputLines(text) {
+  const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+async function execute({ runnerId, runId, code, stdin }) {
   activeTask = { runnerId, runId };
   let pyodide;
   try {
@@ -144,7 +150,8 @@ async function execute({ runnerId, runId, code }) {
       namespaces.set(runnerId, namespace);
     }
     const snapshot = cloneNamespace(pyodide, namespace);
-    const answers = [];
+    // 输入文本框里的预填值按行作为前几次 input() 的返回值；用完后继续弹窗询问。
+    const answers = splitInputLines(stdin);
     while (true) {
       prepareAttempt(pyodide, answers);
       try {

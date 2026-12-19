@@ -253,6 +253,7 @@
       runnerId: runner.id,
       runId: runner.runId,
       code,
+      stdin: runner.stdin.value,
     });
   }
 
@@ -285,6 +286,15 @@
     setStatus(runner, statusText, "error");
   }
 
+  function usesInput(code) {
+    return /\binput\s*\(/.test(code);
+  }
+
+  function syncStdin(runner) {
+    // 只有代码里用到了 input() 才显示输入区；预填内容保留，避免误删。
+    runner.stdinWrap.hidden = !usesInput(runner.code.value);
+  }
+
   function finishCancelled(runner) {
     if (!runner.busy) return;
     clearTimer(runner);
@@ -303,7 +313,9 @@
   function resetRunner(runner) {
     if (runner.busy) return;
     runner.code.value = runner.source;
+    runner.stdin.value = "";
     syncRows(runner);
+    syncStdin(runner);
     clearOutput(runner);
     setStatus(runner, "已重置为示例代码。", "idle");
     if (worker) worker.postMessage({ type: "reset", runnerId: runner.id });
@@ -321,6 +333,10 @@
     runner.runButton.disabled = busy;
     runner.resetButton.disabled = busy;
     runner.runButton.textContent = busy ? "运行中…" : "运行";
+    if (runner.stdinRunButton) {
+      runner.stdinRunButton.disabled = busy;
+      runner.stdinRunButton.textContent = busy ? "运行中…" : "运行";
+    }
   }
 
   function setStatus(runner, text, state) {
@@ -457,6 +473,30 @@
     code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
     code.value = source;
 
+    const stdinWrap = makeElement("div", "py-run__stdin");
+    const stdinLabel = makeElement(
+      "label",
+      "py-run__stdin-label",
+      "输入（可选）：每行对应一次 input()；留空时运行中弹窗询问",
+    );
+    stdinLabel.setAttribute("for", `${runner.id}-stdin`);
+    const stdinRow = makeElement("div", "py-run__stdin-row");
+    const stdinInput = document.createElement("textarea");
+    stdinInput.className = "py-run__stdin-input";
+    stdinInput.id = `${runner.id}-stdin`;
+    stdinInput.rows = 2;
+    stdinInput.spellcheck = false;
+    stdinInput.placeholder = "例如第一行填 12，第二行填 8";
+    stdinInput.setAttribute("autocapitalize", "off");
+    stdinInput.setAttribute("autocomplete", "off");
+    stdinInput.setAttribute("autocorrect", "off");
+    stdinInput.setAttribute("aria-label", `运行输入（可选，每行对应一次 input()）：${titleText}`);
+    const stdinRunButton = makeElement("button", "py-run__button py-run__run py-run__stdin-run", "运行");
+    stdinRunButton.type = "button";
+    stdinRunButton.setAttribute("aria-label", `读取输入并运行示例代码：${titleText}`);
+    stdinRow.append(stdinInput, stdinRunButton);
+    stdinWrap.append(stdinLabel, stdinRow);
+
     const output = document.createElement("pre");
     output.className = "py-run__output";
     output.hidden = true;
@@ -469,6 +509,9 @@
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
     runner.code = code;
+    runner.stdinWrap = stdinWrap;
+    runner.stdin = stdinInput;
+    runner.stdinRunButton = stdinRunButton;
     runner.output = output;
     runner.status = status;
     runner.runButton = runButton;
@@ -477,10 +520,12 @@
     runnerById.set(runner.id, runner);
 
     root.dataset.state = "idle";
-    root.replaceChildren(toolbar, code, output, status);
+    root.replaceChildren(toolbar, code, stdinWrap, output, status);
     syncRows(runner);
+    syncStdin(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
+    stdinRunButton.addEventListener("click", () => runRunner(runner));
     resetButton.addEventListener("click", () => resetRunner(runner));
     code.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -492,7 +537,16 @@
         syncRows(runner);
       }
     });
-    code.addEventListener("input", () => syncRows(runner));
+    code.addEventListener("input", () => {
+      syncRows(runner);
+      syncStdin(runner);
+    });
+    stdinInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        runRunner(runner);
+      }
+    });
   }
 
   blocks.forEach(setup);
