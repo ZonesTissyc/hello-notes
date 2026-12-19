@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">C++ 变量与 Python 变量名的区别</title>
+  <desc id="desc">C++ 中变量是装有值的盒子，先声明类型再赋值；Python 中变量名是指向对象的标签，赋值时创建对象并把名字绑定到对象上。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #17332e; }
+    .head { font-size: 14px; font-weight: 700; }
+    .note { font-size: 11px; fill: #5c6f6b; }
+    .code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+    .val { font-size: 17px; font-weight: 700; }
+    .tag { font-family: "Cascadia Mono", Consolas, monospace; font-size: 14px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4f9e8e"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="238" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+
+  <!-- C++ -->
+  <rect x="24" y="24" width="320" height="192" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt head" x="44" y="54" fill="#9a5a12">C++：变量是装值的盒子</text>
+  <text class="tt code" x="44" y="80" fill="#6f4a17">int a = 10;</text>
+
+  <rect x="82" y="104" width="132" height="68" rx="8" fill="#ffffff" stroke="#d6a954" stroke-width="1.5"/>
+  <rect x="82" y="104" width="132" height="24" rx="8" fill="#f7e2b6"/>
+  <rect x="82" y="120" width="132" height="8" fill="#f7e2b6"/>
+  <line x1="82" y1="128" x2="214" y2="128" stroke="#d6a954"/>
+  <text class="tt tag" x="98" y="121" fill="#6f4a17">a</text>
+  <text class="tt val" x="148" y="154" text-anchor="middle" fill="#17332e">10</text>
+  <text class="tt note" x="236" y="137">盒子里</text>
+  <text class="tt note" x="236" y="153">存着 10</text>
+  <text class="tt note" x="44" y="197">先声明类型，再把值放进去；类型固定</text>
+
+  <!-- Python -->
+  <rect x="376" y="24" width="320" height="192" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt head" x="396" y="54" fill="#0a7669">Python：变量名是指向对象的标签</text>
+  <text class="tt code" x="396" y="80" fill="#155f55">a = 10</text>
+  <text class="tt code" x="474" y="80" fill="#155f55">b = a</text>
+
+  <rect x="402" y="103" width="38" height="26" rx="6" fill="#ffffff" stroke="#4f9e8e" stroke-width="1.5"/>
+  <text class="tt tag" x="421" y="121" text-anchor="middle" fill="#0a7669">a</text>
+  <rect x="402" y="145" width="38" height="26" rx="6" fill="#ffffff" stroke="#4f9e8e" stroke-width="1.5"/>
+  <text class="tt tag" x="421" y="163" text-anchor="middle" fill="#0a7669">b</text>
+
+  <line x1="442" y1="116" x2="548" y2="134" stroke="#4f9e8e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="442" y1="158" x2="548" y2="140" stroke="#4f9e8e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="554" y="110" width="120" height="56" rx="12" fill="#ffffff" stroke="#4f9e8e" stroke-width="1.5"/>
+  <text class="tt note" x="614" y="128" text-anchor="middle" fill="#4c615e">int 对象</text>
+  <text class="tt val" x="614" y="152" text-anchor="middle" fill="#17332e">10</text>
+  <text class="tt note" x="396" y="197">赋值时创建对象并绑定名字；两个名字可以指向同一个对象</text>
+</svg>

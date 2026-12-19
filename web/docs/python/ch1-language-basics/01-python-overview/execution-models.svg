@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" width="720" height="316" role="img" aria-labelledby="title desc">
+  <title id="title">Python、Java、C++ 三种语言的执行方式</title>
+  <desc id="desc">Python 源码由解释器在运行时编译为字节码并逐条执行；Java 源码由 javac 编译为字节码，再由 JVM 执行，热点代码经 JIT 编译为机器码；C++ 源码经编译器和链接器生成机器码可执行文件，由 CPU 直接执行。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #17332e; }
+    .main { font-size: 13.5px; font-weight: 700; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .lang { font-size: 15px; font-weight: 700; }
+    .kind { font-size: 10.5px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7b9a94"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="314" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+
+  <text class="tt" x="44" y="34" font-size="17" font-weight="700">三种语言的执行方式</text>
+  <text class="tt" x="44" y="53" font-size="12" fill="#5c6f6b">从左到右：源码如何变成运行结果</text>
+
+  <!-- Python -->
+  <text class="tt lang" x="44" y="100" fill="#0a7669">Python</text>
+  <text class="tt kind" x="44" y="117">动态类型</text>
+  <rect x="118" y="76" width="150" height="54" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt main" x="193" y="99" text-anchor="middle">.py 源码</text>
+  <text class="tt note" x="193" y="116" text-anchor="middle">文本文件</text>
+  <line x1="274" y1="103" x2="289" y2="103" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="296" y="76" width="178" height="54" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt main" x="385" y="99" text-anchor="middle">字节码（.pyc）</text>
+  <text class="tt note" x="385" y="116" text-anchor="middle">解释器在运行时编译</text>
+  <line x1="480" y1="103" x2="495" y2="103" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="502" y="76" width="168" height="54" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt main" x="586" y="99" text-anchor="middle">解释器逐条执行</text>
+  <text class="tt note" x="586" y="116" text-anchor="middle">CPython</text>
+
+  <!-- Java -->
+  <text class="tt lang" x="44" y="180" fill="#9a5a12">Java</text>
+  <text class="tt kind" x="44" y="197">静态类型</text>
+  <rect x="118" y="156" width="150" height="54" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt main" x="193" y="179" text-anchor="middle">.java 源码</text>
+  <text class="tt note" x="193" y="196" text-anchor="middle">文本文件</text>
+  <line x1="274" y1="183" x2="289" y2="183" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="296" y="156" width="178" height="54" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt main" x="385" y="179" text-anchor="middle">字节码（.class）</text>
+  <text class="tt note" x="385" y="196" text-anchor="middle">javac 编译</text>
+  <line x1="480" y1="183" x2="495" y2="183" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="502" y="156" width="168" height="54" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt main" x="586" y="179" text-anchor="middle">JVM 执行</text>
+  <text class="tt note" x="586" y="196" text-anchor="middle">热点代码经 JIT 编译</text>
+
+  <!-- C++ -->
+  <text class="tt lang" x="44" y="260" fill="#334f9c">C++</text>
+  <text class="tt kind" x="44" y="277">静态类型</text>
+  <rect x="118" y="236" width="150" height="54" rx="10" fill="#f2f5fc" stroke="#a9b8e0" stroke-width="1.5"/>
+  <text class="tt main" x="193" y="259" text-anchor="middle">.cpp 源码</text>
+  <text class="tt note" x="193" y="276" text-anchor="middle">文本文件</text>
+  <line x1="274" y1="263" x2="289" y2="263" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="296" y="236" width="178" height="54" rx="10" fill="#f2f5fc" stroke="#a9b8e0" stroke-width="1.5"/>
+  <text class="tt main" x="385" y="259" text-anchor="middle">机器码可执行文件</text>
+  <text class="tt note" x="385" y="276" text-anchor="middle">编译器 + 链接器</text>
+  <line x1="480" y1="263" x2="495" y2="263" stroke="#7b9a94" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="502" y="236" width="168" height="54" rx="10" fill="#f2f5fc" stroke="#a9b8e0" stroke-width="1.5"/>
+  <text class="tt main" x="586" y="259" text-anchor="middle">CPU 直接执行</text>
+  <text class="tt note" x="586" y="276" text-anchor="middle">运行时无需解释器</text>
+</svg>

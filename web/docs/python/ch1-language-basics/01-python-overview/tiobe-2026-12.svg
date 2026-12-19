@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" width="720" height="276" role="img" aria-labelledby="title desc">
+  <title id="title">TIOBE 编程语言指数 2026 年 12 月前四名</title>
+  <desc id="desc">2026 年 12 月 TIOBE 评级：Python 22.49% 排名第一，C 12.13% 第二，Java 9.39% 第三，C++ 8.04% 第四。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #17332e; }
+    .label { font-size: 14px; font-weight: 600; fill: #17332e; }
+    .value { font-size: 12px; font-weight: 700; fill: #3d5450; }
+    .tick { font-size: 11px; fill: #5c6f6b; }
+    .grid { stroke: #e3eee9; stroke-width: 1; }
+  </style>
+
+  <rect x="1" y="1" width="718" height="274" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+
+  <text class="tt" x="44" y="34" font-size="17" font-weight="700">TIOBE 编程语言指数：Python 位居第一</text>
+  <text class="tt" x="44" y="53" font-size="12" fill="#5c6f6b">2026 年 12 月评级（%），仅列前四名 · 数据来源：TIOBE</text>
+
+  <!-- 网格与刻度 -->
+  <g class="grid">
+    <line x1="176" y1="66" x2="176" y2="240"/>
+    <line x1="260" y1="66" x2="260" y2="240"/>
+    <line x1="344" y1="66" x2="344" y2="240"/>
+    <line x1="428" y1="66" x2="428" y2="240"/>
+    <line x1="512" y1="66" x2="512" y2="240"/>
+    <line x1="596" y1="66" x2="596" y2="240"/>
+  </g>
+  <g class="tt tick" text-anchor="middle">
+    <text x="176" y="258">0</text>
+    <text x="260" y="258">5</text>
+    <text x="344" y="258">10</text>
+    <text x="428" y="258">15</text>
+    <text x="512" y="258">20</text>
+    <text x="596" y="258">25</text>
+  </g>
+  <line x1="176" y1="240" x2="604" y2="240" stroke="#b9cdc7" stroke-width="1.2"/>
+
+  <!-- Python 22.49 -->
+  <text class="tt label" x="160" y="96" text-anchor="end">Python</text>
+  <rect x="176" y="78" width="377.8" height="28" rx="6" fill="#0a7669"/>
+  <text class="tt" x="562" y="96" font-size="13" font-weight="700" fill="#0a7669">22.49%</text>
+
+  <!-- C 12.13 -->
+  <text class="tt label" x="160" y="139" text-anchor="end">C</text>
+  <rect x="176" y="121" width="203.8" height="28" rx="6" fill="#9fc5bc"/>
+  <text class="tt value" x="388" y="139">12.13%</text>
+
+  <!-- Java 9.39 -->
+  <text class="tt label" x="160" y="182" text-anchor="end">Java</text>
+  <rect x="176" y="164" width="157.8" height="28" rx="6" fill="#9fc5bc"/>
+  <text class="tt value" x="342" y="182">9.39%</text>
+
+  <!-- C++ 8.04 -->
+  <text class="tt label" x="160" y="225" text-anchor="end">C++</text>
+  <rect x="176" y="207" width="135.1" height="28" rx="6" fill="#9fc5bc"/>
+  <text class="tt value" x="320" y="225">8.04%</text>
+</svg>
