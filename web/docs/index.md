@@ -3,6 +3,6 @@ title: 首页
 comments: false
 ---
 
-<meta http-equiv="refresh" content="0; url=bioinformatics/index.html">
+<meta http-equiv="refresh" content="0; url=bioinformatics/ch0-introduction/index.html">
 
-<p>正在前往 <a href="bioinformatics/index.html">生物信息学</a>…</p>
+<p>正在前往 <a href="bioinformatics/ch0-introduction/index.html">生物信息学</a>…</p>
