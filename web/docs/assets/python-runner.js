@@ -103,6 +103,16 @@
       return;
     }
 
+    const usesInput = /\binput\s*\(/.test(code);
+    if (usesInput) {
+      runner.stdinWrap.hidden = false;
+      if (!runner.stdin.value.trim()) {
+        setStatus(runner, "代码用到了 input()，请先在「输入」框里每行填写一次返回值，再点击运行。", "idle");
+        runner.stdin.focus();
+        return;
+      }
+    }
+
     runner.busy = true;
     runner.runId = String(++runSequence);
     runner.phase = "loading";
@@ -116,6 +126,7 @@
       runnerId: runner.id,
       runId: runner.runId,
       code,
+      stdin: runner.stdin.value,
     });
   }
 
@@ -157,6 +168,8 @@
     if (runner.busy) return;
     runner.code.value = runner.source;
     syncRows(runner);
+    runner.stdin.value = "";
+    runner.stdinWrap.hidden = true;
     clearOutput(runner);
     setStatus(runner, "已重置为示例代码。", "idle");
     if (worker) worker.postMessage({ type: "reset", runnerId: runner.id });
@@ -309,6 +322,19 @@
     code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
     code.value = source;
 
+    const inputs = makeElement("div", "py-run__stdin");
+    inputs.hidden = true;
+    const stdinLabel = makeElement("label", "py-run__stdin-label", "输入（每行对应一次 input() 的返回值）");
+    stdinLabel.setAttribute("for", `${runner.id}-stdin`);
+    const stdin = document.createElement("textarea");
+    stdin.className = "py-run__stdin-input";
+    stdin.id = `${runner.id}-stdin`;
+    stdin.rows = 2;
+    stdin.spellcheck = false;
+    stdin.placeholder = "例如输入两行：\n12\n8";
+    stdin.setAttribute("aria-label", `运行时的输入：${titleText}`);
+    inputs.append(stdinLabel, stdin);
+
     const output = document.createElement("pre");
     output.className = "py-run__output";
     output.hidden = true;
@@ -321,6 +347,8 @@
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
     runner.code = code;
+    runner.stdin = stdin;
+    runner.stdinWrap = inputs;
     runner.output = output;
     runner.status = status;
     runner.runButton = runButton;
@@ -329,7 +357,7 @@
     runnerById.set(runner.id, runner);
 
     root.dataset.state = "idle";
-    root.replaceChildren(toolbar, code, output, status);
+    root.replaceChildren(toolbar, code, inputs, output, status);
     syncRows(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
@@ -345,6 +373,12 @@
       }
     });
     code.addEventListener("input", () => syncRows(runner));
+    stdin.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        runRunner(runner);
+      }
+    });
   }
 
   blocks.forEach(setup);

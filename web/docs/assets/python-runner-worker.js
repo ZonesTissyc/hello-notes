@@ -42,8 +42,14 @@ async function loadRuntime() {
       pyodide.runPython(`
 import builtins
 
-def _web_input(*args, **kwargs):
-    raise RuntimeError("网页示例暂不支持 input()，请把输入直接写进代码。")
+def _web_input(prompt=""):
+    queue = getattr(builtins, "_web_stdin_queue", [])
+    if not queue:
+        raise EOFError("input() 没有可读的输入了。请在「输入」框里按每次 input() 一行填写，再重新运行。")
+    value = queue.pop(0)
+    builtins._web_stdin_queue = queue
+    print(f"{prompt}{value}")
+    return value
 
 builtins.input = _web_input
 `);
@@ -56,7 +62,7 @@ builtins.input = _web_input
   return runtimePromise;
 }
 
-async function execute({ runnerId, runId, code }) {
+async function execute({ runnerId, runId, code, stdin }) {
   activeTask = { runnerId, runId };
   let pyodide;
   try {
@@ -75,6 +81,11 @@ async function execute({ runnerId, runId, code }) {
       namespace.set("__name__", "__main__");
       namespaces.set(runnerId, namespace);
     }
+    const inputLines = String(stdin || "").replace(/\r\n?/g, "\n").split("\n");
+    if (inputLines.length && inputLines[inputLines.length - 1] === "") inputLines.pop();
+    pyodide.globals.set("__web_stdin_lines", inputLines);
+    pyodide.runPython("import builtins\nbuiltins._web_stdin_queue = list(__web_stdin_lines)");
+    pyodide.runPython("del __web_stdin_lines");
     await pyodide.runPythonAsync(code, { globals: namespace });
     post({ type: "done", runnerId, runId });
   } catch (error) {
@@ -95,6 +106,7 @@ function cleanTraceback(message) {
   const kept = [lines[0]];
   let keepFrame = true;
   for (const line of lines.slice(1)) {
+    if (/^\s*File ".*", line \d+, in _web_input$/.test(line)) continue;
     if (/^\s*File "/.test(line)) {
       keepFrame = !/["'][^"']*\/_pyodide\//.test(line);
       if (keepFrame) kept.push(line);
