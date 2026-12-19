@@ -21,7 +21,9 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 
 ## 编辑和构建
 
-- `docs/*.md` 存放教程正文、查库练习、算法推导和实验页面。
+- `docs/bioinformatics/*.md` 存放生物信息学教程正文、查库练习、算法推导和实验页面。
+- `docs/python/*.md` 存放 Python 语言编程教程页面。
+- `docs/index.md` 是站点入口页，访问根路径时自动跳转到 `bioinformatics/index.html`。
 - `docs/assets/alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径。算法页和实验页共用填表动画。实验可输入两条最多 20 个碱基的 DNA 序列，计算在浏览器中完成。
 - `zensical.toml` 管理导航、主题和静态资源。
 

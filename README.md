@@ -17,8 +17,10 @@
 ```
 .
 ├── web/                  站点源码
-│   ├── docs/             教程正文、练习与实验（*.md）
-│   │   └── assets/       样式与交互脚本（比对动画等）
+│   ├── docs/             教程正文，按学科分目录
+│   │   ├── bioinformatics/  生物信息学教程、练习与实验（*.md）
+│   │   ├── python/         Python 语言编程（*.md）
+│   │   └── assets/       样式与交互脚本（比对动画、在线运行等）
 │   ├── zensical.toml     导航、主题、静态资源配置
 │   ├── preview.ps1       一键建虚拟环境、装依赖、本地预览/构建
 │   ├── requirements.txt  zensical==0.1.0
@@ -71,7 +73,7 @@ Remove-Item -Recurse -Force hello-algo/.git
 
 ## 编写约定
 
-- 正文写在 `web/docs/*.md`；新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
+- 正文按学科写在 `web/docs/<学科>/*.md`：生物信息学在 `web/docs/bioinformatics/`，Python 在 `web/docs/python/`。`web/docs/index.md` 是站点入口页，目前自动跳转到生物信息学首页。新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
 - 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算；`python-runner.js` 在浏览器里用 Pyodide 运行教程中的 Python 示例，用法见 `web/README.md`。
 - `reference/<科目>/` 按科目建子目录。ppt、pdf、教材原文等大文件**不要提交**，改用同名 md 记录书名、版本、来源链接与获取方式，方便换机器时重新拿到。
 - `temp/` 供 agent 存放临时文件，完全忽略，也不要在里面留需要长期保留的东西。
