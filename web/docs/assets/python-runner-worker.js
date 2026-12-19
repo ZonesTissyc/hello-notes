@@ -150,7 +150,7 @@ async function execute({ runnerId, runId, code, stdin }) {
       namespaces.set(runnerId, namespace);
     }
     const snapshot = cloneNamespace(pyodide, namespace);
-    // 输入文本框里的预填值按行作为前几次 input() 的返回值；用完后继续弹窗询问。
+    // 「示例输入」按钮带入的值按行作为前几次 input() 的返回值；用完后继续弹窗询问。
     const answers = splitInputLines(stdin);
     while (true) {
       prepareAttempt(pyodide, answers);

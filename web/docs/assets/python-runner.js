@@ -230,7 +230,7 @@
     });
   }
 
-  function runRunner(runner) {
+  function runRunner(runner, usePreset = false) {
     if (runner.busy) return;
     const code = runner.code.value;
     if (!code.trim()) {
@@ -253,7 +253,8 @@
       runnerId: runner.id,
       runId: runner.runId,
       code,
-      stdin: runner.stdin.value,
+      // 点击「示例输入」按钮时把预设值按行带入，其余情况交给运行时弹窗询问。
+      stdin: usePreset ? runner.presetInputs.join("\n") : "",
     });
   }
 
@@ -286,13 +287,11 @@
     setStatus(runner, statusText, "error");
   }
 
-  function usesInput(code) {
-    return /\binput\s*\(/.test(code);
-  }
-
-  function syncStdin(runner) {
-    // 只有代码里用到了 input() 才显示输入区；预填内容保留，避免误删。
-    runner.stdinWrap.hidden = !usesInput(runner.code.value);
+  function parsePresetInput(raw) {
+    const text = String(raw == null ? "" : raw).trim();
+    if (!text) return [];
+    const parts = /[\r\n]/.test(text) ? text.split(/[\r\n]+/) : text.split(/[,，]/);
+    return parts.map((part) => part.trim()).filter(Boolean);
   }
 
   function finishCancelled(runner) {
@@ -313,9 +312,7 @@
   function resetRunner(runner) {
     if (runner.busy) return;
     runner.code.value = runner.source;
-    runner.stdin.value = "";
     syncRows(runner);
-    syncStdin(runner);
     clearOutput(runner);
     setStatus(runner, "已重置为示例代码。", "idle");
     if (worker) worker.postMessage({ type: "reset", runnerId: runner.id });
@@ -333,10 +330,7 @@
     runner.runButton.disabled = busy;
     runner.resetButton.disabled = busy;
     runner.runButton.textContent = busy ? "运行中…" : "运行";
-    if (runner.stdinRunButton) {
-      runner.stdinRunButton.disabled = busy;
-      runner.stdinRunButton.textContent = busy ? "运行中…" : "运行";
-    }
+    if (runner.presetButton) runner.presetButton.disabled = busy;
   }
 
   function setStatus(runner, text, state) {
@@ -473,29 +467,22 @@
     code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
     code.value = source;
 
-    const stdinWrap = makeElement("div", "py-run__stdin");
-    const stdinLabel = makeElement(
-      "label",
-      "py-run__stdin-label",
-      "输入（可选）：每行对应一次 input()；留空时运行中弹窗询问",
-    );
-    stdinLabel.setAttribute("for", `${runner.id}-stdin`);
-    const stdinRow = makeElement("div", "py-run__stdin-row");
-    const stdinInput = document.createElement("textarea");
-    stdinInput.className = "py-run__stdin-input";
-    stdinInput.id = `${runner.id}-stdin`;
-    stdinInput.rows = 2;
-    stdinInput.spellcheck = false;
-    stdinInput.placeholder = "例如第一行填 12，第二行填 8";
-    stdinInput.setAttribute("autocapitalize", "off");
-    stdinInput.setAttribute("autocomplete", "off");
-    stdinInput.setAttribute("autocorrect", "off");
-    stdinInput.setAttribute("aria-label", `运行输入（可选，每行对应一次 input()）：${titleText}`);
-    const stdinRunButton = makeElement("button", "py-run__button py-run__run py-run__stdin-run", "运行");
-    stdinRunButton.type = "button";
-    stdinRunButton.setAttribute("aria-label", `读取输入并运行示例代码：${titleText}`);
-    stdinRow.append(stdinInput, stdinRunButton);
-    stdinWrap.append(stdinLabel, stdinRow);
+    const presetInputs = parsePresetInput(root.dataset.pyInput);
+    let presetsWrap = null;
+    let presetButton = null;
+    if (presetInputs.length) {
+      presetsWrap = makeElement("div", "py-run__presets");
+      const presetText = presetInputs.join("、");
+      presetButton = makeElement("button", "py-run__button py-run__preset", `示例输入：${presetText}`);
+      presetButton.type = "button";
+      presetButton.setAttribute("aria-label", `使用示例输入运行：${presetText}`);
+      const presetHint = makeElement(
+        "span",
+        "py-run__presets-hint",
+        "点击用这组值运行；直接点「运行」则运行时逐个询问",
+      );
+      presetsWrap.append(presetButton, presetHint);
+    }
 
     const output = document.createElement("pre");
     output.className = "py-run__output";
@@ -509,9 +496,8 @@
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
     runner.code = code;
-    runner.stdinWrap = stdinWrap;
-    runner.stdin = stdinInput;
-    runner.stdinRunButton = stdinRunButton;
+    runner.presetInputs = presetInputs;
+    runner.presetButton = presetButton;
     runner.output = output;
     runner.status = status;
     runner.runButton = runButton;
@@ -520,12 +506,11 @@
     runnerById.set(runner.id, runner);
 
     root.dataset.state = "idle";
-    root.replaceChildren(toolbar, code, stdinWrap, output, status);
+    root.replaceChildren(toolbar, code, ...(presetsWrap ? [presetsWrap] : []), output, status);
     syncRows(runner);
-    syncStdin(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
-    stdinRunButton.addEventListener("click", () => runRunner(runner));
+    if (presetButton) presetButton.addEventListener("click", () => runRunner(runner, true));
     resetButton.addEventListener("click", () => resetRunner(runner));
     code.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -537,16 +522,7 @@
         syncRows(runner);
       }
     });
-    code.addEventListener("input", () => {
-      syncRows(runner);
-      syncStdin(runner);
-    });
-    stdinInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        runRunner(runner);
-      }
-    });
+    code.addEventListener("input", () => syncRows(runner));
   }
 
   blocks.forEach(setup);
