@@ -33,6 +33,7 @@ nav = [
   { "Python 语言编程" = [
     { "第0章　前言" = [
       { "0.1　Python 语言编程" = "python/ch0-preface/01-python-introduction/index.md" },
+      { "0.2　在线运行 Python" = "python/ch0-preface/02-online-python-runner/index.md" },
     ] },
   ] },
 ]
