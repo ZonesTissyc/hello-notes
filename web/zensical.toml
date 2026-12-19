@@ -31,8 +31,8 @@ nav = [
     ] },
   ] },
   { "Python 语言编程" = [
-    { "前言" = [
-      { "Python 语言编程" = "python/ch0-preface/01-python-introduction/index.md" },
+    { "第0章　前言" = [
+      { "0.1　Python 语言编程" = "python/ch0-preface/01-python-introduction/index.md" },
     ] },
   ] },
 ]
