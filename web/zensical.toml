@@ -2,8 +2,8 @@
 site_name = "hello-notes"
 site_description = "多学科学习笔记与教程：从测序和生物数据库到双序列比对"
 use_directory_urls = false
-extra_css = ["assets/alignment.css", "assets/waline-3.16.3/waline.css", "assets/comments.css?v=2", "assets/python-runner.css"]
-extra_javascript = ["assets/alignment.js", "assets/python-code-editor.js", "assets/python-runner.js"]
+extra_css = ["assets/alignment.css", "assets/waline-3.16.3/waline.css", "assets/comments.css?v=2", "assets/python-runner.css", "assets/quiz/quiz.css"]
+extra_javascript = ["assets/alignment.js", "assets/python-code-editor.js", "assets/python-runner.js", "assets/quiz/python-adapter.js", "assets/quiz/quiz.js"]
 nav = [
   { "生物信息学" = [
     { "第0章　绪论" = [
@@ -34,6 +34,7 @@ nav = [
     { "第0章　前言" = [
       { "0.1　Python 语言编程" = "python/ch0-preface/01-python-introduction/index.md" },
       { "0.2　在线运行 Python" = "python/ch0-preface/02-online-python-runner/index.md" },
+      { "0.3　Python 基础自测" = "python/ch0-preface/03-python-basics-quiz/index.md" },
     ] },
   ] },
 ]

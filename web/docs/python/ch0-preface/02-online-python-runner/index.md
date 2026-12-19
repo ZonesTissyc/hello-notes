@@ -107,3 +107,5 @@ print(values[5])
 </div>
 
 把 `values[5]` 改成 `values[1]` 再运行一次，报错就会消失。
+
+学到这里，可以去做一做 [0.3　Python 基础自测](../03-python-basics-quiz/index.md)，检验一下自己掌握了多少。
