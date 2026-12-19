@@ -3,6 +3,7 @@ const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/
 
 let runtimePromise = null;
 let activeTask = null;
+let activeCollector = null;
 let pendingInput = null;
 const namespaces = new Map();
 let queue = Promise.resolve();
@@ -34,9 +35,22 @@ self.addEventListener("message", (event) => {
     }
     return;
   }
+  if (message.type === "grade" && typeof message.code === "string" && Array.isArray(message.cases)) {
+    queue = queue.then(() => executeGrade(message));
+    return;
+  }
   if (message.type !== "run" || typeof message.code !== "string") return;
   queue = queue.then(() => execute(message));
 });
+
+function emitStream(stream, line) {
+  const text = `${line}\n`;
+  if (activeCollector) {
+    activeCollector[stream] += text;
+    return;
+  }
+  if (activeTask) post({ type: "stream", ...activeTask, stream, text });
+}
 
 async function loadRuntime() {
   if (!runtimePromise) {
@@ -44,14 +58,10 @@ async function loadRuntime() {
       const { loadPyodide } = await import(`${PYODIDE_BASE}pyodide.mjs`);
       const pyodide = await loadPyodide({ indexURL: PYODIDE_BASE });
       pyodide.setStdout({
-        batched: (line) => {
-          if (activeTask) post({ type: "stream", ...activeTask, stream: "stdout", text: `${line}\n` });
-        },
+        batched: (line) => emitStream("stdout", line),
       });
       pyodide.setStderr({
-        batched: (line) => {
-          if (activeTask) post({ type: "stream", ...activeTask, stream: "stderr", text: `${line}\n` });
-        },
+        batched: (line) => emitStream("stderr", line),
       });
       pyodide.runPython(`
 import builtins
@@ -68,7 +78,8 @@ def _web_input(*args):
     answers = getattr(builtins, "_web_answers", [])
     if index < len(answers):
         value = answers[index]
-        print(f"{prompt}{value}")
+        if getattr(builtins, "_web_echo", True):
+            print(f"{prompt}{value}")
         return value
     builtins._web_pending_prompt = prompt
     builtins._web_input_pending = True
@@ -85,14 +96,16 @@ builtins.input = _web_input
   return runtimePromise;
 }
 
-function prepareAttempt(pyodide, answers) {
+function prepareAttempt(pyodide, answers, echo = true) {
   pyodide.globals.set("__web_answers", answers);
+  pyodide.globals.set("__web_echo", echo);
   pyodide.runPython(`import builtins
 builtins._web_answers = list(__web_answers)
 builtins._web_input_index = 0
 builtins._web_pending_prompt = ""
-builtins._web_input_pending = False`);
-  pyodide.runPython("del __web_answers");
+builtins._web_input_pending = False
+builtins._web_echo = bool(__web_echo)`);
+  pyodide.runPython("del __web_answers, __web_echo");
 }
 
 function cloneNamespace(pyodide, namespace) {
@@ -178,6 +191,56 @@ async function execute({ runnerId, runId, code, stdin }) {
   } finally {
     activeTask = null;
   }
+}
+
+async function executeGrade({ requestId, code, cases }) {
+  let pyodide;
+  try {
+    pyodide = await loadRuntime();
+  } catch (error) {
+    post({ type: "grade-done", requestId, loadError: describe(error) });
+    return;
+  }
+  for (let index = 0; index < cases.length; index += 1) {
+    post({ type: "grade-case-start", requestId, index });
+    const item = cases[index] || {};
+    const result = await runCase(pyodide, code, typeof item.input === "string" ? item.input : "");
+    post({ type: "grade-case", requestId, index, result });
+  }
+  post({ type: "grade-done", requestId });
+}
+
+async function runCase(pyodide, code, stdin) {
+  const collector = { stdout: "", stderr: "" };
+  const namespace = pyodide.globals.get("dict")();
+  namespace.set("__name__", "__main__");
+  const previousCollector = activeCollector;
+  activeCollector = collector;
+  const started = performance.now();
+  let error = null;
+  try {
+    prepareAttempt(pyodide, splitInputLines(stdin), false);
+    await pyodide.runPythonAsync(code, { globals: namespace });
+  } catch (caught) {
+    if (takePendingPrompt(pyodide) !== null) {
+      error = "测试输入不足：程序再次调用了 input()，但这组输入已经用完。";
+    } else {
+      error = describe(caught);
+    }
+  } finally {
+    activeCollector = previousCollector;
+    try {
+      if (typeof namespace.destroy === "function") namespace.destroy();
+    } catch (ignored) {
+      // 忽略清理命名空间时的异常
+    }
+  }
+  return {
+    stdout: collector.stdout,
+    stderr: collector.stderr,
+    error,
+    elapsedMs: Math.round(performance.now() - started),
+  };
 }
 
 function describe(error) {
