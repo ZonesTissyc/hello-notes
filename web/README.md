@@ -78,6 +78,41 @@ print(total)
 
 编辑器基于 CodeMirror 6，打包后的文件是 `docs/assets/python-code-editor.js`（全局暴露 `window.PythonCodeEditor`），源码与打包配置在 `web/editor/`；修改源码后在 `web/editor/` 里执行 `npm ci && npm run build` 重新生成。`python-runner.js` 通过 `window.PythonCodeEditor.create(...)` 创建编辑器，`data-py-editable` 中的行号按模板源码（去掉 `___` 前的原始模板）的 1 起始行号计算。
 
+## 课程测验（通用组件）
+
+任何课程页面都可以嵌入自动判分的测验。在 Markdown 里放一个占位块，题库 JSON 与页面 `index.md` 放在同一目录：
+
+```html
+<div data-quiz data-course="python" data-src="./quiz.json"></div>
+```
+
+脚本与样式是 `docs/assets/quiz/quiz.js` 和 `docs/assets/quiz/quiz.css`，已全局引入，与学科、编程语言无关。`data-course` 与页面路径组成 localStorage 键（`hello-notes:quiz:<课程>:<路径>`）：作答内容（选项、填空、主观题文本与自评、代码）刷新后保留，判定结果和得分不保存，重新检查即可。同一页面可放多个 `[data-quiz]`，各自独立加载。
+
+题库 JSON 结构为 `{ "questions": [...] }`。每题都有 `id`（题库内唯一）、`type`、`points`、`stem`；`stem`、`analysis`、`reference` 支持反引号行内代码、三反引号围栏代码块和换行。题型：
+
+| type | 字段 | 判分 |
+| --- | --- | --- |
+| `single` | `options`、`answer`（正确选项下标，从 0 起） | 答对得满分 |
+| `multiple` | `options`、`answer`（正确下标数组） | 全对得满分，漏选或错选不得分 |
+| `blank` | `blanks: [{ "answers": ["可接受答案", ...], "ignoreCase": false, "trim": true }]`。题干中用 `{{1}}`、`{{2}}`……（从 1 起）把输入框嵌到指定位置（围栏代码块内也可以），没放占位符的空按顺序列在题干下方 | 按空平分，分值保留两位小数 |
+| `short` | `reference`（参考答案） | 不计分；展开参考答案后三档自评（掌握了 / 部分掌握 / 还需练习） |
+| `code` | `language`、`starter`（初始代码）、`answer`（可选，只读参考答案）、`hint`（可选提示）、`editable` / `free`（原样传给编辑器适配器）、`cases: [{ "input": "...", "output": "期望输出", "hidden": true }]`、`compare`、`caseTimeoutMs` | 按通过用例比例给分；隐藏用例只显示是否通过 |
+
+代码题的 `compare` 可写 `{ "trim": false, "ignoreCase": true, "tolerance": 0.001 }`：默认忽略每行行尾空白和首尾空行；`tolerance` 按空白分词后对数字做容差比较。`caseTimeoutMs` 默认 5000，单组超时会中断并重建执行环境，其余用例标记为「未运行」。`code` 题也可用 `hint` 覆盖代码区默认提示；修改作答或代码会清除该题旧的判定与得分，需要重新检查。
+
+### 语言适配器
+
+代码题的实际执行交给 `window.QuizAdapters[language]`，核心只负责输出比对、结果展示和计分。适配器对象：
+
+- `label`：语言显示名，用于无障碍标签与提示。
+- `hint`（可选）：代码区默认提示，例如「使用 input() 读入、print() 输出。」。
+- `createEditor(container, options)`：创建编辑器。`options` 含 `value`、`editable`、`free`、`ariaLabel`、`onChange`、`onReject`、`onRun`（Ctrl + Enter）；返回带 `getValue()`、`focus()`、`destroy()` 的对象。返回 `null` 时核心回退到多行文本框。
+- `grade({ code, cases, caseTimeoutMs, onProgress })`：按用例执行代码，返回 Promise，结果为 `{ results, loadError, timedOut, timedOutIndex }`。`results[i]` 为 `{ stdout, stderr, error, elapsedMs }`，`error` 非空表示该组运行出错；`onProgress(index, total)` 在每组开始时调用。
+
+仓库内置 Python 适配器 `docs/assets/quiz/python-adapter.js`：编辑器与锁定范围复用 `PythonCodeEditor`，评测复用 `python-runner-worker.js` 的 `grade` 消息——每组用例在新建的命名空间里执行，`input()` 按该组输入逐行返回且不回显，stdout/stderr 记入结果；页面侧对每组单独计时，超时则终止 Worker 并按需重建。其他语言照上述接口写适配器，并在 `zensical.toml` 的 `extra_javascript` 中引入即可。
+
+现有示例：`docs/python/ch0-preface/03-python-basics-quiz/quiz.json`（0.3 Python 基础自测，共 10 题）。
+
 ## 文章评论
 
 文章默认显示评论区。新建文章时，在 Markdown 文件开头指定全站唯一的 `comment_id`，例如下面的写法。
