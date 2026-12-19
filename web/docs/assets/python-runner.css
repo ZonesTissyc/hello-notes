@@ -66,31 +66,129 @@
 }
 
 .md-typeset .py-run__button:focus-visible,
-.md-typeset .py-run__code:focus-visible,
+.md-typeset .py-run__code-editor .cm-content:focus-visible,
 .md-typeset .py-run__stdin-input:focus-visible,
 .md-typeset .py-run__output:focus-visible {
   outline: .12rem solid var(--seq-accent, var(--md-accent-fg-color));
   outline-offset: -.12rem;
 }
 
-.md-typeset .py-run__code {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 7rem;
-  max-height: 28rem;
-  margin: 0;
-  padding: .7rem .85rem;
-  border: 0;
+/* CodeMirror 代码编辑器 */
+.md-typeset .py-run__code-editor {
   border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
-  border-radius: 0;
   background: var(--md-code-bg-color);
   color: var(--md-code-fg-color, var(--md-default-fg-color));
+}
+
+.md-typeset .py-run__code-editor .cm-editor {
+  background: transparent;
+  color: inherit;
   font: .74rem/1.55 var(--md-code-font);
-  tab-size: 4;
-  white-space: pre;
+}
+
+.md-typeset .py-run__code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.md-typeset .py-run__code-editor .cm-scroller {
+  min-height: 6rem;
+  max-height: 28rem;
+  padding: .55rem 0;
   overflow: auto;
-  resize: vertical;
+  font-family: var(--md-code-font);
+}
+
+.md-typeset .py-run__code-editor .cm-content {
+  padding: 0 .85rem;
+  caret-color: var(--md-default-fg-color);
+  white-space: pre;
+}
+
+.md-typeset .py-run__code-editor .cm-line {
+  padding: 0;
+}
+
+.md-typeset .py-run__code-editor .cm-cursor,
+.md-typeset .py-run__code-editor .cm-dropCursor {
+  border-left-color: var(--md-default-fg-color);
+}
+
+.md-typeset .py-run__code-editor .cm-selectionBackground,
+.md-typeset .py-run__code-editor .cm-focused .cm-selectionBackground {
+  background: var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .py-run__code-editor .cm-line.py-cm-locked {
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+}
+
+.md-typeset .py-run__code-editor .py-cm-editable {
+  border-radius: .14rem;
+  background: color-mix(in srgb, var(--seq-accent, #076761) 9%, transparent);
+}
+
+.md-typeset .py-run__code-editor .py-cm-blank {
+  border-radius: .14rem;
+  background: color-mix(in srgb, var(--seq-accent, #076761) 12%, transparent);
+  box-shadow: inset 0 -.1rem 0 var(--seq-accent, #076761);
+}
+
+.md-typeset .py-run__code-editor .py-cm-blank-placeholder {
+  display: inline-block;
+  padding: 0 .18rem;
+  border-radius: .14rem;
+  background: color-mix(in srgb, var(--seq-accent, #076761) 12%, transparent);
+  color: var(--seq-accent, #076761);
+  box-shadow: inset 0 -.1rem 0 var(--seq-accent, #076761);
+  cursor: text;
+  user-select: none;
+}
+
+/* 参考答案 */
+.md-typeset .py-run__answer-toggle {
+  border-color: var(--seq-accent, #076761);
+  color: var(--seq-accent, #076761);
+  font-weight: 700;
+}
+
+.md-typeset .py-run__answer {
+  border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
+  background: var(--md-default-bg-color);
+}
+
+.md-typeset .py-run__answer[hidden] {
+  display: none;
+}
+
+.md-typeset .py-run__answer-label {
+  margin: 0;
+  padding: .45rem .85rem .15rem;
+  color: var(--seq-muted, var(--md-default-fg-color--light));
+  font-size: .64rem;
+  line-height: 1.4;
+}
+
+.md-typeset .py-run__answer-code {
+  max-height: 22rem;
+  margin: 0;
+  padding: .25rem .85rem .65rem;
+  overflow: auto;
+  background: transparent;
+  color: var(--md-code-fg-color, var(--md-default-fg-color));
+  font: .74rem/1.55 var(--md-code-font);
+  white-space: pre;
+  tab-size: 4;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .py-run__code-editor,
+[data-md-color-scheme="slate"] .md-typeset .py-run__answer {
+  --py-cm-keyword: #5fd4c7;
+  --py-cm-string: #f0b37e;
+  --py-cm-number: #ff9b8f;
+  --py-cm-comment: #9aa4b2;
+  --py-cm-function: #8ab4ff;
+  --py-cm-builtin: #c9a4ff;
+  --py-cm-punct: #b7c0cc;
 }
 
 .md-typeset .py-run__presets {

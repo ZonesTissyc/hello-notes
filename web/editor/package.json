@@ -1,0 +1,21 @@
+{
+  "name": "hello-notes-python-editor",
+  "version": "1.0.0",
+  "description": "Bundle CodeMirror 6 editor for Python examples (outputs ../docs/assets/python-code-editor.js)",
+  "scripts": {
+    "build": "esbuild editor-src.js --bundle --minify --format=iife --target=es2020 --outfile=../docs/assets/python-code-editor.js --legal-comments=none"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "esbuild": "^0.25.12"
+  },
+  "private": true
+}

@@ -9,7 +9,6 @@
   const workerUrl = new URL("python-runner-worker.js", script.src).href;
   const LOAD_TIMEOUT = 120000;
   const RUN_TIMEOUT = 15000;
-  const INDENT = "    ";
 
   const runners = [];
   const runnerById = new Map();
@@ -238,10 +237,16 @@
 
   function runRunner(runner) {
     if (runner.busy) return;
-    const code = runner.code.value;
+    const code = runner.editor.getValue();
     if (!code.trim()) {
       setStatus(runner, "代码为空，请先输入要运行的 Python 代码。", "idle");
-      runner.code.focus();
+      runner.editor.focus();
+      return;
+    }
+    const emptyBlankLine = runner.editor.firstEmptyBlankLine();
+    if (emptyBlankLine) {
+      setStatus(runner, `请先补全第 ${emptyBlankLine} 行的填空。`, "idle");
+      runner.editor.focusFirstEmptyBlank();
       return;
     }
 
@@ -344,19 +349,26 @@
     setBusy(runner, false);
   }
 
+  function setAnswerOpen(runner, open) {
+    if (!runner.answerWrap) return;
+    runner.answerWrap.hidden = !open;
+    runner.answerButton.setAttribute("aria-expanded", String(open));
+    runner.answerButton.textContent = open ? "收起答案" : "参考答案";
+  }
+
   function resetRunner(runner) {
     if (runner.busy) return;
-    runner.code.value = runner.source;
+    runner.editor.reset();
+    setAnswerOpen(runner, false);
     if (runner.stdinWrap) {
       setStdinOpen(runner, false);
       runner.stdin.value = runner.presetGroups[0] ? runner.presetGroups[0].join("\n") : "";
       syncStdinRows(runner);
     }
-    syncRows(runner);
     clearOutput(runner);
     setStatus(runner, "已重置为示例代码。", "idle");
     if (worker) worker.postMessage({ type: "reset", runnerId: runner.id });
-    runner.code.focus();
+    runner.editor.focus();
   }
 
   function clearTimer(runner) {
@@ -407,57 +419,27 @@
     output.scrollTop = output.scrollHeight;
   }
 
-  function syncRows(runner) {
-    const lines = runner.code.value.split("\n").length;
-    runner.code.rows = Math.min(Math.max(lines, 4), 20);
-  }
-
   function syncStdinRows(runner) {
     if (!runner.stdin) return;
     const lines = runner.stdin.value.split("\n").length;
     runner.stdin.rows = Math.min(Math.max(lines, 2), 10);
   }
 
-  function applyIndent(area, outdent) {
-    const value = area.value;
-    const start = area.selectionStart;
-    const end = area.selectionEnd;
-
-    if (start === end && !outdent) {
-      area.setRangeText(INDENT, start, end, "end");
-      return;
-    }
-
-    if (start === end && outdent) {
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      const before = value.slice(lineStart, start);
-      const removable = Math.min((before.match(/^ */) || [""])[0].length, INDENT.length);
-      if (removable) area.setRangeText("", start - removable, start, "end");
-      return;
-    }
-
-    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-    let lineEnd = value.indexOf("\n", end);
-    if (lineEnd === -1) lineEnd = value.length;
-    const lines = value.slice(lineStart, lineEnd).split("\n");
-    let changed = false;
-    const updated = lines.map((line) => {
-      if (outdent) {
-        const match = line.match(/^ {1,4}/);
-        if (match) {
-          changed = true;
-          return line.slice(match[0].length);
-        }
-        return line;
-      }
-      changed = true;
-      return INDENT + line;
-    });
-    if (!changed) return;
-    const replacement = updated.join("\n");
-    area.setRangeText(replacement, lineStart, lineEnd, "select");
-    area.selectionStart = lineStart;
-    area.selectionEnd = lineStart + replacement.length;
+  function parseLineSpecs(raw) {
+    const ranges = [];
+    String(raw == null ? "" : raw)
+      .split(/[,，]/)
+      .forEach((part) => {
+        const token = part.trim();
+        if (!token) return;
+        const match = token.match(/^(\d+)\s*(?:[-~～]\s*(\d+))?$/);
+        if (!match) return;
+        const start = parseInt(match[1], 10);
+        const end = match[2] ? parseInt(match[2], 10) : start;
+        if (!start || !end) return;
+        ranges.push([Math.min(start, end), Math.max(start, end)]);
+      });
+    return ranges;
   }
 
   function cleanSource(text) {
@@ -481,9 +463,18 @@
   }
 
   function setup(root, index) {
-    const sourceScript = root.querySelector('script[type="text/x-python"]');
+    if (!window.PythonCodeEditor) {
+      root.textContent = "Python 代码编辑器加载失败，请刷新页面重试。";
+      return;
+    }
+    const scripts = Array.from(root.querySelectorAll('script[type="text/x-python"]'));
+    const sourceScript = scripts.find((item) => !item.hasAttribute("data-py-answer"));
     if (!sourceScript) return;
+    const answerScript = root.hasAttribute("data-py-answer")
+      ? scripts.find((item) => item.hasAttribute("data-py-answer") && item !== sourceScript)
+      : null;
     const source = cleanSource(sourceScript.textContent || "");
+    const answer = answerScript ? cleanSource(answerScript.textContent || "") : "";
     const titleText = root.dataset.title || "Python 示例";
     const runner = {
       id: `py-run-${index + 1}`,
@@ -498,6 +489,8 @@
       presetGroups: [],
       presetButtons: [],
       activePreset: -1,
+      answerButton: null,
+      answerWrap: null,
     };
 
     const toolbar = makeElement("div", "py-run__toolbar");
@@ -510,17 +503,30 @@
     const runButton = makeElement("button", "py-run__button py-run__run", "运行");
     runButton.type = "button";
     runButton.setAttribute("aria-label", `运行示例代码：${titleText}`);
-    toolbar.append(title, shortcut, resetButton, runButton);
+    let answerButton = null;
+    if (answerScript) {
+      answerButton = makeElement("button", "py-run__button py-run__answer-toggle", "参考答案");
+      answerButton.type = "button";
+      answerButton.setAttribute("aria-label", `查看参考答案：${titleText}`);
+      answerButton.setAttribute("aria-expanded", "false");
+      answerButton.setAttribute("aria-controls", `${runner.id}-answer`);
+      toolbar.append(title, shortcut, answerButton, resetButton, runButton);
+    } else {
+      toolbar.append(title, shortcut, resetButton, runButton);
+    }
 
-    const code = document.createElement("textarea");
-    code.className = "py-run__code";
-    code.spellcheck = false;
-    code.wrap = "off";
-    code.setAttribute("autocapitalize", "off");
-    code.setAttribute("autocomplete", "off");
-    code.setAttribute("autocorrect", "off");
-    code.setAttribute("aria-label", `Python 代码编辑器：${titleText}`);
-    code.value = source;
+    const codeHost = makeElement("div", "py-run__code-editor");
+    const editor = window.PythonCodeEditor.create({
+      container: codeHost,
+      source,
+      editable: parseLineSpecs(root.dataset.pyEditable),
+      free: parseLineSpecs(root.dataset.pyFree),
+      ariaLabel: `Python 代码编辑器：${titleText}`,
+      onRun: () => runRunner(runner),
+      onReject: () => {
+        if (!runner.busy) setStatus(runner, "这部分代码已锁定，不能修改。", "idle");
+      },
+    });
 
     const presetGroups = parsePresetGroups(root.dataset.pyInput);
     let presetsWrap = null;
@@ -564,6 +570,16 @@
       stdinWrap.append(stdinLabel, stdinRow);
     }
 
+    let answerWrap = null;
+    if (answerScript) {
+      answerWrap = makeElement("div", "py-run__answer");
+      answerWrap.id = `${runner.id}-answer`;
+      answerWrap.hidden = true;
+      const answerLabel = makeElement("p", "py-run__answer-label", "参考答案");
+      const answerCode = makeElement("pre", "py-run__answer-code", answer);
+      answerWrap.append(answerLabel, answerCode);
+    }
+
     const output = document.createElement("pre");
     output.className = "py-run__output";
     output.hidden = true;
@@ -575,12 +591,14 @@
     status.setAttribute("role", "status");
     status.textContent = "就绪，点击「运行」执行；首次运行需要联网加载 Python 运行环境。";
 
-    runner.code = code;
+    runner.editor = editor;
     runner.presetGroups = presetGroups;
     runner.presetButtons = presetButtons;
     runner.stdinWrap = stdinWrap;
     runner.stdin = stdinInput;
     runner.stdinRunButton = stdinRunButton;
+    runner.answerButton = answerButton;
+    runner.answerWrap = answerWrap;
     runner.output = output;
     runner.status = status;
     runner.runButton = runButton;
@@ -591,12 +609,12 @@
     root.dataset.state = "idle";
     root.replaceChildren(
       toolbar,
-      code,
+      codeHost,
       ...(presetsWrap ? [presetsWrap, stdinWrap] : []),
+      ...(answerWrap ? [answerWrap] : []),
       output,
       status,
     );
-    syncRows(runner);
     syncStdinRows(runner);
 
     runButton.addEventListener("click", () => runRunner(runner));
@@ -613,18 +631,12 @@
         }
       });
     }
+    if (answerButton) {
+      answerButton.addEventListener("click", () => {
+        setAnswerOpen(runner, runner.answerWrap.hidden);
+      });
+    }
     resetButton.addEventListener("click", () => resetRunner(runner));
-    code.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        runRunner(runner);
-      } else if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        applyIndent(code, event.shiftKey);
-        syncRows(runner);
-      }
-    });
-    code.addEventListener("input", () => syncRows(runner));
   }
 
   blocks.forEach(setup);

@@ -13,6 +13,7 @@
 !/reference/**/.gitkeep
 
 # ---------- Python / 构建产物 ----------
+node_modules/
 .venv/
 __pycache__/
 *.py[cod]

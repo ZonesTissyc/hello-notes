@@ -52,6 +52,32 @@ print("你好，Python")
 
 实现位于 `docs/assets/python-runner.js`（界面与交互）、`python-runner-worker.js`（模块 Worker 内加载 Pyodide 并执行）和 `python-runner.css`（样式）。Pyodide 版本固定在 worker 顶部的 `PYODIDE_VERSION`（当前 `314.0.8`），默认从 jsDelivr 加载，每次打开页面后的首次运行需要联网下载运行环境。若 CDN 访问不稳定，可将 `PYODIDE_BASE` 改为自托管目录或其它镜像；直接双击本地 HTML 文件（`file://`）时 Worker 无法启动，需用 `.\preview.ps1` 或其它 HTTP 服务访问。
 
+### 限制编辑范围（代码填空）与参考答案
+
+示例可以只开放部分代码可编辑，其余内容锁定。三种方式可以组合：
+
+- **行内填空**：模板中写 `___`（连续 3 个及以上下划线，前后不接字母、数字、下划线）表示填空位，同一行可多个。编辑器显示灰色 `___` 占位，点击后直接输入；清空后恢复占位；运行前仍有空填空会提示补全。
+- **固定行**：`data-py-editable="2,5-7"`（1 起始行号，逗号分隔，可写单行或区间）。这些行可改文字，但不能增删行，回车和多行粘贴会被拦掉。
+- **自由行区**：`data-py-free="4-9"`。该区间内可任意增删行，适合 `import` 之后到 `if __name__ == "__main__":` 之前这类自由发挥区域；区间外的文字以及边界处的换行不能修改。
+- **参考答案**：示例 `div` 上加 `data-py-answer`，并再放一段 `<script type="text/x-python" data-py-answer>` 写完整答案代码，工具栏会多出「参考答案」按钮，点击展开/收起只读答案；重置时一并收起。未配置则没有该按钮。
+
+```html
+<div class="py-run" data-py-run data-title="填空：平方和" data-py-answer>
+<script type="text/x-python">
+nums = [3, 4]
+total = ___
+print(total)
+</script>
+<script type="text/x-python" data-py-answer>
+nums = [3, 4]
+total = sum(n * n for n in nums)
+print(total)
+</script>
+</div>
+```
+
+编辑器基于 CodeMirror 6，打包后的文件是 `docs/assets/python-code-editor.js`（全局暴露 `window.PythonCodeEditor`），源码与打包配置在 `web/editor/`；修改源码后在 `web/editor/` 里执行 `npm ci && npm run build` 重新生成。`python-runner.js` 通过 `window.PythonCodeEditor.create(...)` 创建编辑器，`data-py-editable` 中的行号按模板源码（去掉 `___` 前的原始模板）的 1 起始行号计算。
+
 ## 文章评论
 
 文章默认显示评论区。新建文章时，在 Markdown 文件开头指定全站唯一的 `comment_id`，例如下面的写法。
