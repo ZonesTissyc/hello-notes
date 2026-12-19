@@ -30,7 +30,11 @@ nav = [
       { "2.6　算法实现" = "bioinformatics/ch2-alignment/06-implementation/index.md" },
     ] },
   ] },
-  { "Python 语言编程" = "python/index.md" },
+  { "Python 语言编程" = [
+    { "前言" = [
+      { "Python 语言编程" = "python/ch0-preface/01-python-introduction/index.md" },
+    ] },
+  ] },
 ]
 
 [project.theme]
