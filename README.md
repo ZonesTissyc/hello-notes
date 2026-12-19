@@ -4,7 +4,7 @@
 
 命名沿用对标项目 hello-algo 的「hello + 领域」写法，一眼能看出是同一类开源教程站。
 
-目前上线的内容是**生物信息学**：第 0 章「绪论」、第 1 章「数据库」、第 2 章「双序列比对」，共 17 篇正文，含查库练习、算法推导与可交互的比对实验。后续按学科继续扩充。
+目前上线了**生物信息学**和 **Python 语言编程**两门课程，后续按学科继续扩充。
 
 ## 参考与对标
 
@@ -75,7 +75,7 @@ Remove-Item -Recurse -Force hello-algo/.git
 .\preview.ps1 -BuildOnly    # 只构建 web/site/，不启服务
 ```
 
-也可以直接双击 `web/site/index.html` 阅读已构建的教程并运行交互实验，只是**全文搜索和 Python 在线运行需要经 HTTP 服务打开**才能用（Python 组件使用 Worker，`file://` 下无法启动）。
+也可以直接双击 `web/site/index.html` 阅读已构建的页面并运行交互实验和 Python 示例，只是**全文搜索和 Python 在线运行需要经 HTTP 服务打开**才能用（Python 组件使用 Worker，`file://` 下无法启动）。
 
 ## 编写约定
 

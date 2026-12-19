@@ -1,10 +1,10 @@
-# hello-notes · 生物信息学
+# hello-notes · 多学科教程
 
-hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪论」、第 1 章「数据库」和第 2 章「双序列比对」。
+hello-notes 是一个中文 Zensical 教程站点，目前包含**生物信息学**和 **Python 语言编程**两门课程。
 
 ## 预览
 
-双击 `site/index.html` 可以阅读预构建的教程和运行交互实验，但「Python 在线运行」使用 Worker，需要经下面的 HTTP 预览打开；全文搜索也需要 HTTP 服务。
+双击 `site/index.html` 可以阅读预构建的页面并运行交互实验和 Python 示例，但「Python 在线运行」使用 Worker，需要经下面的 HTTP 预览打开；全文搜索也需要 HTTP 服务。
 
 安装 Python 后，在 `web/` 目录用 PowerShell 启动预览。首次运行会在本目录创建 `.venv/` 并安装依赖，后续直接复用该环境。
 
@@ -24,7 +24,7 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 - `docs/bioinformatics/ch0-introduction/`、`ch1-databases/`、`ch2-alignment/` 按章存放生物信息学页面；章内每一篇文章占一个带序号前缀的文件夹（如 `ch0-introduction/01-bioinformatics-basics/index.md`），页面专用资源（图片等）与该页的 `index.md` 放在同一级目录。
 - `docs/python/ch0-preface/01-python-introduction/index.md` 是 Python 语言编程当前的大纲页，归入「前言」章节（导航层级为 Python 语言编程 → 前言 → Python 语言编程）；后续按单元拆页时，同样每单元、每篇文章各建一个文件夹，页面资源与该页 `index.md` 同级存放。
 - `docs/assets/` 存放多页共用的公共资源（样式、交互脚本、比对动画脚本、评论与表情、Python 在线运行器等）；页面私有资源不要放这里。`docs/assets/alignment.css` 同时定义侧栏顶层学科图标（生物信息学用 DNA 图标，Python 用品牌标志），新增学科时在这里补充对应规则。
-- `docs/index.md` 是站点入口页，访问根路径时自动跳转到 `bioinformatics/ch0-introduction/01-bioinformatics-basics/index.html`。
+- `docs/index.md` 是站点入口页，访问根路径时目前自动跳转到生物信息学首篇文章 `bioinformatics/ch0-introduction/01-bioinformatics-basics/index.html`。
 - `docs/assets/alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径。算法页和实验页共用填表动画。实验可输入两条最多 20 个碱基的 DNA 序列，计算在浏览器中完成。
 - `zensical.toml` 管理导航、主题和静态资源。
 
@@ -36,7 +36,7 @@ hello-notes 的第一套教程，中文 Zensical 站点，包含第 0 章「绪�
 
 ## Python 在线运行
 
-教程页可以嵌入可编辑、可运行的 Python 示例，由浏览器里的 Pyodide（CPython 的 WebAssembly 版本）执行，不需要服务端。
+课程页面可以嵌入可编辑、可运行的 Python 示例，由浏览器里的 Pyodide（CPython 的 WebAssembly 版本）执行，不需要服务端。
 
 在 Markdown 里放入下面的 HTML 块即可，`<script type="text/x-python">` 内就是初始代码，不要写 `</script>`：
 
