@@ -166,6 +166,7 @@
     const article = el("article", "quiz__item");
     article.dataset.questionId = ctx.id;
     article.dataset.type = type;
+    article.tabIndex = -1;
     const head = el("header", "quiz__item-head");
     const number = el("span", "quiz__number", `第 ${index + 1} 题`);
     const typeTag = el("span", "quiz__type", TYPE_LABELS[type] || type || "未知");
@@ -255,15 +256,19 @@
     const resetButton = createButton("重置本题", "quiz__reset");
     actions.append(checkButton, resetButton);
 
-    function refreshBadge() {
+    function status() {
       if (result) {
-        if (result.status === "ok") setBadge(badge, "正确", "ok");
-        else if (result.status === "partial") setBadge(badge, "部分正确", "warn");
-        else setBadge(badge, "错误", "bad");
-        return;
+        if (result.status === "ok") return { tone: "ok", label: "正确" };
+        if (result.status === "partial") return { tone: "warn", label: "部分正确" };
+        return { tone: "bad", label: "错误" };
       }
       const answered = multiple ? answer.length > 0 : answer != null;
-      setBadge(badge, answered ? "已作答" : "未作答", answered ? "info" : "idle");
+      return answered ? { tone: "info", label: "已作答" } : { tone: "idle", label: "未作答" };
+    }
+
+    function refreshBadge() {
+      const current = status();
+      setBadge(badge, current.label, current.tone);
     }
 
     function clearMarks() {
@@ -381,6 +386,7 @@
       scored: true,
       points,
       isAnswered,
+      status,
       score: () => (result ? result.score : 0),
       check,
       reset,
@@ -451,14 +457,18 @@
       return values.some((value) => value.trim() !== "");
     }
 
-    function refreshBadge() {
+    function status() {
       if (result) {
-        if (result.status === "ok") setBadge(badge, "正确", "ok");
-        else if (result.status === "partial") setBadge(badge, "部分正确", "warn");
-        else setBadge(badge, "错误", "bad");
-        return;
+        if (result.status === "ok") return { tone: "ok", label: "正确" };
+        if (result.status === "partial") return { tone: "warn", label: "部分正确" };
+        return { tone: "bad", label: "错误" };
       }
-      setBadge(badge, isAnswered() ? "已作答" : "未作答", isAnswered() ? "info" : "idle");
+      return isAnswered() ? { tone: "info", label: "已作答" } : { tone: "idle", label: "未作答" };
+    }
+
+    function refreshBadge() {
+      const current = status();
+      setBadge(badge, current.label, current.tone);
     }
 
     function clearMarks() {
@@ -547,6 +557,7 @@
       scored: true,
       points,
       isAnswered,
+      status,
       score: () => (result ? result.score : 0),
       check,
       reset,
@@ -625,17 +636,16 @@
       toggleButton.textContent = referenceOpen ? "收起参考答案" : "查看参考答案";
     }
 
-    function refreshBadge() {
+    function status() {
       const hasText = answer.text.trim() !== "";
-      if (!hasText) {
-        setBadge(badge, "未作答", "idle");
-        return;
-      }
-      if (!answer.self) {
-        setBadge(badge, "待自评", "info");
-        return;
-      }
-      setBadge(badge, `自评：${SELF_LABELS[answer.self]}`, SELF_TONES[answer.self] || "info");
+      if (!hasText) return { tone: "idle", label: "未作答" };
+      if (!answer.self) return { tone: "info", label: "待自评" };
+      return { tone: SELF_TONES[answer.self] || "info", label: `自评：${SELF_LABELS[answer.self]}` };
+    }
+
+    function refreshBadge() {
+      const current = status();
+      setBadge(badge, current.label, current.tone);
     }
 
     function reset() {
@@ -676,6 +686,7 @@
       scored: false,
       points: 0,
       isAnswered: () => answer.text.trim() !== "",
+      status,
       score: () => 0,
       check: null,
       reset,
@@ -898,19 +909,20 @@
       return Boolean(code && code.trim() && code !== starter);
     }
 
-    function refreshBadge() {
-      if (busy) {
-        setBadge(badge, runningKind === "run" ? "试运行中" : "评测中", "info");
-        return;
-      }
+    function status() {
+      if (busy) return { tone: "info", label: runningKind === "run" ? "试运行中" : "评测中" };
       if (result) {
         const total = result.total;
         const passed = result.passed;
         const tone = total && passed === total ? "ok" : passed > 0 ? "warn" : "bad";
-        setBadge(badge, total ? `通过 ${passed} / ${total}` : "未评测", total ? tone : "idle");
-        return;
+        return { tone: total ? tone : "idle", label: total ? `通过 ${passed} / ${total}` : "未评测" };
       }
-      setBadge(badge, isAnswered() ? "待评测" : "未作答", isAnswered() ? "info" : "idle");
+      return isAnswered() ? { tone: "info", label: "待评测" } : { tone: "idle", label: "未作答" };
+    }
+
+    function refreshBadge() {
+      const current = status();
+      setBadge(badge, current.label, current.tone);
     }
 
     function syncDisabled() {
@@ -966,6 +978,7 @@
       setCodeStatus(`正在评测… 第 1 / ${cases.length} 组用例`);
       refreshBadge();
       syncDisabled();
+      ctx.refresh();
       return adapter
         .grade({
           code: requestCode,
@@ -1162,6 +1175,7 @@
       setCodeStatus(`正在试运行（公开样例 ${publicNumber}）…`);
       refreshBadge();
       syncDisabled();
+      ctx.refresh();
       adapter
         .grade({
           code: requestCode,
@@ -1182,11 +1196,13 @@
           if (editor.getValue() !== requestCode) {
             setCodeStatus("代码已修改，本次试运行结果已丢弃。", "warn");
             refreshBadge();
+            ctx.refresh();
             return;
           }
           if (!outcome || outcome.loadError) {
             setCodeStatus(`无法加载运行环境：${outcome && outcome.loadError ? outcome.loadError : "未知错误"}`, "bad");
             refreshBadge();
+            ctx.refresh();
             return;
           }
           if (outcome.timedOut) {
@@ -1197,6 +1213,7 @@
             );
             setCodeStatus("试运行超时，运行环境已重置。", "bad");
             refreshBadge();
+            ctx.refresh();
             return;
           }
           const raw = outcome.results[0] || null;
@@ -1212,6 +1229,7 @@
             setCodeStatus(`试运行完成${seconds}。`, "ok");
           }
           refreshBadge();
+          ctx.refresh();
         });
     }
 
@@ -1263,6 +1281,7 @@
       scored: true,
       points,
       isAnswered,
+      status,
       score: () => (result ? result.score : 0),
       check: gradeNow,
       reset,
@@ -1295,6 +1314,7 @@
       scored: false,
       points: 0,
       isAnswered: () => false,
+      status: () => ({ tone: "idle", label: "不支持" }),
       score: () => 0,
       check: null,
       reset: () => {},
@@ -1347,6 +1367,7 @@
     const state = {
       answers: readStore(storageKey),
       busy: false,
+      busyMode: "",
       questions: [],
     };
 
@@ -1358,8 +1379,11 @@
       }
     }
 
+    let sheetReady = false;
+
     function refresh() {
       renderSummary();
+      if (sheetReady) renderSheet();
     }
 
     function forQuestion(id) {
@@ -1447,20 +1471,146 @@
       else delete summaryStatus.dataset.tone;
     }
 
+    // 答题卡
+    const sheet = el("aside", "quiz__sheet");
+    sheet.setAttribute("aria-label", "答题卡");
+    const sheetHead = el("div", "quiz__sheet-head");
+    const sheetTitle = el("p", "quiz__sheet-title", "答题卡");
+    const sheetProgressText = el("span", "quiz__sheet-progress-text", `已答 0 / ${questions.length}`);
+    sheetHead.append(sheetTitle, sheetProgressText);
+    const sheetProgress = el("div", "quiz__sheet-progress");
+    sheetProgress.setAttribute("aria-hidden", "true");
+    const sheetProgressFill = el("div", "quiz__sheet-progress-fill");
+    sheetProgress.append(sheetProgressFill);
+    const sheetNav = el("nav", "quiz__sheet-grid");
+    sheetNav.setAttribute("aria-label", "题目导航");
+    const sheetButtons = questions.map((question, questionIndex) => {
+      const button = el("button", "quiz__sheet-btn", String(questionIndex + 1));
+      button.type = "button";
+      button.dataset.tone = "idle";
+      button.addEventListener("click", () => jumpToQuestion(question));
+      sheetNav.append(button);
+      return button;
+    });
+    const sheetLegend = el("ul", "quiz__sheet-legend");
+    [
+      ["idle", "未答"],
+      ["info", "已答"],
+      ["ok", "正确"],
+      ["warn", "部分"],
+      ["bad", "错误"],
+    ].forEach(([tone, label]) => {
+      const item = el("li", "quiz__sheet-legend-item");
+      const dot = el("span", "quiz__sheet-dot");
+      dot.dataset.tone = tone;
+      item.append(dot, document.createTextNode(label));
+      sheetLegend.append(item);
+    });
+    const submitButton = createButton("一键交卷", "quiz__button--primary quiz__sheet-submit");
+    const sheetResult = el("div", "quiz__sheet-result");
+    sheetResult.hidden = true;
+    sheetResult.setAttribute("role", "status");
+    sheet.append(sheetHead, sheetProgress, sheetNav, sheetLegend, submitButton, sheetResult);
+    sheetReady = true;
+
+    let sheetMessageSignature = "";
+    let jumpTimer = 0;
+
+    function answerSignature() {
+      try {
+        return JSON.stringify(state.answers);
+      } catch (ignored) {
+        return "";
+      }
+    }
+
+    function hideSheetResult() {
+      sheetResult.hidden = true;
+      sheetResult.replaceChildren();
+      sheetResult.removeAttribute("data-tone");
+      sheetMessageSignature = "";
+    }
+
+    function showSheetResult(info) {
+      sheetResult.replaceChildren();
+      sheetResult.hidden = false;
+      sheetResult.dataset.tone = info.tone || "info";
+      sheetMessageSignature = answerSignature();
+      if (info.title) sheetResult.append(el("p", "quiz__sheet-result-title", info.title));
+      if (info.score) sheetResult.append(el("p", "quiz__sheet-result-score", info.score));
+      (info.lines || []).forEach((line) => sheetResult.append(el("p", "quiz__sheet-result-line", line)));
+    }
+
+    function jumpToQuestion(question) {
+      const target = question.el;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      target.classList.remove("is-jump-target");
+      void target.offsetWidth;
+      target.classList.add("is-jump-target");
+      clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(() => target.classList.remove("is-jump-target"), 1600);
+      if (typeof target.focus === "function") {
+        try {
+          target.focus({ preventScroll: true });
+        } catch (ignored) {
+          target.focus();
+        }
+      }
+    }
+
+    function renderSheet() {
+      let answered = 0;
+      questions.forEach((question, questionIndex) => {
+        if (question.isAnswered()) answered += 1;
+        let current = { tone: "idle", label: "未作答" };
+        if (typeof question.status === "function") {
+          try {
+            current = question.status() || current;
+          } catch (ignored) {
+            current = { tone: "idle", label: "未作答" };
+          }
+        }
+        const button = sheetButtons[questionIndex];
+        const typeLabel = TYPE_LABELS[question.type] || question.type || "";
+        button.dataset.tone = current.tone || "idle";
+        button.title = `第 ${questionIndex + 1} 题 · ${current.label}`;
+        button.setAttribute(
+          "aria-label",
+          `第 ${questionIndex + 1} 题${typeLabel ? `，${typeLabel}` : ""}，${current.label}`,
+        );
+      });
+      sheetProgressText.textContent = `已答 ${answered} / ${questions.length}`;
+      const ratio = questions.length ? Math.round((answered / questions.length) * 100) : 0;
+      sheetProgressFill.style.width = `${ratio}%`;
+      if (!sheetResult.hidden && sheetMessageSignature && sheetMessageSignature !== answerSignature()) {
+        hideSheetResult();
+      }
+    }
+
     function syncBusy() {
       checkAllButton.disabled = state.busy;
-      checkAllButton.textContent = state.busy ? "检查中…" : "检查全部";
+      checkAllButton.textContent = state.busy ? (state.busyMode === "submit" ? "交卷中…" : "检查中…") : "检查全部";
       resetAllButton.disabled = state.busy;
+      submitButton.disabled = state.busy;
+      submitButton.textContent = state.busy ? (state.busyMode === "submit" ? "交卷中…" : "检查中…") : "一键交卷";
       state.questions.forEach((question) => {
         if (typeof question.syncDisabled === "function") question.syncDisabled();
       });
     }
 
-    async function runCheckAll() {
+    async function runCheckAll(mode) {
       if (state.busy) return;
+      const isSubmit = mode === "submit";
+      if (isSubmit && !state.questions.some((question) => question.isAnswered())) {
+        showSheetResult({ tone: "warn", lines: ["还没有作答任何题目，先完成几道题再交卷。"] });
+        return;
+      }
       state.busy = true;
+      state.busyMode = isSubmit ? "submit" : "check";
+      hideSheetResult();
       syncBusy();
-      setSummaryStatus("正在检查全部题目…", "info");
+      setSummaryStatus(isSubmit ? "正在交卷…" : "正在检查全部题目…", "info");
       let checked = 0;
       let skipped = 0;
       try {
@@ -1481,9 +1631,32 @@
         }
       } finally {
         state.busy = false;
+        state.busyMode = "";
         syncBusy();
       }
       renderSummary();
+      renderSheet();
+      if (isSubmit) {
+        const answered = state.questions.filter((question) => question.isAnswered()).length;
+        const score = roundScore(state.questions.reduce((sum, question) => sum + question.score(), 0));
+        const lines = [`已作答 ${answered} / ${questions.length} 题`];
+        if (skipped > 0) lines.push(`${skipped} 题未作答或未完成，按 0 分计`);
+        if (shortCount > 0) lines.push(`主观题（${shortCount} 题）需自评，不计入自动得分`);
+        const scoreText =
+          totalPoints > 0 ? `自动得分 ${formatScore(score)} / ${formatScore(totalPoints)}` : "本页没有自动判分的题目";
+        showSheetResult({
+          tone: skipped > 0 ? "warn" : "ok",
+          title: "交卷完成",
+          score: scoreText,
+          lines,
+        });
+        const statusText =
+          totalPoints > 0
+            ? `已交卷：自动得分 ${formatScore(score)} / ${formatScore(totalPoints)}${skipped > 0 ? `，${skipped} 题未作答或未完成` : ""}。`
+            : `已交卷${skipped > 0 ? `，${skipped} 题未作答或未完成` : ""}。`;
+        setSummaryStatus(statusText, skipped > 0 ? "warn" : "ok");
+        return;
+      }
       if (skipped > 0) {
         setSummaryStatus(`已检查 ${checked} 题，${skipped} 题未作答或未完成。`, "info");
       } else {
@@ -1500,7 +1673,11 @@
     }
 
     checkAllButton.addEventListener("click", () => {
-      runCheckAll();
+      runCheckAll("check");
+    });
+
+    submitButton.addEventListener("click", () => {
+      runCheckAll("submit");
     });
 
     resetAllButton.addEventListener("click", () => {
@@ -1519,12 +1696,19 @@
       } catch (ignored) {
         // 忽略本地存储不可用
       }
+      hideSheetResult();
       renderSummary();
+      renderSheet();
       setSummaryStatus("已重置本页作答。", "ok");
     });
 
-    root.replaceChildren(summary, ...questions.map((question) => question.el));
+    const mainColumn = el("div", "quiz__main");
+    mainColumn.append(summary, ...questions.map((question) => question.el));
+    const layout = el("div", "quiz__layout");
+    layout.append(mainColumn, sheet);
+    root.replaceChildren(layout);
     renderSummary();
+    renderSheet();
     syncBusy();
   }
 
