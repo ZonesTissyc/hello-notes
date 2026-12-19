@@ -69,6 +69,31 @@ print(f"你好，{name}！欢迎学习 Python。")
 
 运行后会看到 `你的名字：小满` 和 `你好，小满！欢迎学习 Python。`。
 
+## 填空练习
+
+下面的示例锁定了大部分代码，只能修改第 1 行的数字列表，以及第 4、5 行的 `___` 填空。先自己补全再运行，想不出来可以点「参考答案」核对。
+
+<div class="py-run" data-py-run data-title="填空：挑出偶数" data-py-editable="1" data-py-answer>
+<script type="text/x-python">
+numbers = [3, 8, 5, 12, 7]
+evens = []
+for n in numbers:
+    if ___:
+        evens.append(___)
+print(evens)
+</script>
+<script type="text/x-python" data-py-answer>
+numbers = [3, 8, 5, 12, 7]
+evens = []
+for n in numbers:
+    if n % 2 == 0:
+        evens.append(n)
+print(evens)
+</script>
+</div>
+
+`n % 2 == 0` 表示 `n` 除以 2 余数为 0，也就是偶数；补全后运行会输出 `[8, 12]`。点「重置」会恢复成空白填空，并收起参考答案。
+
 ## 报错怎么看
 
 代码写错时，运行结果会显示错误类型和说明，例如除以零会提示 `ZeroDivisionError: division by zero`，下标越界会提示 `IndexError`。先看最后一行的错误类型，再对照报错里指出的行号回到代码中检查。
