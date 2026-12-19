@@ -17,13 +17,15 @@
 ```
 .
 ├── web/                  站点源码
-│   ├── docs/             教程正文，按学科、按章分目录
+│   ├── docs/             教程正文，按学科、章、页面逐级分目录
 │   │   ├── bioinformatics/  生物信息学
-│   │   │   ├── ch0-introduction/  第0章 绪论（页面与私有资源同级存放）
-│   │   │   ├── ch1-databases/     第1章 数据库
-│   │   │   └── ch2-alignment/     第2章 双序列比对
-│   │   ├── python/         Python 语言编程
-│   │   └── assets/       公共资源：样式、交互脚本与共用图片
+│   │   │   ├── ch0-introduction/      第0章 绪论
+│   │   │   │   ├── 01-bioinformatics-basics/  0.1 生物信息学基础（index.md 与本页资源同级）
+│   │   │   │   └── …                   每篇文章各占一个带序号前缀的文件夹
+│   │   │   ├── ch1-databases/         第1章 数据库
+│   │   │   └── ch2-alignment/         第2章 双序列比对
+│   │   ├── python/         Python 语言编程（当前为板块入口页 index.md）
+│   │   └── assets/        公共资源：样式、交互脚本与共用图片
 │   ├── zensical.toml     导航、主题、静态资源配置
 │   ├── preview.ps1       一键建虚拟环境、装依赖、本地预览/构建
 │   ├── requirements.txt  zensical==0.1.0
@@ -76,8 +78,8 @@ Remove-Item -Recurse -Force hello-algo/.git
 
 ## 编写约定
 
-- 正文按学科、按单元章节分目录存放在 `web/docs/<学科>/<章>/*.md`：每一单元或章节都要有专门的文件夹，例如生物信息学的 `web/docs/bioinformatics/ch0-introduction/`、`ch1-databases/`、`ch2-alignment/`；Python 目前在 `web/docs/python/`，后续按单元拆页时同样每单元建一个文件夹。
-- 页面专用的资源（图片、该页独用的脚本或数据等）与对应的 `.md` 放在同一级目录，随该章文件夹一起管理；多页共用的样式、脚本、图片才放 `web/docs/assets/`。`web/docs/index.md` 是站点入口页，目前自动跳转到生物信息学第 0 章首页。新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
+- 正文按「学科 → 单元/章 → 页面」逐级分目录存放在 `web/docs/<学科>/<章>/<页面>/*.md`：每一单元或章节都要有专门的文件夹，章内每一篇文章也各自占一个带序号前缀的文件夹，如 `web/docs/bioinformatics/ch0-introduction/01-bioinformatics-basics/index.md`、`ch1-databases/01-databases/index.md`。页面正文统一命名为 `index.md`。
+- 页面专用的资源（图片、该页独用的脚本或数据等）与该页的 `index.md` 放在同一级目录，随该页面文件夹一起管理；多页共用的样式、脚本、图片才放 `web/docs/assets/`。`web/docs/index.md` 是站点入口页，目前自动跳转到生物信息学首篇文章；Python 目前在 `web/docs/python/index.md` 放大纲入口页，后续按单元拆页时同样逐级建文件夹。新增页面要在 `web/zensical.toml` 的 `nav` 里登记，否则不会出现在导航中。
 - 交互脚本与样式放在 `web/docs/assets/`，通过 `extra_css` / `extra_javascript` 引入。`alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径，算法页与实验页共用填表动画，实验可输入两条不超过 20 个碱基的 DNA 序列并在浏览器中完成计算；`python-runner.js` 在浏览器里用 Pyodide 运行教程中的 Python 示例，用法见 `web/README.md`。
 - `reference/<科目>/` 按科目建子目录。ppt、pdf、教材原文等大文件**不要提交**，改用同名 md 记录书名、版本、来源链接与获取方式，方便换机器时重新拿到。
 - `temp/` 供 agent 存放临时文件，完全忽略，也不要在里面留需要长期保留的东西。
