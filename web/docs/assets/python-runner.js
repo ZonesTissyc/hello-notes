@@ -304,11 +304,6 @@
     if (!runner.stdinWrap) return;
     runner.stdinWrap.hidden = !open;
     runner.presetButton.setAttribute("aria-expanded", String(open));
-    if (runner.presetHint) {
-      runner.presetHint.textContent = open
-        ? "可修改后运行；再次点击按钮收起输入框"
-        : "点击展开输入框；不展开直接点「运行」则运行时询问";
-    }
     if (open) runner.stdin.focus();
   }
 
@@ -503,7 +498,6 @@
     const presetInputs = parsePresetInput(root.dataset.pyInput);
     let presetsWrap = null;
     let presetButton = null;
-    let presetHint = null;
     let stdinWrap = null;
     let stdinInput = null;
     let stdinRunButton = null;
@@ -515,12 +509,7 @@
       presetButton.setAttribute("aria-label", `展开或收起示例输入框：${presetText}`);
       presetButton.setAttribute("aria-expanded", "false");
       presetButton.setAttribute("aria-controls", `${runner.id}-stdin`);
-      presetHint = makeElement(
-        "span",
-        "py-run__presets-hint",
-        "点击展开输入框；不展开直接点「运行」则运行时询问",
-      );
-      presetsWrap.append(presetButton, presetHint);
+      presetsWrap.append(presetButton);
 
       stdinWrap = makeElement("div", "py-run__stdin");
       stdinWrap.hidden = true;
@@ -559,7 +548,6 @@
     runner.code = code;
     runner.presetInputs = presetInputs;
     runner.presetButton = presetButton;
-    runner.presetHint = presetHint;
     runner.stdinWrap = stdinWrap;
     runner.stdin = stdinInput;
     runner.stdinRunButton = stdinRunButton;

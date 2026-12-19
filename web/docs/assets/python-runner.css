@@ -120,12 +120,6 @@
   color: #08231f;
 }
 
-.md-typeset .py-run__presets-hint {
-  color: var(--seq-muted, var(--md-default-fg-color--light));
-  font-size: .64rem;
-  line-height: 1.5;
-}
-
 .md-typeset .py-run__stdin {
   padding: .5rem .85rem .65rem;
   border-top: 1px solid var(--seq-border, var(--md-default-fg-color--lightest));
