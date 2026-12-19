@@ -664,11 +664,6 @@
   font-weight: 700;
 }
 
-.md-typeset .quiz__sample-note {
-  color: var(--seq-muted, var(--md-default-fg-color--light));
-  font-size: .66rem;
-}
-
 .md-typeset .quiz__sample-io {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -96,7 +96,7 @@ print(total)
 | `multiple` | `options`、`answer`（正确下标数组） | 全对得满分，漏选或错选不得分 |
 | `blank` | `blanks: [{ "answers": ["可接受答案", ...], "ignoreCase": false, "trim": true }]`。题干中用 `{{1}}`、`{{2}}`……（从 1 起）把输入框嵌到指定位置（围栏代码块内也可以），没放占位符的空按顺序列在题干下方 | 按空平分，分值保留两位小数 |
 | `short` | `reference`（参考答案） | 不计分；展开参考答案后三档自评（掌握了 / 部分掌握 / 还需练习） |
-| `code` | `language`、`starter`（初始代码）、`answer`（可选，只读参考答案）、`hint`（可选提示）、`editable` / `free`（原样传给编辑器适配器）、`cases: [{ "input": "...", "output": "期望输出", "hidden": true }]`、`compare`、`caseTimeoutMs` | 按通过用例比例给分；隐藏用例只显示是否通过 |
+| `code` | `language`、`starter`（初始代码）、`answer`（可选，只读参考答案）、`hint`（可选提示）、`editable` / `free`（原样传给编辑器适配器）、`cases: [{ "input": "...", "output": "期望输出", "hidden": true }]`、`compare`、`caseTimeoutMs` | 按通过用例比例给分；测试用例列表只列公开样例，隐藏用例只在评测结果中显示是否通过 |
 
 代码题的 `compare` 可写 `{ "trim": false, "ignoreCase": true, "tolerance": 0.001 }`：默认忽略每行行尾空白和首尾空行；`tolerance` 按空白分词后对数字做容差比较。`caseTimeoutMs` 默认 5000，单组超时会中断并重建执行环境，其余用例标记为「未运行」。`code` 题也可用 `hint` 覆盖代码区默认提示；修改作答或代码会清除该题旧的判定与得分，需要重新检查。
 

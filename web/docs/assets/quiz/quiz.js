@@ -727,21 +727,11 @@
     const sampleSummary = document.createElement("summary");
     sampleSummary.textContent = `测试用例：公开 ${publicCount} 组${hiddenCount ? ` · 隐藏 ${hiddenCount} 组` : ""}（每组限时 ${Math.round(caseTimeoutMs / 1000)} 秒）`;
     samples.append(sampleSummary);
-    if (cases.length) {
+    if (publicCount > 0) {
       const sampleList = el("div", "quiz__sample-list");
       let publicSeen = 0;
-      let hiddenSeen = 0;
       cases.forEach((item) => {
-        if (item.hidden) {
-          hiddenSeen += 1;
-          const row = el("div", "quiz__sample quiz__sample--hidden");
-          row.append(
-            el("span", "quiz__sample-name", `隐藏用例 ${hiddenSeen}`),
-            el("span", "quiz__sample-note", "评测时使用，不显示输入与输出"),
-          );
-          sampleList.append(row);
-          return;
-        }
+        if (item.hidden) return;
         publicSeen += 1;
         const row = el("div", "quiz__sample");
         row.append(el("span", "quiz__sample-name", `公开样例 ${publicSeen}`));
