@@ -73,7 +73,7 @@
       "id": "blank-fstring",
       "type": "blank",
       "points": 2,
-      "stem": "补全两处空白，使程序依次输出 `你好，小满！` 和 `20`：\n```python\nname = \"小满\"\nprint(f\"你好，{{1}}！\")\nprint(int(\"12\") + {{2}})\n```",
+      "stem": "补全两处空白，使程序依次输出 `你好，小满！` 和 `20`：\n```python\nname = \"小满\"\nprint(f\"你好，{{{1}}}！\")\nprint(int(\"12\") + {{2}})\n```",
       "blanks": [
         { "answers": ["name"] },
         { "answers": ["8"] }
