@@ -216,16 +216,16 @@ Python 中每个对象都带有三样东西：**身份**（identity，可用 `id
 **1.** 类、对象、实例化
 
 ??? question "名词解释 1 参考答案"
-    **类（class）**：用 `class` 定义的抽象模板，规定这一类对象拥有哪些属性、能执行哪些方法。类本身不保存某个具体对象的数据，例如 `WoodenFish` 规定木鱼对象有 `name`、`merit` 属性和 `knock()` 方法。类也是对象，它的类型是 `type`。
+    **类（class）**：用 `class` 定义的抽象模板，规定这一类对象拥有哪些属性、能执行哪些方法。类本身不保存某个具体对象的数据，例如 `Book` 规定书对象有 `title`、`pages` 属性和 `info()` 方法。类也是对象，它的类型是 `type`。
 
-    **对象（object）**：按照类创建出来的具体个体，也叫**实例（instance）**。每个对象有独立的实例属性，共享类定义的方法。`fish_a = WoodenFish("小木鱼")` 中的 `fish_a` 就是 `WoodenFish` 类的一个对象。
+    **对象（object）**：按照类创建出来的具体个体，也叫**实例（instance）**。每个对象有独立的实例属性，共享类定义的方法。`book_a = Book("Python 编程", 320)` 中的 `book_a` 就是 `Book` 类的一个对象。
 
     **实例化（instantiate）**：用类创建对象的过程，Python 中写作 `对象 = 类名(参数)`。执行时会先创建新对象，再自动调用构造方法 `__init__` 完成初始化。一个类可以被实例化任意多次，得到互不影响的多个对象。
 
 **2.** 属性与方法
 
 ??? question "名词解释 2 参考答案"
-    **属性（attribute）**：类或对象身上保存的数据，通过点号访问，如 `fish_a.name`。**实例属性**通常写在 `__init__` 中，用 `self.属性名 = 值` 绑定，属于每个对象自己，彼此独立；**类属性**直接写在类体中、方法之外，属于类本身，所有实例共享。通过对象给属性赋值只作用于该对象自己，会遮蔽同名的类属性；修改共享的类属性要写 `类名.属性名 = 新值`。
+    **属性（attribute）**：类或对象身上保存的数据，通过点号访问，如 `book_a.title`。**实例属性**通常写在 `__init__` 中，用 `self.属性名 = 值` 绑定，属于每个对象自己，彼此独立；**类属性**直接写在类体中、方法之外，属于类本身，所有实例共享。通过对象给属性赋值只作用于该对象自己，会遮蔽同名的类属性；修改共享的类属性要写 `类名.属性名 = 新值`。
 
     **方法（method）**：定义在类里的函数，描述对象能做的动作，通过 `对象.方法名(参数)` 调用。实例方法的第一个参数必须是 `self`，调用时由 Python 自动把对象传进去，方法内部通过 `self.属性` 访问属性。按修饰器还可分为 `@classmethod` 类方法（第一个参数是 `cls`）和 `@staticmethod` 静态方法（没有 `self`、`cls`）。
 
@@ -236,7 +236,7 @@ Python 中每个对象都带有三样东西：**身份**（identity，可用 `id
 
     **继承**：一个类（子类）基于另一个类（父类）定义，自动复用父类的属性和方法，并可添加新成员或重写已有方法，表达“是一种”（is-a）关系，如 `class Dog(Animal):`。Python 支持多继承，方法查找顺序由 MRO 决定，子类可用 `super()` 调用父类实现。
 
-    **多态**：同一个方法调用作用在不同类的对象上，表现出各自不同的行为；调用方只依赖共同的接口，不关心对象的具体类型。例如不同宠物类都实现 `speak()`，循环调用 `pet.speak()` 时各自执行自己的版本。Python 的多态以**鸭子类型**为基础，只要对象有被调用的方法即可，也可以用 `abc` 抽象基类做接口约束。
+    **多态**：同一个方法调用作用在不同类的对象上，表现出各自不同的行为；调用方只依赖共同的接口，不关心对象的具体类型。例如不同动物类都实现 `speak()`，循环调用 `animal.speak()` 时各自执行自己的版本。Python 的多态以**鸭子类型**为基础，只要对象有被调用的方法即可，也可以用 `abc` 抽象基类做接口约束。
 
 **4.** 面向过程与面向对象
 
@@ -259,55 +259,55 @@ Python 中每个对象都带有三样东西：**身份**（identity，可用 `id
 ??? question "第 1 题参考答案与解析"
     **B**。
 
-    - **A 错误**：类是抽象的模板，对象是类的实例；`fish_a = WoodenFish("小木鱼")` 才是实例化。类本身在 Python 里也是一个对象，但这不代表“类就是实例”。
+    - **A 错误**：类是抽象的模板，对象是类的实例；`book_a = Book("Python 编程", 320)` 才是实例化。类本身在 Python 里也是一个对象，但这不代表“类就是实例”。
     - **B 正确**：类规定这一类对象有哪些属性和方法，对象按类的规定创建，拥有自己的一份实例属性。
     - **C 错误**：实例属性每个对象各自一份，互不共享；只有类属性和类中定义的方法由所有实例共享。
-    - **D 错误**：`fish_a.merit = 10` 只修改 `fish_a` 自己的属性，`fish_b.merit` 不受影响。
+    - **D 错误**：`book_a.pages = 400` 只修改 `book_a` 自己的属性，`book_b.pages` 不受影响。
 
 **2.** 下面代码的输出是？
 
 ```python
-class WoodenFish:
-    maker = "赛博寺庙"
-    def __init__(self, name):
-        self.name = name
+class Book:
+    publisher = "清华大学出版社"
+    def __init__(self, title):
+        self.title = title
 
-a = WoodenFish("小木鱼")
-b = WoodenFish("大木鱼")
-a.maker = "早八限定"
-print(a.maker, b.maker, WoodenFish.maker)
+a = Book("数据结构")
+b = Book("操作系统")
+a.publisher = "自印"
+print(a.publisher, b.publisher, Book.publisher)
 ```
 
-- A. `早八限定 早八限定 早八限定`
-- B. `早八限定 赛博寺庙 赛博寺庙`
-- C. `赛博寺庙 赛博寺庙 赛博寺庙`
-- D. `赛博寺庙 赛博寺庙 早八限定`
+- A. `自印 自印 自印`
+- B. `自印 清华大学出版社 清华大学出版社`
+- C. `清华大学出版社 清华大学出版社 清华大学出版社`
+- D. `清华大学出版社 清华大学出版社 自印`
 
 ??? question "第 2 题参考答案与解析"
-    **B（`早八限定 赛博寺庙 赛博寺庙`）**。
+    **B（`自印 清华大学出版社 清华大学出版社`）**。
 
-    `maker` 是类属性，`a` 和 `b` 默认都从类里读到 `"赛博寺庙"`。执行 `a.maker = "早八限定"` 时，Python 会在 `a` 自己的实例属性字典里新建 `maker`，它**遮蔽**了类属性，所以 `a.maker` 变成 `"早八限定"`；但类属性 `WoodenFish.maker` 没有变，`b` 也没有自己的 `maker`，仍从类里读到 `"赛博寺庙"`。如果写的是 `WoodenFish.maker = "早八限定"`，三者才会都变成 `"早八限定"`（`a` 除外，因为它已被自身属性遮蔽）。
+    `publisher` 是类属性，`a` 和 `b` 默认都从类里读到 `"清华大学出版社"`。执行 `a.publisher = "自印"` 时，Python 会在 `a` 自己的实例属性字典里新建 `publisher`，它**遮蔽**了类属性，所以 `a.publisher` 变成 `"自印"`；但类属性 `Book.publisher` 没有变，`b` 也没有自己的 `publisher`，仍从类里读到 `"清华大学出版社"`。如果写的是 `Book.publisher = "自印"`，`b.publisher` 和 `Book.publisher` 才会跟着变成 `"自印"`；`a.publisher` 读的仍是它自己的实例属性。
 
 **3.** （多选）关于 Python 中“一切皆对象”，下列说法正确的是？
 
-- A. 字符串 `"摸鱼"`、列表 `[1, 2]`、函数、模块都是对象
-- B. 类本身也是对象，`type(WoodenFish)` 的结果是 `type`
+- A. 字符串 `"hello"`、列表 `[1, 2]`、函数、模块都是对象
+- B. 类本身也是对象，`type(Book)` 的结果是 `type`
 - C. `all` 是 Python 的关键字，也是对象
-- D. `len("摸鱼")` 本质上调用了字符串对象的 `__len__()` 方法
+- D. `len("hello")` 本质上调用了字符串对象的 `__len__()` 方法
 - E. 整数 `42` 和 Java 的 `int` 一样，都是非对象的基本数据类型
 
 ??? question "第 3 题参考答案与解析"
     **A、B、D**。
 
     - **A 正确**：Python 中数字、字符串、容器、函数、模块、类都是对象，都有类型，可以查看 `type()`、`dir()`，也可以作为参数传递。
-    - **B 正确**：类是 `type` 的实例，`type(WoodenFish)` 得到 `<class 'type'>`；同时 `WoodenFish` 又继承自 `object`。
+    - **B 正确**：类是 `type` 的实例，`type(Book)` 得到 `<class 'type'>`；同时 `Book` 又继承自 `object`。
     - **C 错误**：`all` 是内置函数（built-in function），是对象，但**不是关键字**，关键字列表里没有它，它可以被重新赋值（虽然不推荐）。
     - **D 正确**：内置函数 `len(obj)` 会调用 `obj.__len__()`；自定义类实现 `__len__` 后也能用 `len()` 求长度。
     - **E 错误**：Python 的整数是 `int` 类的实例，是对象，可以调用方法，例如 `(42).bit_length()`；Java 的 `int` 等基本类型才不是对象。
 
 **4.** 与其他语言相比，Python 面向对象的特点是？
 
-- A. 实例化必须使用 `new` 关键字，如 `f = new WoodenFish()`
+- A. 实例化必须使用 `new` 关键字，如 `b = new Book()`
 - B. 用 `private` 关键字声明私有属性，编译器强制禁止外部访问
 - C. 支持在同一个类中定义多个同名但参数不同的方法，由编译器选择
 - D. 不需要 `new`，访问控制靠命名约定，多态可以通过鸭子类型实现
@@ -315,7 +315,7 @@ print(a.maker, b.maker, WoodenFish.maker)
 ??? question "第 4 题参考答案与解析"
     **D**。
 
-    - **A 错误**：Python 直接写 `f = WoodenFish()`，调用类就完成实例化；`new` 是 Java、C++ 的写法。
+    - **A 错误**：Python 直接写 `b = Book()`，调用类就完成实例化；`new` 是 Java、C++ 的写法。
     - **B 错误**：Python 没有 `private` 关键字，用 `_x` 约定内部使用、`__x` 触发名称改写，外部仍然可以访问，不是编译器强制。
     - **C 错误**：Python 不支持按参数列表重载方法，后定义的同名方法会覆盖先定义的；替代方案是默认参数、`*args`、`singledispatchmethod` 等。
     - **D 正确**：Python 不用 `new`，访问控制靠约定，多态不要求继承自共同基类，只要对象有所需方法即可（鸭子类型），也可用 `abc` 抽象基类做约束。
@@ -335,16 +335,16 @@ print(a.maker, b.maker, WoodenFish.maker)
 **6.** 下面代码运行后，输出的第二行是？
 
 ```python
-class Nickname:
+class Word:
     def __init__(self, text):
         self.text = text
     def length(self):
         return len(self.text)
 
-s1 = Nickname("moyu")
-s2 = Nickname("dianzhang")
+s1 = Word("data")
+s2 = Word("structure")
 print(s1.length(), s2.length())
-print(Nickname.length(s2))
+print(Word.length(s2))
 ```
 
 - A. `4`
@@ -355,25 +355,25 @@ print(Nickname.length(s2))
 ??? question "第 6 题参考答案与解析"
     **B（`9`）**。
 
-    第一行 `s1.length()` 输出 `4`，`s2.length()` 输出 `9`。第二行 `Nickname.length(s2)` 是合法的：通过类访问函数得到的就是普通函数，只要手动把实例 `s2` 传给第一个参数 `self`，效果等价于 `s2.length()`，返回 `9`。真正会报错的是 `Nickname.length()`——没有传入 `self`，会提示缺少一个必需的位置参数。
+    第一行输出 `4 9`：`s1.length()` 得 `4`，`s2.length()` 得 `9`。第二行 `Word.length(s2)` 是合法的：通过类访问函数得到的就是普通函数，只要手动把实例 `s2` 传给第一个参数 `self`，效果等价于 `s2.length()`，返回 `9`。真正会报错的是 `Word.length()`——没有传入 `self`，会提示缺少一个必需的位置参数。
 
 ## 【简答题】
 
-**问题1**：以“电子木鱼”为例，说明类、对象、属性、方法分别对应什么，并解释类属性与实例属性的区别。
+**问题1**：以 `Book` 类为例，说明类、对象、属性、方法分别对应什么，并解释类属性与实例属性的区别。
 
 ??? question "问题 1 参考答案"
     **对应关系**：
 
-    - **类**：`WoodenFish`，抽象规定木鱼对象都有名字、功德值等属性，都能执行“敲一下”的 `knock()` 方法；类本身不是某一个具体的木鱼。
-    - **对象**：`fish_a = WoodenFish("小木鱼")`、`fish_b = WoodenFish("大木鱼", 99)` 是按 `WoodenFish` 创建出的两个实例，各自保存具体的数据。
-    - **属性**：`fish_a.name`、`fish_a.merit` 是对象保存的数据；它们通常写在 `__init__` 里，通过 `self.属性 = 值` 绑定到对象身上。
-    - **方法**：`fish_a.knock()` 是定义在类里、用来操作属性的函数；实例方法的第一个参数 `self` 代表调用它的那个对象，方法内部通过 `self.merit` 读取并修改当前对象的功德值。
+    - **类**：`Book`，抽象规定书对象都有书名、页数等属性，都能执行“输出信息”的 `info()` 方法；类本身不是某一本具体的书。
+    - **对象**：`book_a = Book("Python 编程", 320)`、`book_b = Book("数据结构", 480)` 是按 `Book` 创建出的两个实例，各自保存具体的数据。
+    - **属性**：`book_a.title`、`book_a.pages` 是对象保存的数据；它们通常写在 `__init__` 里，通过 `self.属性 = 值` 绑定到对象身上。
+    - **方法**：`book_a.info()` 是定义在类里、用来操作属性的函数；实例方法的第一个参数 `self` 代表调用它的那个对象，方法内部通过 `self.title` 读取当前对象的数据。
 
     **类属性与实例属性的区别**：
 
-    - 类属性直接定义在类体中、方法之外，属于类本身，所有实例共享同一份；适合保存所有对象都一样的默认值或常量，例如 `maker = "赛博寺庙"`。
+    - 类属性直接定义在类体中、方法之外，属于类本身，所有实例共享同一份；适合保存所有对象都一样的默认值或常量，例如 `publisher = "清华大学出版社"`。
     - 实例属性通常在 `__init__` 里通过 `self.xxx = ...` 创建，每个对象各自一份，互不影响。
-    - 通过实例读取属性时，会先找实例自己的 `__dict__`，找不到再找类；通过实例赋值 `a.maker = ...` 会在 `a` 上新建实例属性并遮蔽类属性，不会修改类属性；要修改共享值必须写 `WoodenFish.maker = ...`。
+    - 通过实例读取属性时，会先找实例自己的 `__dict__`，找不到再找类；通过实例赋值 `a.publisher = ...` 会在 `a` 上新建实例属性并遮蔽类属性，不会修改类属性；要修改共享值必须写 `Book.publisher = ...`。
     - 注意可变类属性（如列表）被多个实例共享时，一个实例原地修改会影响所有实例，这类值应放到 `__init__` 里为每个实例单独创建。
 
 **问题2**：面向过程与面向对象有什么区别？各自适合什么场景？
@@ -392,9 +392,9 @@ print(Nickname.length(s2))
 **问题3**：与其他语言（Java、C++）相比，Python 的面向对象有哪些主要不同？请至少列出四点。
 
 ??? question "问题 3 参考答案"
-    1. **实例化不需要 `new`**：Python 直接写 `f = WoodenFish("小木鱼")`，调用类名就完成对象创建并自动调用 `__init__`；Java、C++ 要写 `new`。
+    1. **实例化不需要 `new`**：Python 直接写 `book = Book("Python 编程", 320)`，调用类名就完成对象创建并自动调用 `__init__`；Java、C++ 要写 `new`。
     2. **构造方法与访问控制不同**：Python 用 `__init__(self, ...)` 初始化对象，没有强制的 `private`/`protected`/`public`，靠约定 `_x`（内部使用）和 `__x`（名称改写）表示访问意图；Java、C++ 有编译器强制检查的访问修饰符。
-    3. **`self` 必须显式写出**：Python 的实例方法第一个参数必须是 `self`，方法内部访问属性也要写 `self.name`；Java、C++ 的 `this` 可以省略。
+    3. **`self` 必须显式写出**：Python 的实例方法第一个参数必须是 `self`，方法内部访问属性也要写 `self.title`；Java、C++ 的 `this` 可以省略。
     4. **不支持方法重载**：Python 不能在同一个类里定义多个同名但参数不同的方法，后定义的会覆盖先定义的；需要类似效果时用默认参数、`*args`、类型判断或 `functools.singledispatchmethod`。
     5. **支持运算符重载与多继承**：Python 通过 `__add__`、`__lt__`、`__eq__` 等特殊方法支持运算符重载（Java 不支持），并且支持多继承，方法查找顺序由 MRO 确定。
     6. **多态基础是鸭子类型**：Python 不要求在编译期声明接口，运行时只看对象有没有对应方法；Java、C++ 依赖继承、接口或虚函数在编译期确定类型关系。类本身也是对象，类型为 `type`。
@@ -405,78 +405,78 @@ print(Nickname.length(s2))
 **1.** 补全类定义与实例化。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-芋泥波波（三分糖）
+Python 编程（320 页）
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：类、属性与方法" data-py-answer>
 <script type="text/x-python">
-class MilkTea:
-    def ___ (self, name, sugar):
-        self.name = name
-        self.sugar = sugar
+class Book:
+    def ___ (self, title, pages):
+        self.title = title
+        self.pages = pages
 
-    def order(self):
-        return f"{self.name}（{self.sugar}）"
+    def info(self):
+        return f"{self.title}（{self.pages} 页）"
 
-tea = ___(___)
-print(tea.order())
+book = ___(___)
+print(book.info())
 </script>
 <script type="text/x-python" data-py-answer>
-class MilkTea:
-    def __init__(self, name, sugar):
-        self.name = name
-        self.sugar = sugar
+class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
 
-    def order(self):
-        return f"{self.name}（{self.sugar}）"
+    def info(self):
+        return f"{self.title}（{self.pages} 页）"
 
-tea = MilkTea("芋泥波波", "三分糖")
-print(tea.order())
+book = Book("Python 编程", 320)
+print(book.info())
 </script>
 </div>
 
 ??? question "代码填空 1 参考答案与解析"
     **三处答案**：
 
-    1. `def ___ (self, name, sugar):` 填 **`__init__`**：创建对象时自动调用的**构造方法**，它的名字是双下划线开头和结尾的 `__init__`；
-    2. `tea = ___(___)` 的第一个空填 **`MilkTea`**：用**类名**创建对象（实例化）；
-    3. 第二个空填 **`"芋泥波波", "三分糖"`**：传给构造方法的实参，依次绑定到 `name`、`sugar`。
+    1. `def ___ (self, title, pages):` 填 **`__init__`**：创建对象时自动调用的**构造方法**，它的名字是双下划线开头和结尾的 `__init__`；
+    2. `book = ___(___)` 的第一个空填 **`Book`**：用**类名**创建对象（实例化）；
+    3. 第二个空填 **`"Python 编程", 320`**：传给构造方法的实参，依次绑定到 `title`、`pages`。
 
     完整代码：
 
     ```python
-    class MilkTea:
-        def __init__(self, name, sugar):
-            self.name = name
-            self.sugar = sugar
+    class Book:
+        def __init__(self, title, pages):
+            self.title = title
+            self.pages = pages
 
-        def order(self):
-            return f"{self.name}（{self.sugar}）"
+        def info(self):
+            return f"{self.title}（{self.pages} 页）"
 
-    tea = MilkTea("芋泥波波", "三分糖")
-    print(tea.order())
+    book = Book("Python 编程", 320)
+    print(book.info())
     ```
 
     **要点**：
 
     - `__init__` 前后各是两个下划线，写成一个或三个都会导致实例化时不调用初始化，属性不存在；
-    - 实例属性 `self.name`、`self.sugar` 属于 `tea` 这个对象，通过 `tea.name`、`tea.sugar` 读取；
-    - `tea.order()` 是**方法调用**，`self` 自动绑定到 `tea`，返回 `"芋泥波波（三分糖）"`。
+    - 实例属性 `self.title`、`self.pages` 属于 `book` 这个对象，通过 `book.title`、`book.pages` 读取；
+    - `book.info()` 是**方法调用**，`self` 自动绑定到 `book`，返回 `"Python 编程（320 页）"`。
 
 **2.** 补全程序，体验“对象各自独立”的特点。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-a: 4, b: 9
-a: 14, b: 9
+A: 5, B: 8
+a: 11, b: 8
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：实例属性互不影响" data-py-answer>
 <script type="text/x-python">
-class Comment:
+class Note:
     def __init__(self, user, text):
         self.user = ___
         self.text = text
@@ -484,14 +484,14 @@ class Comment:
     def length(self):
         return len(self.text)
 
-a = Comment("a", "yyds")
-b = Comment("b", "dianzhang")
+a = Note("A", "hello")
+b = Note("B", "notebook")
 print(f"{a.user}: {a.length()}, {b.user}: {b.length()}")
-___.text = "moyu-dianzhang"
+___.text = "hello-world"
 print(f"a: {___.length()}, b: {b.length()}")
 </script>
 <script type="text/x-python" data-py-answer>
-class Comment:
+class Note:
     def __init__(self, user, text):
         self.user = user
         self.text = text
@@ -499,10 +499,10 @@ class Comment:
     def length(self):
         return len(self.text)
 
-a = Comment("a", "yyds")
-b = Comment("b", "dianzhang")
+a = Note("A", "hello")
+b = Note("B", "notebook")
 print(f"{a.user}: {a.length()}, {b.user}: {b.length()}")
-a.text = "moyu-dianzhang"
+a.text = "hello-world"
 print(f"a: {a.length()}, b: {b.length()}")
 </script>
 </div>
@@ -511,13 +511,13 @@ print(f"a: {a.length()}, b: {b.length()}")
     **三处答案**：
 
     1. `self.user = ___` 填 **`user`**：把构造方法的形参 `user` 赋给实例属性；如果写成 `self.user = self.user`，此时右边的 `self.user` 还不存在，会报 `AttributeError`。
-    2. `___.text = "moyu-dianzhang"` 填 **`a`**：只给对象 `a` 的 `text` 属性重新赋值，长度变为 14（`"moyu"` 4 个字符 + `"-"` + `"dianzhang"` 9 个字符）；`b.text` 仍是 `"dianzhang"`，长度保持 9。
+    2. `___.text = "hello-world"` 填 **`a`**：只给对象 `a` 的 `text` 属性重新赋值，长度变为 11（`"hello"` 5 个字符 + `"-"` + `"world"` 5 个字符）；`b.text` 仍是 `"notebook"`，长度保持 8。
     3. 最后一行 `f"a: {___.length()}, ..."` 也填 **`a`**。
 
     完整代码与输出：
 
     ```python
-    class Comment:
+    class Note:
         def __init__(self, user, text):
             self.user = user
             self.text = text
@@ -525,18 +525,18 @@ print(f"a: {a.length()}, b: {b.length()}")
         def length(self):
             return len(self.text)
 
-    a = Comment("a", "yyds")
-    b = Comment("b", "dianzhang")
+    a = Note("A", "hello")
+    b = Note("B", "notebook")
     print(f"{a.user}: {a.length()}, {b.user}: {b.length()}")
-    a.text = "moyu-dianzhang"
+    a.text = "hello-world"
     print(f"a: {a.length()}, b: {b.length()}")
     ```
 
     ```text
-    a: 4, b: 9
-    a: 14, b: 9
+    A: 5, B: 8
+    a: 11, b: 8
     ```
 
-    **思路**：`__init__` 中的 `self` 指向正在创建的那个对象，每个对象调用一次就得到一份独立的实例属性。`a.text = ...` 只修改 `a` 的属性，`b` 不受影响，最后一行 `b.length()` 仍然是 `9`。
+    **思路**：`__init__` 中的 `self` 指向正在创建的那个对象，每个对象调用一次就得到一份独立的实例属性。`a.text = ...` 只修改 `a` 的属性，`b` 不受影响，最后一行 `b.length()` 仍然是 `8`。
 
-    **常见错误**：第二个空写成 `Comment` 或 `self`：前者会出错（类对象没有 `text` 实例属性，直接赋值只会污染类），后者在模块顶层没有定义。赋值语句的左边必须是具体的对象名 `a`。
+    **常见错误**：第二个空写成 `Note` 或 `self`：前者会出错（类对象没有 `text` 实例属性，直接赋值只会污染类），后者在模块顶层没有定义。赋值语句的左边必须是具体的对象名 `a`。

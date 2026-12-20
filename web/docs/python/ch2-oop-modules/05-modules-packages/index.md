@@ -774,9 +774,9 @@ print("json" in sys.modules, type(json).__name__)
 
     **外部导入方式**：
 
-    - `import toolbox` 然后 `toolbox.word_count("moyu dianzhang")`、`toolbox.__version__`；
+    - `import toolbox` 然后 `toolbox.word_count("hello world")`、`toolbox.__version__`；
     - `from toolbox import word_count, render_row`；
-    - `import toolbox.text` 然后 `toolbox.text.word_count("moyu")`（注意 `import toolbox` 本身不会自动加载 `text` 子模块）；
+    - `import toolbox.text` 然后 `toolbox.text.word_count("hello world")`（注意 `import toolbox` 本身不会自动加载 `text` 子模块）；
     - `from toolbox.fmt.table import render_row`；
     - 导入 `toolbox.fmt.table` 时，会依次执行 `toolbox/__init__.py`、`toolbox/fmt/__init__.py` 和 `table.py` 的顶层代码。
 

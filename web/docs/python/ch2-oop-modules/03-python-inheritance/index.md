@@ -33,13 +33,13 @@ class Student(Person):
     def study(self):
         return f"{self.name} 正在学习"
 
-s = Student("小满")
+s = Student("小明")
 print(s.name, s.intro(), s.study())
 print(isinstance(s, Person), issubclass(Student, Person))
 </script>
 </div>
 
-输出 `小满 我是 小满 小满 正在学习` 和 `True True`。`Student` 里只写了一个新方法 `study`，但 `Student("小满")` 依然能调用父类的 `__init__` 设置 `name`，`s.intro()` 也能在父类找到。最后一行说明 `s` 既是 `Student` 的实例，也是 `Person` 的实例；`issubclass` 用来判断类与类的继承关系。
+输出 `小明 我是 小明 小明 正在学习` 和 `True True`。`Student` 里只写了一个新方法 `study`，但 `Student("小明")` 依然能调用父类的 `__init__` 设置 `name`，`s.intro()` 也能在父类找到。最后一行说明 `s` 既是 `Student` 的实例，也是 `Person` 的实例；`issubclass` 用来判断类与类的继承关系。
 
 `isinstance(obj, 类)` 会沿着继承链判断，比 `type(obj) is 类` 更常用：后者只看最具体的类型，子类实例会得到 `False`。
 
@@ -293,7 +293,7 @@ print(Formatter().show(3), Formatter().show("摸鱼"), Formatter().show([1, 2]))
 ??? question "名词解释 2 参考答案"
     **方法重写（override）**：子类定义与父类同名的方法，覆盖父类的实现。通过子类实例调用时优先执行子类的版本；若还需要父类逻辑，可在子类方法中用 `super().方法名(...)` 调用。重写发生在子类与父类之间，是运行时的机制，Python 直接支持。
 
-    **多态（polymorphism）**：同一个方法调用作用在不同类型的对象上，产生不同的行为，调用方只依赖接口而不关心具体类型。例如 `for pet in pets: print(pet.speak())`，只要每个对象实现了 `speak()`，就会执行各自类的实现。Python 中既可以通过继承并重写父类方法实现多态，也可以不要求共同父类、仅靠鸭子类型实现。
+    **多态（polymorphism）**：同一个方法调用作用在不同类型的对象上，产生不同的行为，调用方只依赖接口而不关心具体类型。例如 `for animal in animals: print(animal.speak())`，只要每个对象实现了 `speak()`，就会执行各自类的实现。Python 中既可以通过继承并重写父类方法实现多态，也可以不要求共同父类、仅靠鸭子类型实现。
 
 **3.** 鸭子类型与抽象基类
 
@@ -320,33 +320,33 @@ class Person:
     def __init__(self, name):
         self.name = name
     def greet(self):
-        return "你好"
+        return "person"
 
 class Student(Person):
     def __init__(self, name, grade):
         super().__init__(name)
         self.grade = grade
     def greet(self):
-        return "同学你好"
+        return "student"
 
 class Teacher(Person):
     def greet(self):
-        return "同学们好"
+        return "teacher"
 
 s = Student("小明", 3)
 t = Teacher("王老师")
 print(s.greet(), t.greet(), s.grade)
 ```
 
-- A. `你好 你好 3`
-- B. `同学你好 同学们好 3`
-- C. `同学你好 同学们好 王老师`
+- A. `person person 3`
+- B. `student teacher 3`
+- C. `student teacher 王老师`
 - D. 报错：`Teacher` 没有定义 `__init__`
 
 ??? question "第 1 题参考答案与解析"
-    **B（`同学你好 同学们好 3`）**。
+    **B（`student teacher 3`）**。
 
-    `greet` 原本在父类 `Person` 中返回 `"你好"`；`Student` 和 `Teacher` 都**重写**了 `greet()`，所以 `s.greet()` 输出 `同学你好`，`t.greet()` 输出 `同学们好`。`Student.__init__` 通过 `super().__init__(name)` 设置 `self.name`，再保存 `self.grade = 3`，所以最后打印 `3`。`Teacher` 没有写 `__init__`，直接沿用 `Person.__init__`，创建 `t` 时把 `"王老师"` 传给 `name`，没有问题。
+    `greet` 原本在父类 `Person` 中返回 `"person"`；`Student` 和 `Teacher` 都**重写**了 `greet()`，所以 `s.greet()` 输出 `student`，`t.greet()` 输出 `teacher`。`Student.__init__` 通过 `super().__init__(name)` 设置 `self.name`，再保存 `self.grade = 3`，所以最后打印 `3`。`Teacher` 没有写 `__init__`，直接沿用 `Person.__init__`，创建 `t` 时把 `"王老师"` 传给 `name`，没有问题。
 
 **2.** （多选）关于重写与重载，下列说法正确的是？
 
@@ -378,7 +378,7 @@ print(s.greet(), t.greet(), s.grade)
     **B、D**。
 
     - **A 错误**：Python 的多态不要求共同父类，鸭子类型只要求对象有需要的方法；继承和重写只是实现多态的一种方式。
-    - **B 正确**：`Cat`、`Robot` 没有共同基类，只要都有 `speak()`，函数里写 `obj.speak()` 就能对两者工作，这正是鸭子类型。
+    - **B 正确**：`Dog`、`Cat` 没有共同基类，只要都有 `speak()`，函数里写 `obj.speak()` 就能对两者工作，这正是鸭子类型。
     - **C 错误**：抽象基类不能直接实例化，调用 `Animal()` 会抛 `TypeError`；子类没有实现全部抽象方法时同样不能实例化。
     - **D 正确**：`len(obj)` 会调用 `obj.__len__()`，实现 `__len__` 后对象就能支持 `len()`，这也是特殊方法接入 Python 语法的例子。
 
@@ -441,9 +441,9 @@ print(GrandChild().greet())
 **问题3**：什么是多态？鸭子类型和抽象基类分别怎样实现多态，各有什么优缺点？
 
 ??? question "问题 3 参考答案"
-    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for pet in pets: print(pet.speak())`，只要每个 `pet` 都有 `speak()`，就会执行各自类中的实现。
+    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for animal in animals: print(animal.speak())`，只要每个 `animal` 都有 `speak()`，就会执行各自类中的实现。
 
-    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Cat`、`Robot` 都实现 `speak()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
+    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Dog`、`Cat` 都实现 `speak()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
 
     **抽象基类**：用 `abc.ABC` 作为基类，用 `@abstractmethod` 声明子类必须实现的方法。抽象基类自身不能实例化，子类没有实现全部抽象方法时实例化会抛 `TypeError`，接口约束由解释器在创建对象时强制检查。优点是接口明确、错误提前暴露，适合框架和多人协作的库；缺点是需要事先继承，增加了一层类型约束，灵活性不如鸭子类型。
 
@@ -454,7 +454,7 @@ print(GrandChild().greet())
 **1.** 补全子类构造方法与父类方法调用。需要补全 **2 处 `___`**，使程序输出：
 
 ```text
-我是 小满，专业是 计算机
+我是 小明，专业是 计算机
 ```
 
 其余代码已锁定：
@@ -476,7 +476,7 @@ class Student(Person):
     def intro(self):
         return ___ + f"，专业是 {self.major}"   # ② 复用父类描述
 
-print(Student("小满", "计算机").intro())
+print(Student("小明", "计算机").intro())
 </script>
 <script type="text/x-python" data-py-answer>
 class Person:
@@ -494,7 +494,7 @@ class Student(Person):
     def intro(self):
         return super().intro() + f"，专业是 {self.major}"
 
-print(Student("小满", "计算机").intro())
+print(Student("小明", "计算机").intro())
 </script>
 </div>
 
@@ -502,7 +502,7 @@ print(Student("小满", "计算机").intro())
     **两处答案**：
 
     1. `___.__init__(name)` 填 **`super()`**：调用父类 `Person` 的构造方法初始化 `self.name`，再执行 `self.major = major`；
-    2. `return ___ + f"，专业是 {self.major}"` 填 **`super().intro()`**：调用被重写的父类 `intro()`，得到 `"我是 小满"`，再拼接专业信息。
+    2. `return ___ + f"，专业是 {self.major}"` 填 **`super().intro()`**：调用被重写的父类 `intro()`，得到 `"我是 小明"`，再拼接专业信息。
 
     完整代码：
 
@@ -522,7 +522,7 @@ print(Student("小满", "计算机").intro())
         def intro(self):
             return super().intro() + f"，专业是 {self.major}"
 
-    print(Student("小满", "计算机").intro())
+    print(Student("小明", "计算机").intro())
     ```
 
     **要点**：

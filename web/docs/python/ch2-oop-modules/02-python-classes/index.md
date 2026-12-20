@@ -420,9 +420,9 @@ print("今日状态：" + Status("摸鱼中"))
 **1.** 构造方法、`self`
 
 ??? question "名词解释 1 参考答案"
-    **构造方法**：创建对象时自动调用的特殊方法，Python 中写作 `__init__(self, ...)`，负责初始化实例属性；对象本身由 `__new__` 创建，`__init__` 必须返回 `None`，不能写 `return 值`。执行 `tea = MilkTea("芋泥波波", "三分糖")` 时先创建空白实例，再自动调用 `MilkTea.__init__(tea, "芋泥波波", "三分糖")`，最后把实例绑定给 `tea`。如果类没有定义 `__init__`，就沿用父类（最终是 `object`）的。
+    **构造方法**：创建对象时自动调用的特殊方法，Python 中写作 `__init__(self, ...)`，负责初始化实例属性；对象本身由 `__new__` 创建，`__init__` 必须返回 `None`，不能写 `return 值`。执行 `book = Book("Python 编程", 59.0)` 时先创建空白实例，再自动调用 `Book.__init__(book, "Python 编程", 59.0)`，最后把实例绑定给 `book`。如果类没有定义 `__init__`，就沿用父类（最终是 `object`）的。
 
-    **`self`**：实例方法的第一个参数，代表调用该方法的那个对象，由 Python 自动传入，调用时不用手动写。方法内部访问属性和调用其他方法都必须写 `self.属性`、`self.方法()`。`self` 不是关键字，只是约定名；它不是类，而是实例，因此不同对象调用同一方法时 `self` 指向各自的对象。`tea.order()` 等价于 `MilkTea.order(tea)`。
+    **`self`**：实例方法的第一个参数，代表调用该方法的那个对象，由 Python 自动传入，调用时不用手动写。方法内部访问属性和调用其他方法都必须写 `self.属性`、`self.方法()`。`self` 不是关键字，只是约定名；它不是类，而是实例，因此不同对象调用同一方法时 `self` 指向各自的对象。`book.info()` 等价于 `Book.info(book)`。
 
 **2.** 实例属性与类属性
 
@@ -434,64 +434,64 @@ print("今日状态：" + Status("摸鱼中"))
 **3.** 类方法、静态方法与 `@property`
 
 ??? question "名词解释 3 参考答案"
-    **类方法**：用 `@classmethod` 装饰的方法，第一个参数为 `cls`，调用时由 Python 自动传入类本身。既可通过类调用，也可通过实例调用，常用于操作类属性或提供**替代构造方法**，例如 `MilkTea.from_note(note)` 在内部用 `cls(name, sugar)` 创建实例，子类调用时返回子类对象。
+    **类方法**：用 `@classmethod` 装饰的方法，第一个参数为 `cls`，调用时由 Python 自动传入类本身。既可通过类调用，也可通过实例调用，常用于操作类属性或提供**替代构造方法**，例如 `Book.from_dict(data)` 在内部用 `cls(data["title"], data["price"])` 创建实例，子类调用时返回子类对象。
 
-    **静态方法**：用 `@staticmethod` 装饰的方法，既不接收 `self` 也不接收 `cls`，相当于放在类命名空间里的普通函数。可通过类或实例调用，适合与类逻辑相关但不需要访问实例属性或类属性的工具函数，例如 `MilkTea.is_valid_sugar(sugar)`。
+    **静态方法**：用 `@staticmethod` 装饰的方法，既不接收 `self` 也不接收 `cls`，相当于放在类命名空间里的普通函数。可通过类或实例调用，适合与类逻辑相关但不需要访问实例属性或类属性的工具函数，例如 `Book.is_valid_price(price)`。
 
     **`@property`**：把方法变成可像属性一样（不加括号）访问的“计算属性”，例如 `cart.total` 会调用 `@property` 装饰的 `total` 方法并返回结果。它可以隐藏内部存储细节、提供只读派生值；需要允许赋值和校验时，可以再定义对应的 `@属性名.setter`。
 
 **4.** 特殊方法（魔术方法）与运算符重载
 
 ??? question "名词解释 4 参考答案"
-    **特殊方法（魔术方法、dunder 方法）**：名字以双下划线开头和结尾的方法，如 `__init__`、`__len__`、`__str__`、`__repr__`、`__add__`、`__eq__`、`__getitem__`、`__iter__`。它们由 Python 的语法和内置函数自动调用，不需要显式写 `obj.__len__()`，而是写 `len(obj)`；`s1 + s2` 调用 `s1.__add__(s2)`，`print(s)` 调用 `s.__str__()`，`for x in s` 调用 `s.__iter__()`。
+    **特殊方法（魔术方法、dunder 方法）**：名字以双下划线开头和结尾的方法，如 `__init__`、`__len__`、`__str__`、`__repr__`、`__add__`、`__eq__`、`__getitem__`、`__iter__`。它们由 Python 的语法和内置函数自动调用，不需要显式写 `obj.__len__()`，而是写 `len(obj)`；`v1 + v2` 调用 `v1.__add__(v2)`，`print(obj)` 调用 `obj.__str__()`，`for x in obj` 调用 `obj.__iter__()`。
 
-    **运算符重载**：为自定义类的对象定义已有运算符或内置操作的含义，做法是实现对应的特殊方法。例如实现 `__add__` 后两个 `Playlist` 对象可以用 `+` 拼接并返回新对象，实现 `__eq__` 后 `==` 按内容比较，实现 `__len__` 后支持 `len()`。Python 的运算符重载有边界：不能改变内置类型（如 `int`、`str`）的运算规则，也不能创造新的运算符符号。二元运算左操作数不支持时会尝试右操作数的反射方法，如 `__radd__`；定义 `__eq__` 而未定义 `__hash__` 时实例不可哈希。
+    **运算符重载**：为自定义类的对象定义已有运算符或内置操作的含义，做法是实现对应的特殊方法。例如实现 `__add__` 后两个 `Vector` 对象可以用 `+` 相加并返回新对象，实现 `__eq__` 后 `==` 按内容比较，实现 `__len__` 后支持 `len()`。Python 的运算符重载有边界：不能改变内置类型（如 `int`、`str`）的运算规则，也不能创造新的运算符符号。二元运算左操作数不支持时会尝试右操作数的反射方法，如 `__radd__`；定义 `__eq__` 而未定义 `__hash__` 时实例不可哈希。
 
 ## 【选择题】
 
 **1.** 关于 `__init__` 与 `self`，下列说法正确的是？
 
 - A. `__init__` 负责创建对象，返回值就是新创建的对象
-- B. 实例化 `tea = MilkTea()` 时，`MilkTea.__init__` 会把新对象作为 `self` 自动传入
+- B. 实例化 `book = Book()` 时，`Book.__init__` 会把新对象作为 `self` 自动传入
 - C. `self` 是 Python 的关键字，不能换成别的名字
-- D. 在实例方法内部可以直接写 `name` 访问 `self.name`
+- D. 在实例方法内部可以直接写 `title` 访问 `self.title`
 
 ??? question "第 1 题参考答案与解析"
     **B**。
 
     - **A 错误**：创建对象的是 `__new__`，`__init__` 只负责初始化属性，而且必须返回 `None`，写 `return 对象` 会报 `TypeError`。
-    - **B 正确**：执行 `tea = MilkTea()` 时先创建空白实例，再自动调用 `MilkTea.__init__(tea)`，新实例作为第一个参数 `self` 传入，最后把实例赋给 `tea`。
+    - **B 正确**：执行 `book = Book()` 时先创建空白实例，再自动调用 `Book.__init__(book)`，新实例作为第一个参数 `self` 传入，最后把实例赋给 `book`。
     - **C 错误**：`self` 不是关键字，只是所有 Python 程序员共同遵守的参数命名习惯。
-    - **D 错误**：方法内访问实例属性必须写 `self.name`；直接写 `name` 会被当作局部变量或全局变量查找，通常报 `NameError`。
+    - **D 错误**：方法内访问实例属性必须写 `self.title`；直接写 `title` 会被当作局部变量或全局变量查找，通常报 `NameError`。
 
 **2.** 下面代码的输出是？
 
 ```python
-class Order:
+class Cart:
     items = []
     def __init__(self, item):
         self.item = item
         self.items.append(item)
 
-a = Order("奶茶")
-b = Order("炸鸡")
+a = Cart("笔记本")
+b = Cart("钢笔")
 print(a.items, len(a.items), a.items is b.items)
 ```
 
-- A. `['奶茶'] 1 False`
-- B. `['奶茶', '炸鸡'] 2 True`
-- C. `['炸鸡'] 1 True`
-- D. `['奶茶', '炸鸡'] 2 False`
+- A. `['笔记本'] 1 False`
+- B. `['笔记本', '钢笔'] 2 True`
+- C. `['钢笔'] 1 True`
+- D. `['笔记本', '钢笔'] 2 False`
 
 ??? question "第 2 题参考答案与解析"
-    **B（`['奶茶', '炸鸡'] 2 True`）**。
+    **B（`['笔记本', '钢笔'] 2 True`）**。
 
-    `items = []` 写在类体中，是**类属性**，只有一个列表，被 `a` 和 `b` 共享。`self.items.append(item)` 没有给 `self.items` 赋值，而是通过 `a.items` 找到那个共享列表后**原地修改**：第一次追加 `"奶茶"`，第二次追加 `"炸鸡"`，最终共享列表变成 `['奶茶', '炸鸡']`。`a.items` 和 `b.items` 指向同一个列表，`is` 比较得到 `True`，长度是 `2`。正确做法是在 `__init__` 里写 `self.items = []`，让每个订单拥有独立的列表。
+    `items = []` 写在类体中，是**类属性**，只有一个列表，被 `a` 和 `b` 共享。`self.items.append(item)` 没有给 `self.items` 赋值，而是通过 `a.items` 找到那个共享列表后**原地修改**：第一次追加 `"笔记本"`，第二次追加 `"钢笔"`，最终共享列表变成 `['笔记本', '钢笔']`。`a.items` 和 `b.items` 指向同一个列表，`is` 比较得到 `True`，长度是 `2`。正确做法是在 `__init__` 里写 `self.items = []`，让每个购物车拥有独立的列表。
 
 **3.** （多选）关于类中的方法，下列说法正确的是？
 
 - A. `@classmethod` 方法的第一个参数是 `cls`，调用时自动收到类本身
-- B. 类方法常用来提供替代构造方法，如 `MilkTea.from_note("芋泥波波 三分糖")`
+- B. 类方法常用来提供替代构造方法，如 `Book.from_dict({"title": "算法导论", "price": 128.0})`
 - C. `@staticmethod` 方法没有 `self` 和 `cls`，既可通过类调用也可通过实例调用
 - D. `@property` 装饰的方法调用时必须写括号，如 `cart.total()`
 - E. 类方法内部可以直接访问实例属性 `self.name`
@@ -500,37 +500,38 @@ print(a.items, len(a.items), a.items is b.items)
     **A、B、C**。
 
     - **A 正确**：类方法用 `@classmethod` 装饰，第一个参数 `cls` 由 Python 自动传入，指向调用它的类。
-    - **B 正确**：在类方法里写 `return cls(name, sugar)`，可以封装从一行备注、字典等数据构造对象的逻辑，且对子类同样适用。
-    - **C 正确**：静态方法用 `@staticmethod` 装饰，没有 `self` 或 `cls`，本质上属于类命名空间的普通函数，`MilkTea.is_valid_sugar(...)` 和 `tea.is_valid_sugar(...)` 都能调用。
-    - **D 错误**：`@property` 的意义就是像属性一样访问，写 `cart.total` 而不是 `cart.total()`；加括号反而会报 `TypeError: 'int' object is not callable`（如果它返回数值）。
+    - **B 正确**：在类方法里写 `return cls(title, price)`，可以封装从字典、字符串等数据构造对象的逻辑，且对子类同样适用。
+    - **C 正确**：静态方法用 `@staticmethod` 装饰，没有 `self` 或 `cls`，本质上属于类命名空间的普通函数，`Book.is_valid_price(59.0)` 和 `book.is_valid_price(59.0)` 都能调用。
+    - **D 错误**：`@property` 的意义就是像属性一样访问，写 `cart.total` 而不是 `cart.total()`；加括号反而会报 `TypeError: 'float' object is not callable`（如果它返回数值）。
     - **E 错误**：类方法收到的是 `cls`，没有实例，不能直接访问实例属性；需要访问实例时必须额外接收一个实例参数。
 
 **4.** 下面代码的输出是？
 
 ```python
-class Playlist:
-    def __init__(self, songs):
-        self.songs = list(songs)
+class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
     def __add__(self, other):
-        return Playlist(self.songs + other.songs)
-    def __len__(self):
-        return len(self.songs)
+        return Vector(self.x + other.x, self.y + other.y)
+    def __eq__(self, other):
+        return self.x == other.x and self.y == other.y
     def __str__(self):
-        return f"Playlist({len(self.songs)} 首)"
+        return f"({self.x}, {self.y})"
 
-a = Playlist(["摸鱼之歌"]) + Playlist(["早八进行曲"])
-print(a, len(a))
+a = Vector(1, 2) + Vector(3, 4)
+print(a, a == Vector(4, 6), a == Vector(4, 5))
 ```
 
-- A. `Playlist(2 首) 2`
-- B. `Playlist(2 首) 20`
-- C. `Playlist(1 首) 2`
-- D. 报错：`Playlist` 对象不支持 `+` 运算
+- A. `(4, 6) True False`
+- B. `(4, 6) False True`
+- C. `Vector(4, 6) True False`
+- D. 报错：`Vector` 对象不支持 `+` 运算
 
 ??? question "第 4 题参考答案与解析"
-    **A（`Playlist(2 首) 2`）**。
+    **A（`(4, 6) True False`）**。
 
-    `Playlist(["摸鱼之歌"]) + Playlist(["早八进行曲"])` 调用左边对象的 `__add__`，返回一个新的 `Playlist(["摸鱼之歌", "早八进行曲"])` 并赋给 `a`；`print(a)` 调用 `__str__` 返回 `"Playlist(2 首)"`，`len(a)` 调用 `__len__` 返回列表长度 `2`。如果没有定义这些特殊方法，才会报 `TypeError: unsupported operand type(s) for +: 'Playlist' and 'Playlist'`。
+    `Vector(1, 2) + Vector(3, 4)` 调用左边对象的 `__add__`，返回一个新的 `Vector(4, 6)` 并赋给 `a`；`print(a)` 调用 `__str__` 输出 `(4, 6)`；`a == Vector(4, 6)` 调用 `__eq__` 逐分量比较，两个坐标都相等得到 `True`；`a == Vector(4, 5)` 的纵坐标不同，返回 `False`。这三个结果分别来自 `__add__`、`__str__`、`__eq__` 三个特殊方法；如果没有定义 `__add__`，才会报 `TypeError: unsupported operand type(s) for +`，如果没定义 `__str__`，`print(a)` 会退回显示 `<__main__.Vector object at ...>`。
 
 **5.** 下面代码的输出是？
 
@@ -554,16 +555,16 @@ class Cat(Animal):
     def speak(self):
         return "meow"
 
-print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
+print(Dog("Buddy", "Husky").intro(), Cat("Kitty").intro())
 ```
 
-- A. `Lucky: ...` 和 `Mimi: ...`
-- B. `Lucky: woof` 和 `Mimi: meow`
-- C. `Lucky: woof` 和 `Mimi: ...`
+- A. `Buddy: ... Kitty: ...`
+- B. `Buddy: woof Kitty: meow`
+- C. `Buddy: woof Kitty: ...`
 - D. 报错：`intro` 在子类中没有定义
 
 ??? question "第 5 题参考答案与解析"
-    **B（`Lucky: woof Mimi: meow`）**。
+    **B（`Buddy: woof Kitty: meow`）**。
 
     `intro` 只在父类 `Animal` 中定义，子类通过继承复用了它；但 `intro` 内部调用 `self.speak()` 时，`self` 分别是 `Dog` 实例和 `Cat` 实例，Python 会先在它们的类中找到各自**重写**的 `speak()`，因此分别返回 `"woof"` 和 `"meow"`。`Dog.__init__` 通过 `super().__init__(name)` 调用父类构造方法设置 `self.name`。这正是继承（复用 `intro`）与多态（同一 `self.speak()` 调用执行不同实现）的组合。
 
@@ -589,7 +590,7 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
 **7.** 关于多态、鸭子类型和抽象基类，下列说法正确的是？
 
 - A. Python 中只有继承自同一个父类的对象才能实现多态
-- B. 只要两个类都实现了 `describe()`，没有共同父类也可以传给同一个函数调用 `obj.describe()`
+- B. 只要两个类都实现了 `speak()`，没有共同父类也可以传给同一个函数调用 `obj.speak()`
 - C. `abc.ABC` 的抽象基类可以直接实例化，只是不能调用抽象方法
 - D. 定义了 `__len__` 的自定义类对象可以传给 `len()`
 
@@ -597,27 +598,27 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
     **B、D**。
 
     - **A 错误**：Python 的多态不要求共同父类，鸭子类型只要求对象有需要的方法；继承和重写只是实现多态的一种方式。
-    - **B 正确**：`Cat`、`Robot` 没有共同基类，只要都有 `describe()`，函数里写 `obj.describe()` 就能对两者工作，这正是鸭子类型。
+    - **B 正确**：两个没有共同基类的类，只要都实现了 `speak()`，函数里写 `obj.speak()` 就能对两者工作，这正是鸭子类型。
     - **C 错误**：抽象基类不能直接实例化，调用 `Animal()` 会抛 `TypeError`；子类没有实现全部抽象方法时同样不能实例化。
     - **D 正确**：`len(obj)` 会调用 `obj.__len__()`，实现 `__len__` 后对象就能支持 `len()`，这也是特殊方法接入 Python 语法的例子。
 
 ## 【简答题】
 
-**问题1**：说明 `__init__` 与 `self` 的作用，并描述执行 `tea = MilkTea("芋泥波波", "三分糖")` 时发生了什么。
+**问题1**：说明 `__init__` 与 `self` 的作用，并描述执行 `book = Book("Python 编程", 59.0)` 时发生了什么。
 
 ??? question "问题 1 参考答案"
     **`__init__` 的作用**：构造方法（初始化方法），在对象创建完成后自动调用，负责把传入的参数绑定到实例属性上，建立对象的初始状态。它不能返回值，只能隐式返回 `None`。真正的对象创建由 `__new__` 完成，一般不需要重写。
 
     **`self` 的作用**：实例方法的第一个参数，代表调用该方法的那个对象，由 Python 自动传入。方法内部必须通过 `self.属性` 访问实例属性、通过 `self.方法()` 调用其他方法；同一个方法被不同对象调用时，`self` 指向不同对象，从而各自操作自己的数据。`self` 是约定名而不是关键字。
 
-    **执行 `tea = MilkTea("芋泥波波", "三分糖")` 的过程**：
+    **执行 `book = Book("Python 编程", 59.0)` 的过程**：
 
-    1. 调用 `MilkTea.__new__` 创建一个新的 `MilkTea` 实例（还没有自定义属性）；
-    2. 自动调用 `MilkTea.__init__(新实例, "芋泥波波", "三分糖")`，把新实例作为 `self`，`"芋泥波波"` 绑定给 `name`，`"三分糖"` 绑定给 `sugar`；
-    3. 函数体内执行 `self.name = name`、`self.sugar = sugar`，在实例的 `__dict__` 中建立 `name`、`sugar` 属性；
-    4. `__init__` 返回 `None` 后，把初始化好的实例绑定给变量 `tea`。
+    1. 调用 `Book.__new__` 创建一个新的 `Book` 实例（还没有自定义属性）；
+    2. 自动调用 `Book.__init__(新实例, "Python 编程", 59.0)`，把新实例作为 `self`，`"Python 编程"` 绑定给 `title`，`59.0` 绑定给 `price`；
+    3. 函数体内执行 `self.title = title`、`self.price = price`，在实例的 `__dict__` 中建立 `title`、`price` 属性；
+    4. `__init__` 返回 `None` 后，把初始化好的实例绑定给变量 `book`。
 
-    之后访问 `tea.name` 得到 `"芋泥波波"`，调用 `tea.order()` 时 `self` 就是 `tea`。
+    之后访问 `book.title` 得到 `"Python 编程"`，调用 `book.info()` 时 `self` 就是 `book`。
 
 **问题2**：实例属性和类属性有什么区别？什么是可变类属性的陷阱，如何避免？
 
@@ -629,7 +630,7 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
 
     **访问规则不同**：访问 `obj.attr` 时先查实例自己的 `__dict__`，找不到再查类及继承链。`obj.attr = v` 会在实例上新建或修改属性，从而遮蔽同名的类属性，不影响类和别的实例；只有 `Cls.attr = v` 才修改类属性（如计数器要写 `Cls.count += 1`，写 `self.count += 1` 只会新建实例属性）。
 
-    **可变类属性的陷阱**：如果类属性是列表、字典等可变对象，如 `class Order: items = []`，所有实例共享同一个列表；通过 `self.items.append(x)` 这类原地修改会改动共享列表，所有实例都会看到变化，数据相互“串号”。
+    **可变类属性的陷阱**：如果类属性是列表、字典等可变对象，如 `class Cart: items = []`，所有实例共享同一个列表；通过 `self.items.append(x)` 这类原地修改会改动共享列表，所有实例都会看到变化，数据相互“串号”。
 
     **避免方法**：把可变属性放到 `__init__` 中初始化，写成 `self.items = []`，让每个实例拥有独立的容器；确实需要共享的不可变常量（数字、字符串、元组）才放在类属性中。这与“可变默认参数”的陷阱本质相同：不要在多个调用或实例之间共享会被原地修改的可变对象。
 
@@ -653,9 +654,9 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
 **问题4**：什么是多态？鸭子类型和抽象基类分别怎样实现多态，各有什么优缺点？
 
 ??? question "问题 4 参考答案"
-    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for pet in pets: print(pet.speak())`，只要每个 `pet` 都有 `speak()`，就会执行各自类中的实现。
+    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for animal in animals: print(animal.speak())`，只要每个 `animal` 都有 `speak()`，就会执行各自类中的实现。
 
-    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Cat`、`Robot` 都实现 `speak()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
+    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Dog`、`Cat` 都实现 `speak()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
 
     **抽象基类**：用 `abc.ABC` 作为基类，用 `@abstractmethod` 声明子类必须实现的方法。抽象基类自身不能实例化，子类没有实现全部抽象方法时实例化会抛 `TypeError`，接口约束由解释器在创建对象时强制检查。优点是接口明确、错误提前暴露，适合框架和多人协作的库；缺点是需要事先继承，增加了一层类型约束，灵活性不如鸭子类型。
 
@@ -666,101 +667,97 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
 **1.** 补全类定义、实例化与方法调用。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-芋泥波波（三分糖）
+《Python 编程》 59.00 元
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：类、属性与实例方法" data-py-answer>
 <script type="text/x-python">
-class MilkTea:
-    def __init__(self, name, sugar):
-        ___.name = name            # ① 绑定当前实例的属性
-        self.sugar = sugar
+class Book:
+    def __init__(self, title, price):
+        ___.title = title            # ① 绑定当前实例的属性
+        self.price = price
 
-    def order(self):
-        return f"{self.name}（{___.sugar}）"   # ② 访问当前实例的属性
+    def info(self):
+        return f"《{self.title}》 {___.price:.2f} 元"   # ② 访问当前实例的属性
 
-print(MilkTea(___).order())                    # ③ 实例化时传入的实参
+print(Book(___).info())                    # ③ 实例化时传入的实参
 </script>
 <script type="text/x-python" data-py-answer>
-class MilkTea:
-    def __init__(self, name, sugar):
-        self.name = name
-        self.sugar = sugar
+class Book:
+    def __init__(self, title, price):
+        self.title = title
+        self.price = price
 
-    def order(self):
-        return f"{self.name}（{self.sugar}）"
+    def info(self):
+        return f"《{self.title}》 {self.price:.2f} 元"
 
-print(MilkTea("芋泥波波", "三分糖").order())
+print(Book("Python 编程", 59.0).info())
 </script>
 </div>
 
 ??? question "代码填空 1 参考答案与解析"
     **三处答案**：
 
-    1. `___.name = name` 填 **`self`**：在 `__init__` 中把形参 `name` 绑定为当前实例的属性；
-    2. `{___.sugar}）` 填 **`self`**：`order` 是实例方法，通过 `self.sugar` 读取调用它的那个对象的属性；
-    3. `MilkTea(___).order()` 填 **`"芋泥波波", "三分糖"`**：这是传给 `MilkTea(...)` 的两个实参，依次绑定给 `name` 和 `sugar`；写成关键字参数 `name="芋泥波波", sugar="三分糖"` 也正确。
+    1. `___.title = title` 填 **`self`**：在 `__init__` 中把形参 `title` 绑定为当前实例的属性；
+    2. `{___.price:.2f}` 填 **`self`**：`info` 是实例方法，通过 `self.price` 读取调用它的那个对象的属性；
+    3. `Book(___).info()` 填 **`"Python 编程", 59.0`**：这是传给 `Book(...)` 的两个实参，依次绑定给 `title` 和 `price`；写成关键字参数 `title="Python 编程", price=59.0` 也正确。
 
     完整代码：
 
     ```python
-    class MilkTea:
-        def __init__(self, name, sugar):
-            self.name = name
-            self.sugar = sugar
+    class Book:
+        def __init__(self, title, price):
+            self.title = title
+            self.price = price
 
-        def order(self):
-            return f"{self.name}（{self.sugar}）"
+        def info(self):
+            return f"《{self.title}》 {self.price:.2f} 元"
 
-    print(MilkTea("芋泥波波", "三分糖").order())
+    print(Book("Python 编程", 59.0).info())
     ```
 
-    **要点**：`__init__` 的第一个参数 `self` 指向正在创建的实例，`self.name = name` 左边是实例属性、右边是形参；`order` 中访问属性也要写 `self.`；类名后加括号就是实例化，`MilkTea("芋泥波波", "三分糖")` 创建的对象可以直接调用 `.order()`。第三空如果只填 `"芋泥波波"` 会报缺少 `sugar`，漏掉引号或逗号则是 `SyntaxError`。
+    **要点**：`__init__` 的第一个参数 `self` 指向正在创建的实例，`self.title = title` 左边是实例属性、右边是形参；`info` 中访问属性也要写 `self.`；类名后加括号就是实例化，`Book("Python 编程", 59.0)` 创建的对象可以直接调用 `.info()`。第三空如果只填 `"Python 编程"` 会报缺少 `price`，漏掉引号或逗号则是 `SyntaxError`。
 
 **2.** 补全运算符重载。需要补全 **2 处 `___`**，使程序输出：
 
 ```text
-Playlist(2 首) 2
+Vector(4, 6)
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：运算符重载" data-py-answer>
 <script type="text/x-python">
-class Playlist:
-    def __init__(self, songs):
-        self.songs = list(songs)
-
-    def __len__(self):
-        return len(self.songs)
+class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
 
     def ___ (self, other):                     # ① 让 + 可用
-        return ___(self.songs + other.songs)   # ② 返回拼接后的新对象
+        return ___(self.x + other.x, self.y + other.y)   # ② 返回相加后的新对象
 
     def __str__(self):
-        return f"Playlist({len(self.songs)} 首)"
+        return f"Vector({self.x}, {self.y})"
 
-a = Playlist(["摸鱼之歌"]) + Playlist(["早八进行曲"])
-print(a, len(a))
+v = Vector(1, 2) + Vector(3, 4)
+print(v)
 </script>
 <script type="text/x-python" data-py-answer>
-class Playlist:
-    def __init__(self, songs):
-        self.songs = list(songs)
-
-    def __len__(self):
-        return len(self.songs)
+class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
 
     def __add__(self, other):
-        return Playlist(self.songs + other.songs)
+        return Vector(self.x + other.x, self.y + other.y)
 
     def __str__(self):
-        return f"Playlist({len(self.songs)} 首)"
+        return f"Vector({self.x}, {self.y})"
 
-a = Playlist(["摸鱼之歌"]) + Playlist(["早八进行曲"])
-print(a, len(a))
+v = Vector(1, 2) + Vector(3, 4)
+print(v)
 </script>
 </div>
 
@@ -768,65 +765,65 @@ print(a, len(a))
     **两处答案**：
 
     1. `def ___ (self, other):` 填 **`__add__`**：`+` 运算符会调用左边对象的 `__add__` 方法；
-    2. `return ___(self.songs + other.songs)` 填 **`Playlist`**：用拼接后的歌曲列表创建一个新的 `Playlist` 对象返回，而不是修改原对象。
+    2. `return ___(self.x + other.x, self.y + other.y)` 填 **`Vector`**：用相加后的坐标创建一个新的 `Vector` 对象返回，而不是修改原对象。
 
-    完整代码见上方参考答案，输出 `Playlist(2 首) 2`。
+    完整代码见上方参考答案，输出 `Vector(4, 6)`。
 
     **要点**：
 
     - 特殊方法名前后各有**两个**下划线，写成一个或漏掉都会让 `+` 找不到方法，报 `TypeError: unsupported operand type(s)`；
-    - 第二空不能写 `self` 或 `other`：`self.songs + other.songs` 已经是列表，需要再包成 `Playlist`，否则 `a` 就是普通列表，`len(a)` 虽仍为 2，但 `print(a)` 输出的会是 `['摸鱼之歌', '早八进行曲']` 而不是 `Playlist(2 首)`；
-    - `__add__` 应返回新对象、不修改 `self.songs`，保持 `+` 的直觉语义；
-    - `len(a)` 调用 `a.__len__()`，`print(a)` 调用 `a.__str__()`，三者配合让自定义对象用起来和内置类型一样自然。
+    - 第二空不能写 `self` 或 `other`：`self.x + other.x` 的结果是数字，需要再包成 `Vector`，否则 `print(v)` 输出的会是一个数字而不是 `Vector(4, 6)`；
+    - `__add__` 应返回新对象、不修改 `self.x`、`self.y`，保持 `+` 的直觉语义；
+    - `print(v)` 调用 `v.__str__()`，与 `__add__` 配合让自定义对象用起来和内置类型一样自然。
 
 **3.** 补全类方法与类属性。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-2 奶茶 炸鸡
+2 算法导论 编译原理
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：类属性与类方法" data-py-answer>
 <script type="text/x-python">
-class Order:
+class Book:
     count = 0
 
-    def __init__(self, item):
-        self.item = item
+    def __init__(self, title):
+        self.title = title
         ___.count += 1            # ① 修改共享的类属性
 
     @___                          # ② 声明类方法
-    def from_text(cls, text):
-        return ___(text)          # ③ 用类创建实例
+    def from_title(cls, title):
+        return ___(title)          # ③ 用类创建实例
 
-a = Order("奶茶")
-b = Order.from_text("炸鸡")
-print(Order.count, a.item, b.item)
+a = Book("算法导论")
+b = Book.from_title("编译原理")
+print(Book.count, a.title, b.title)
 </script>
 <script type="text/x-python" data-py-answer>
-class Order:
+class Book:
     count = 0
 
-    def __init__(self, item):
-        self.item = item
-        Order.count += 1
+    def __init__(self, title):
+        self.title = title
+        Book.count += 1
 
     @classmethod
-    def from_text(cls, text):
-        return cls(text)
+    def from_title(cls, title):
+        return cls(title)
 
-a = Order("奶茶")
-b = Order.from_text("炸鸡")
-print(Order.count, a.item, b.item)
+a = Book("算法导论")
+b = Book.from_title("编译原理")
+print(Book.count, a.title, b.title)
 </script>
 </div>
 
 ??? question "代码填空 3 参考答案与解析"
     **三处答案**：
 
-    1. `___.count += 1` 填 **`Order`**：`count` 是类属性，要通过类名修改；写成 `self.count += 1` 会在 `a`、`b` 上各自新建实例属性，`Order.count` 始终为 `0`；
-    2. `@___` 填 **`classmethod`**：把 `from_text` 声明为类方法，第一个参数 `cls` 才会自动收到类；
-    3. `return ___(text)` 填 **`cls`**：用当前类创建实例并返回；不要把类名写死成 `Order`，这样在子类上调用 `from_text` 时也能返回子类实例。
+    1. `___.count += 1` 填 **`Book`**：`count` 是类属性，要通过类名修改；写成 `self.count += 1` 会在 `a`、`b` 上各自新建实例属性，`Book.count` 始终为 `0`；
+    2. `@___` 填 **`classmethod`**：把 `from_title` 声明为类方法，第一个参数 `cls` 才会自动收到类；
+    3. `return ___(title)` 填 **`cls`**：用当前类创建实例并返回；不要把类名写死成 `Book`，这样在子类上调用 `from_title` 时也能返回子类实例。
 
-    完整代码（同上），输出 `2 奶茶 炸鸡`：创建 `a` 时 `__init__` 把 `Order.count` 加 1，`Order.from_text("炸鸡")` 内部调用 `cls(text)` 触发 `__init__` 再加 1。若把类方法写成普通实例方法，`Order.from_text("炸鸡")` 会把 `"炸鸡"` 传给 `self`，缺少 `text` 参数而报 `TypeError`。
+    完整代码（同上），输出 `2 算法导论 编译原理`：创建 `a` 时 `__init__` 把 `Book.count` 加 1，`Book.from_title("编译原理")` 内部调用 `cls(title)` 触发 `__init__` 再加 1。若把类方法写成普通实例方法，`Book.from_title("编译原理")` 会把 `"编译原理"` 传给 `self`，缺少 `title` 参数而报 `TypeError`。

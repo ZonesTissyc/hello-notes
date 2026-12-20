@@ -236,7 +236,7 @@ print(normalize("  moyu  "))
 ??? question "名词解释 2 参考答案"
     **不可变数据**：对象创建后值不能被修改，需要变化时创建新对象。Python 中 `int`、`float`、`str`、`tuple`、`frozenset` 不可变，`list`、`dict`、`set` 可变。`sorted()` 返回新列表而 `list.sort()` 原地修改；`scores + [extra]` 返回新列表而 `scores.append(extra)` 修改原列表。不可变数据可以放心共享，不必担心被别的函数悄悄改掉；代价是频繁修改会产生新对象。
 
-    **高阶函数**：接收函数作为参数，或者返回函数的函数。例如 `sorted(..., key=...)`、`apply_twice(shout, "moyu")`，以及返回内层函数的闭包工厂。它的前提是函数在 Python 中是一等公民：可以赋给变量、作为参数传递、作为返回值返回。
+    **高阶函数**：接收函数作为参数，或者返回函数的函数。例如 `sorted(..., key=...)`、`apply_twice(shout, "hello")`，以及返回内层函数的闭包工厂。它的前提是函数在 Python 中是一等公民：可以赋给变量、作为参数传递、作为返回值返回。
 
 **3.** 响应式编程、Observable、Operator、Subscription
 
@@ -322,18 +322,18 @@ def compose(*funcs):
     return run
 
 step = compose(str.upper, lambda s: s + "!")
-print(step("moyu"))
+print(step("hello"))
 ```
 
-- A. `MOYU!`
-- B. `moyu!`
-- C. `MOYU`
-- D. `!MOYU`
+- A. `HELLO!`
+- B. `hello!`
+- C. `HELLO`
+- D. `!HELLO`
 
 ??? question "第 4 题参考答案与解析"
-    **A（`MOYU!`）**。
+    **A（`HELLO!`）**。
 
-    `compose(f, g)` 的语义是 `f(g(x))`，所以 `compose(str.upper, lambda s: s + "!")` 先执行最后一个函数“末尾加 `!`”，再执行 `str.upper`：`"moyu"` → `"moyu!"` → `"MOYU!"`。代码里的 `reversed(funcs)` 正是为了让列表最后一个函数最先执行；若写成正序，含义会变成 `str.upper` 先算再加 `!`，在这两个函数上碰巧结果相同，但换成 `str.strip` 与“末尾加 `!`”这类不能交换的函数就会得到不同结果。
+    `compose(f, g)` 的语义是 `f(g(x))`，所以 `compose(str.upper, lambda s: s + "!")` 先执行最后一个函数“末尾加 `!`”，再执行 `str.upper`：`"hello"` → `"hello!"` → `"HELLO!"`。代码里的 `reversed(funcs)` 正是为了让列表最后一个函数最先执行；若写成正序，含义会变成 `str.upper` 先算再加 `!`，在这两个函数上碰巧结果相同，但换成 `str.strip` 与“末尾加 `!`”这类不能交换的函数就会得到不同结果。
 
 **5.** （多选）关于组合式与“组合优于继承”，下列说法正确的是？
 
@@ -396,7 +396,7 @@ print(step("moyu"))
 **1.** 补全函数组合。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-MOYU!
+HELLO!
 ```
 
 其余代码已锁定：
@@ -411,7 +411,7 @@ def compose(*funcs):
     return ___                      # ③ 返回组装好的函数
 
 shout = compose(str.upper, lambda s: s + "!")
-print(shout("moyu"))
+print(shout("hello"))
 </script>
 <script type="text/x-python" data-py-answer>
 def compose(*funcs):
@@ -422,7 +422,7 @@ def compose(*funcs):
     return run
 
 shout = compose(str.upper, lambda s: s + "!")
-print(shout("moyu"))
+print(shout("hello"))
 </script>
 </div>
 
@@ -433,7 +433,7 @@ print(shout("moyu"))
     2. `x = ___(x)` 填 **`func`**：把当前累积结果传给当前函数，结果再交给下一轮；
     3. `return ___` 填 **`run`**：`compose` 返回的是一个记住 `funcs` 的新函数，调用它时才真正执行；写 `run(x)` 会在 `compose` 时就用未定义的 `x` 调用而报错。
 
-    执行过程：`reversed(funcs)` 先取到 `lambda s: s + "!"`，`"moyu"` 变成 `"moyu!"`；再取 `str.upper`，变成 `"MOYU!"`。若误写成 `for func in funcs`，顺序就变成先变大写再加 `!`，对这两个函数碰巧结果相同；换成 `compose(lambda s: s + "!", str.strip)("  moyu  ")` 就能看出顺序差别。
+    执行过程：`reversed(funcs)` 先取到 `lambda s: s + "!"`，`"hello"` 变成 `"hello!"`；再取 `str.upper`，变成 `"HELLO!"`。若误写成 `for func in funcs`，顺序就变成先变大写再加 `!`，对这两个函数碰巧结果相同；换成 `compose(lambda s: s + "!", str.strip)("  hello  ")` 就能看出顺序差别。
 
 **2.** 补全组合式设计。需要补全 **3 处 `___`**，使程序输出：
 
