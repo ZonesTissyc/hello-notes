@@ -147,19 +147,19 @@
       "analysis": "`intro` 只在父类 `Animal` 中定义，`Dog` 和 `Cat` 通过继承复用了它。`intro` 里调用 `self.speak()` 时，`self` 是实际的实例：`d` 是 `Dog` 实例，调用 `Dog.speak()` 得到 `woof`，输出 `Lucky: woof`；`c` 是 `Cat` 实例，调用 `Cat.speak()` 得到 `meow`，再打印 `d.breed` 为 `Husky`。这是继承复用与多态的配合；`Dog.__init__` 中的 `super().__init__(name)` 设置了 `self.name`。"
     },
     {
-      "id": "medium-functional",
+      "id": "medium-immutable",
       "type": "single",
       "difficulty": "medium",
       "points": 3,
-      "stem": "下面代码的输出是？\n```python\nfrom functools import reduce\n\nnums = [1, 2, 3, 4]\ntotal = reduce(lambda acc, x: acc + x * x, nums, 0)\nprint(total)\n```",
+      "stem": "下面代码的输出是？\n```python\ndef scale(scores, factor):\n    result = []\n    for s in scores:/n        result.append(s * factor)\n    return result\n\ndata = [10, 20]\nscaled = scale(data, 3)\ndata.append(30)\nprint(data, scaled)\n```",
       "options": [
-        "`10`",
-        "`30`",
-        "`100`",
-        "报错：`reduce` 是内置函数，不需要导入"
+        "`[10, 20, 30] [30, 60]`",
+        "`[30, 60] [30, 60]`",
+        "`[10, 20] [30, 60]`",
+        "`[10, 20, 30] [30, 60, 90]`"
       ],
-      "answer": 1,
-      "analysis": "`reduce(func, iterable, init)` 从初始值 `0` 开始，把累积值 `acc` 和当前元素 `x` 依次交给函数：`0 + 1 = 1`、`1 + 4 = 5`、`5 + 9 = 14`、`14 + 16 = 30`，得到 `30`。Python 3 中 `reduce` 放在 `functools` 模块里，需要 `from functools import reduce` 导入；`sum(x * x for x in nums)` 或 `sum([x * x for x in nums])` 也能得到同样结果。"
+      "answer": 0,
+      "analysis": "`scale` 新建了列表 `result` 保存缩放后的结果，没有修改传入的 `data`，因此 `scaled` 是 `[30, 60]`。之后的 `data.append(30)` 原地修改的是 `data`，`data` 变成 `[10, 20, 30]`，不会影响已经创建好的 `scaled`。这个函数返回新对象、不修改外部可变数据，符合不可变数据的思想；如果把函数写成直接修改 `scores` 并返回它，两个变量就会指向同一个列表。"
     },
     {
       "id": "medium-reactive-multiple",
@@ -169,7 +169,7 @@
       "stem": "关于响应式编程，下列说法正确的有？（多选）",
       "options": [
         "数据源产生新值时主动通知订阅者，这属于推送模型",
-        "`filter`、`map` 等操作符接收一个流并返回新的流，可以链式组合",
+        "操作符（如过滤、映射、防抖）接收一个流并返回新的流，可以链式组合",
         "`subscribe()` 返回订阅句柄，不再需要接收值时可以取消订阅以释放资源",
         "响应式编程与多线程异步编程是完全等同的概念",
         "`Subject` 既能作为可观察对象被订阅，也能手动调用 `next()` 推送新值"
@@ -180,7 +180,7 @@
         2,
         4
       ],
-      "analysis": "响应式编程面向数据流和变化传播，数据源有新值就主动推给订阅者（A）；操作符是返回新流的函数，可链式组合成管道（B）；`subscribe()` 返回订阅句柄，取消订阅可以防止资源泄漏和重复回调（C）；`Subject` 同时具备 Observable 和 Observer 的角色，常用于多播（E）。D 错误：响应式是数据流模型，异步编程解决的是等待 I/O 时不阻塞，两者概念不同，但经常结合使用，响应式也可以用单线程实现。"
+      "analysis": "响应式编程面向数据流和变化传播，数据源有新值就主动推给订阅者（A）；操作符是返回新流的函数，可链式组合成管道，原流不受影响（B）；`subscribe()` 返回订阅句柄，取消订阅可以防止资源泄漏和重复回调（C）；`Subject` 同时具备 Observable 和 Observer 的角色，常用于多播（E）。D 错误：响应式是数据流模型，异步编程解决的是等待 I/O 时不阻塞，两者概念不同，但经常结合使用，响应式也可以用单线程实现。"
     },
     {
       "id": "medium-import-blank",
@@ -230,11 +230,11 @@
       "stem": "关于函数式编程、响应式编程与组合式，下列说法正确的有？（多选）",
       "options": [
         "纯函数对相同的输入总是返回相同结果，并且不修改任何外部状态",
-        "`[x * x for x in nums if x % 2 == 0]` 同时完成了筛选和映射，并可替代部分 `filter` + `map` 写法",
+        "函数可以作为参数传给另一个函数，也可以作为返回值返回",
         "在 `Subject` 模型里，`next(value)` 表示数据源把新值推送给所有订阅者",
         "“组合优于继承”意味着组合可以完全取代继承，所有 is-a 关系都应改成 has-a",
         "`Report(seq, GCStats())` 通过构造参数注入统计器，换成 `ATStats()` 就能改变行为而无需修改 `Report`",
-        "`map()` 和 `filter()` 在 Python 3 中直接返回列表"
+        "不可变数据的意思是对象创建后不能重新赋给变量，例如不能写 `x = 2` 覆盖 `x = 1`"
       ],
       "answer": [
         0,
@@ -242,7 +242,7 @@
         2,
         4
       ],
-      "analysis": "A 正确：纯函数由参数唯一决定输出、无副作用。B 正确：推导式的表达式负责映射、`if` 负责筛选，通常比 `filter` + `map` 更直观。C 正确：`next(value)` 是推送动作，遍历订阅者回调。D 错误：组合优于继承是“优先考虑组合、慎用继承”，真正的 is-a 关系（如 `DNASequence` 是一种 `Sequence`）仍应使用继承。E 正确：把协作者通过构造函数传入属于依赖注入，也是组合的体现，替换对象即可改变行为。F 错误：`map` 和 `filter` 在 Python 3 返回惰性迭代器，需要 `list()` 转列表或交给其他函数消费。"
+      "analysis": "A 正确：纯函数由参数唯一决定输出、无副作用。B 正确：函数是一等公民，可以赋给变量、作为参数传递或作为返回值返回；接收或返回函数的函数就是高阶函数。C 正确：`next(value)` 是推送动作，遍历订阅者回调。D 错误：组合优于继承是“优先考虑组合、慎用继承”，真正的 is-a 关系（如 `DNASequence` 是一种 `Sequence`）仍应使用继承。E 正确：把协作者通过构造函数传入属于依赖注入，也是组合的体现，替换对象即可改变行为。F 错误：不可变指对象创建后其值不能修改，变量重新赋值只是让名字指向另一个对象，并不违反不可变性。"
     },
     {
       "id": "hard-design-short",
