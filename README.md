@@ -29,7 +29,7 @@
 │   │   │   ├── ch1-language-basics/    第1单元 语言基础（01-python-overview … 08-unit-test）
 │   │   │   ├── ch2-oop-modules/        第2单元 面向对象与模块（01-oop-basics … 06-unit-test）
 │   │   │   ├── ch3-advanced-features/  第3单元 高级语法特性（01-iterators … 08-unit-test）
-│   │   │   └── ch4-advanced-applications/  第4单元 高级应用（01-common-modules … 07-multidomain-applications）
+│   │   │   └── ch4-advanced-applications/  第4单元 高级应用（01-common-modules … 08-unit-test）
 │   │   └── assets/        公共资源：样式、交互脚本与共用图片
 │   ├── zensical.toml     导航、主题、静态资源配置
 │   ├── preview.ps1       一键建虚拟环境、装依赖、本地预览/构建
