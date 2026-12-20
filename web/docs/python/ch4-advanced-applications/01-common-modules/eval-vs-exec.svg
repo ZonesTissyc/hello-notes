@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 352" width="720" height="352" role="img" aria-labelledby="title desc">
+  <title id="title">eval 与 exec 对比：表达式求值返回结果，语句执行返回 None</title>
+  <desc id="desc">eval 接收表达式字符串，例如 3 + x * 2，解析求值后返回一个值；只接受表达式，赋值、循环、import 等语句会抛出 SyntaxError。exec 接收语句字符串，例如给 x 赋值并 print，逐条执行后返回 None，创建的变量保存在传入的命名空间字典中。两者都会执行字符串里的任意 Python 代码，不能直接处理用户输入；解析列表、字典等字面量应使用 ast.literal_eval。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 11px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="350" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">eval 与 exec：求值表达式 vs 执行语句</text>
+
+  <!-- eval 面板 -->
+  <rect x="20" y="48" width="330" height="222" rx="12" fill="#f5fbf9" stroke="#b9dfd5" stroke-width="1.3"/>
+  <text class="tt panel-title" x="36" y="70" fill="#0a7669">eval(expression) → 值</text>
+
+  <rect x="36" y="84" width="298" height="38" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt mono code" x="50" y="100">x = 5</text>
+  <text class="tt mono code" x="50" y="114">eval("3 + x * 2")   # 表达式</text>
+
+  <line x1="185" y1="124" x2="185" y2="144" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+  <text class="tt note" x="196" y="140">解析并求值，可访问变量、调用函数</text>
+
+  <rect x="36" y="150" width="298" height="42" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt mono code" x="50" y="168">结果：13</text>
+  <text class="tt note" x="112" y="168">（单个值，可直接赋给变量）</text>
+  <text class="tt note" x="50" y="184">只接受表达式：赋值、循环、import 会报 SyntaxError</text>
+
+  <text class="tt note" x="36" y="214">常见用途：计算器、简单公式求值</text>
+  <text class="tt note" x="36" y="232">安全替代：int() / float() / ast.literal_eval()</text>
+  <text class="tt note" x="36" y="250">解析 "[1, 2]"、"{'a': 1}" 等字面量</text>
+
+  <!-- exec 面板 -->
+  <rect x="370" y="48" width="330" height="222" rx="12" fill="#fffaf2" stroke="#ecd2a4" stroke-width="1.3"/>
+  <text class="tt panel-title" x="386" y="70" fill="#9a5a12">exec(source) → None</text>
+
+  <rect x="386" y="84" width="298" height="48" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code-sm" x="400" y="100">exec("x = 3")</text>
+  <text class="tt mono code-sm" x="400" y="114">exec("print(x * 2)")   # 语句</text>
+
+  <line x1="535" y1="134" x2="535" y2="152" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <text class="tt note" x="546" y="148">在命名空间中逐条执行</text>
+
+  <rect x="386" y="158" width="298" height="42" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="400" y="176">屏幕输出：6</text>
+  <text class="tt note" x="400" y="192">返回值始终是 None，创建的变量存入 globals 字典</text>
+
+  <text class="tt note" x="386" y="220">常见用途：动态生成函数、批量定义变量</text>
+  <text class="tt note" x="386" y="238">把配置或代码片段放进独立的字典执行</text>
+  <text class="tt note" x="386" y="256">之后从字典里取结果，而不是依赖返回值</text>
+
+  <!-- 底部警示 -->
+  <rect x="20" y="284" width="680" height="50" rx="10" fill="#fff4f0" stroke="#e8b4a6" stroke-width="1.3"/>
+  <text class="tt panel-title" x="36" y="304" fill="#a23b24">共同底线：不要把用户输入直接交给 eval / exec</text>
+  <text class="tt note" x="36" y="322">字符串里的任意 Python 代码都会被执行，包括删除文件、读取隐私数据；限制 __builtins__ 也不能当作安全沙箱。</text>
+</svg>
