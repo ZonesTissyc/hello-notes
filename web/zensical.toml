@@ -44,7 +44,15 @@ nav = [
       { "1.5　字符串与格式化" = "python/ch1-language-basics/05-strings-formatting/index.md" },
       { "1.6　Python 数据类型" = "python/ch1-language-basics/06-data-types/index.md" },
       { "1.7　Python 函数" = "python/ch1-language-basics/07-functions/index.md" },
-      { "1.8　第1单元测试" = "python/ch1-language-basics/08-unit-test/index.md" },
+      { "第1单元测试" = "python/ch1-language-basics/08-unit-test/index.md" },
+    ] },
+    { "第2单元　面向对象与模块" = [
+      { "2.1　面向对象基本术语" = "python/ch2-oop-modules/01-oop-basics/index.md" },
+      { "2.2　Python 类与对象" = "python/ch2-oop-modules/02-python-classes/index.md" },
+      { "2.3　Python 继承、多态与重载" = "python/ch2-oop-modules/03-python-inheritance/index.md" },
+      { "2.4　其他软件工程思想" = "python/ch2-oop-modules/04-other-paradigms/index.md" },
+      { "2.5　模块与库" = "python/ch2-oop-modules/05-modules-packages/index.md" },
+      { "第2单元测试" = "python/ch2-oop-modules/06-unit-test/index.md" },
     ] },
   ] },
 ]

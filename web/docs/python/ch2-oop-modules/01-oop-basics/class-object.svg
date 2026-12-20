@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">类与对象：模板与实例</title>
+  <desc id="desc">左侧是类 WoodenFish 的模板，规定属性 name、merit 和方法 knock()，本身不含具体数据；经实例化 WoodenFish(...) 在右侧得到两个对象 fish_a 与 fish_b，各自保存自己的属性值；方法定义在类里，由所有实例共享。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .label { font-size: 11px; font-weight: 700; fill: #17332e; }
+    .code { font-size: 11px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .badge { font-size: 10px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="298" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">类与对象：类是模板，对象是按模板创建出来的实例</text>
+
+  <!-- 左：类（模板） -->
+  <rect x="16" y="50" width="228" height="206" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="74" fill="#0a7669">类 WoodenFish（模板 / 蓝图）</text>
+
+  <rect x="28" y="88" width="204" height="124" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt label" x="40" y="108">属性（规定有哪些）</text>
+  <text class="tt mono code" x="48" y="128">name</text>
+  <text class="tt mono code" x="48" y="146">merit</text>
+  <line x1="40" y1="158" x2="220" y2="158" stroke="#ccdcd7" stroke-dasharray="3 3"/>
+  <text class="tt label" x="40" y="176">方法（规定做什么）</text>
+  <text class="tt mono code" x="48" y="193">knock()</text>
+
+  <text class="tt note" x="30" y="232">类是抽象规定，本身不保存</text>
+  <text class="tt note" x="30" y="247">某个具体木鱼的属性值。</text>
+
+  <!-- 箭头：实例化 -->
+  <line x1="248" y1="152" x2="300" y2="152" stroke="#0a7669" stroke-width="1.8" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="252" y="140" style="font-size:9.5px">实例化</text>
+  <text class="tt mono code" x="250" y="172" style="font-size:8.5px">WoodenFish</text>
+
+  <!-- 右上：两个对象 -->
+  <rect x="308" y="50" width="186" height="98" rx="10" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="320" y="70" fill="#9a5a12">对象 fish_a</text>
+  <text class="tt mono code" x="320" y="92">name  = "小木鱼"</text>
+  <text class="tt mono code" x="320" y="112">merit = 0</text>
+  <text class="tt badge" x="320" y="134" fill="#0a7669">WoodenFish 的实例</text>
+
+  <rect x="506" y="50" width="198" height="98" rx="10" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="518" y="70" fill="#9a5a12">对象 fish_b</text>
+  <text class="tt mono code" x="518" y="92">name  = "大木鱼"</text>
+  <text class="tt mono code" x="518" y="112">merit = 99</text>
+  <text class="tt badge" x="518" y="134" fill="#0a7669">WoodenFish 的实例</text>
+
+  <!-- 右下：共享的方法 -->
+  <rect x="308" y="162" width="396" height="94" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="320" y="182" fill="#9a5a12">方法定义在类里，所有实例共享同一份</text>
+  <text class="tt mono code" x="320" y="204">fish_a.knock()  →  累计 1</text>
+  <text class="tt mono code" x="320" y="224">fish_b.knock()  →  累计 100</text>
+  <text class="tt note" x="320" y="245">self 让同一个方法知道当前操作的是哪个对象。</text>
+
+  <text class="tt note" x="24" y="282">每个对象各自保存一份实例属性；类只保存共享的方法和类属性。</text>
+</svg>

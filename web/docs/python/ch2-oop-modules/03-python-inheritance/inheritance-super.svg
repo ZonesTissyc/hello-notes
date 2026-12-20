@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 386" width="720" height="386" role="img" aria-labelledby="title desc">
+  <title id="title">继承、super() 与 MRO</title>
+  <desc id="desc">父类 Person 定义 __init__ 与 intro()；子类 Student 直接复用父类方法并新增 study()；子类 Teacher 重写 __init__，用 super().__init__(name) 先初始化父类部分，再设置自己的 subject 属性。底部给出 Teacher.__mro__ 的查找顺序：Teacher → Person → object。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 11.5px; font-weight: 700; }
+    .code { font-size: 10.5px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+    .badge { font-size: 9.5px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="384" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">继承与 super()：子类先初始化父类部分，再初始化自己</text>
+
+  <!-- 父类 -->
+  <rect x="238" y="50" width="244" height="118" rx="12" fill="#eef9f6" stroke="#0a7669" stroke-width="1.5"/>
+  <text class="tt panel-title" x="252" y="70" fill="#0a7669">父类 Person</text>
+  <text class="tt mono code" x="252" y="92">def __init__(self, name):</text>
+  <text class="tt mono code" x="264" y="110">self.name = name</text>
+  <text class="tt mono code" x="252" y="130">def intro(self):</text>
+  <text class="tt mono code" x="264" y="148">return f"我是 {self.name}"</text>
+  <text class="tt note" x="252" y="163">属性 name 由父类统一初始化</text>
+
+  <!-- 子类 1：直接继承 -->
+  <rect x="20" y="212" width="300" height="106" rx="12" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="34" y="232" fill="#0a7669">子类 Student(Person)</text>
+  <text class="tt mono code" x="34" y="252">def study(self):</text>
+  <text class="tt mono code" x="46" y="270">return f"{self.name} 正在学习"</text>
+  <text class="tt badge" x="34" y="292" fill="#9a5a12">没有写 __init__：直接沿用父类的构造方法</text>
+
+  <!-- 子类 2：super() -->
+  <rect x="400" y="192" width="300" height="116" rx="12" fill="#fff8eb" stroke="#c9791a" stroke-width="1.5"/>
+  <text class="tt panel-title" x="414" y="212" fill="#9a5a12">子类 Teacher(Person)</text>
+  <text class="tt mono code" x="414" y="232">def __init__(self, name, subject):</text>
+  <text class="tt mono code" x="426" y="250">super().__init__(name)     # ① 先调父类</text>
+  <text class="tt mono code" x="426" y="268">self.subject = subject    # ② 再加自己的属性</text>
+  <text class="tt badge" x="414" y="288" fill="#9a5a12">重写 __init__ 时通常要显式调用父类构造方法</text>
+
+  <!-- 继承箭头 -->
+  <line x1="150" y1="212" x2="270" y2="170" stroke="#0a7669" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="160" y="186" style="font-size:9.5px">继承</text>
+  <line x1="470" y1="192" x2="448" y2="172" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <text class="tt mono code" x="372" y="190" style="font-size:9.5px;fill:#9a5a12">super()</text>
+
+  <!-- MRO -->
+  <rect x="20" y="334" width="680" height="38" rx="9" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.2"/>
+  <text class="tt mono code" x="32" y="357" style="font-size:10px">Teacher.__mro__  →  Teacher → Person → object</text>
+  <text class="tt note" x="420" y="357">属性查找沿这条链从子类向父类进行</text>
+</svg>

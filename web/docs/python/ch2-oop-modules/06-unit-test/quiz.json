@@ -1,0 +1,292 @@
+{
+  "title": "第2单元测试：面向对象、软件工程思想与模块",
+  "questions": [
+    {
+      "id": "basic-oop-terms",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下列关于面向对象基本术语的说法，正确的是？",
+      "options": [
+        "类是抽象的模板，对象是按类创建出来的实例",
+        "对象是抽象的模板，类是按对象创建出来的实例",
+        "属性用来描述对象能执行的操作，方法用来保存对象的数据",
+        "修改一个对象的实例属性，会同时改变同类其他对象的同名属性"
+      ],
+      "answer": 0,
+      "analysis": "类是抽象的模板或蓝图，规定这一类对象有哪些属性和方法；对象（实例）是按类创建出来的具体个体，每个对象有自己独立的实例属性。属性和方法的定义说反了：属性保存数据，方法描述操作。修改 `a.length` 只影响 `a`，不会影响同类的其他对象。"
+    },
+    {
+      "id": "basic-init-self",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "关于构造方法 `__init__` 与 `self`，下列说法正确的是？",
+      "options": [
+        "`__init__` 负责创建对象，并通过 `return self` 把新对象返回",
+        "实例化时 `__init__` 自动调用，第一个参数 `self` 指向正在初始化的实例",
+        "`self` 是 Python 的关键字，不能换成别的名字",
+        "实例方法内访问实例属性可以直接写 `name`，不需要 `self.` 前缀"
+      ],
+      "answer": 1,
+      "analysis": "对象由 `__new__` 创建，`__init__` 只负责初始化属性，而且必须返回 `None`，写 `return self` 会报 `TypeError`。`self` 是实例方法的第一个参数，由 Python 自动传入当前实例，它不是关键字，只是约定名。方法内部访问属性必须写 `self.name`，直接写 `name` 会被当成局部或全局变量查找而报 `NameError`。"
+    },
+    {
+      "id": "basic-attr-shadow",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下面代码的输出是？\n```python\nclass Book:\n    publisher = \"清华大学出版社\"\n    def __init__(self, title):\n        self.title = title\n\na = Book(\"数据结构\")\nb = Book(\"操作系统\")\na.publisher = \"自印\"\nprint(a.publisher, b.publisher, Book.publisher)\n```",
+      "options": [
+        "`自印 清华大学出版社 清华大学出版社`",
+        "`自印 自印 自印`",
+        "`清华大学出版社 清华大学出版社 清华大学出版社`",
+        "`清华大学出版社 清华大学出版社 自印`"
+      ],
+      "answer": 0,
+      "analysis": "`publisher = \"清华大学出版社\"` 是类属性，`a` 和 `b` 默认都从类里读到 `清华大学出版社`。`a.publisher = \"自印\"` 会在 `a` 自己的实例属性中新建设置，遮蔽类属性；`Book.publisher` 没有变，`b` 也没有自己的 `publisher`，仍从类里读到 `清华大学出版社`。要修改共享值必须写 `Book.publisher = ...`，之后 `a` 仍显示自己的 `自印`。"
+    },
+    {
+      "id": "basic-import-usage",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "已知模块 `math` 中有函数 `sqrt`。下列导入语句与使用方式的对应，正确的是？",
+      "options": [
+        "`from math import sqrt` 后应写 `math.sqrt(16)`",
+        "`import math` 后可以直接写 `sqrt(16)`",
+        "`import math as m` 后可以写 `m.sqrt(16)`",
+        "`from math import sqrt as s` 后应写 `sqrt(16)`"
+      ],
+      "answer": 2,
+      "analysis": "`import math` 绑定的是模块对象，必须写 `math.sqrt(16)`；`import math as m` 把模块对象绑定到别名 `m`，所以写 `m.sqrt(16)` 正确。`from math import sqrt` 直接把函数绑定到名字 `sqrt`，应写 `sqrt(16)`，写 `math.sqrt` 会报 `NameError`；`from math import sqrt as s` 绑定的是别名 `s`，应写 `s(16)`。"
+    },
+    {
+      "id": "basic-inherit-super",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "关于继承与 `super()`，下列说法正确的是？",
+      "options": [
+        "子类重写 `__init__` 后，Python 会自动调用父类的 `__init__`，不需要手动写",
+        "`super().__init__(...)` 用于调用父类构造方法，子类 `__init__` 需要父类属性时通常要先调用它",
+        "子类重写父类方法后，再也无法调用父类中被重写的那个方法",
+        "`isinstance(子类实例, 父类)` 总是 `False`，因为它们是不同的类"
+      ],
+      "answer": 1,
+      "analysis": "子类定义了自己的 `__init__` 后就不会自动执行父类构造方法，必须显式写 `super().__init__(...)` 完成父类部分的初始化，否则后续访问父类属性会报 `AttributeError`。重写的方法仍可通过 `super().方法名(...)` 调用父类实现。子类实例同时也是父类的实例，`isinstance` 沿继承链判断，返回 `True`。"
+    },
+    {
+      "id": "basic-terms-blank",
+      "type": "blank",
+      "difficulty": "basic",
+      "points": 3,
+      "stem": "填写对应的名字或术语：\n创建对象时自动调用的初始化方法名是 {{1}}；\n实例方法的第一个参数约定命名为 {{2}}；\n每个模块中表示自身名字的内置变量是 {{3}}。",
+      "blanks": [
+        {
+          "answers": [
+            "__init__"
+          ]
+        },
+        {
+          "answers": [
+            "self"
+          ]
+        },
+        {
+          "answers": [
+            "__name__"
+          ]
+        }
+      ],
+      "analysis": "`__init__` 前后各是两个下划线，是创建实例时自动调用的构造（初始化）方法；实例方法第一个参数约定写 `self`，调用时自动绑定当前实例；每个模块都有内置变量 `__name__`，直接运行时值为 `\"__main__\"`，被导入时值为模块名，常配合 `if __name__ == \"__main__\":` 区分直接运行与被导入。"
+    },
+    {
+      "id": "medium-attr-shared",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nclass Cart:\n    items = []\n    def __init__(self, item):\n        self.item = item\n        self.items.append(item)\n\na = Cart(\"笔记本\")\nb = Cart(\"钢笔\")\nprint(a.items, len(a.items), a.items is b.items)\n```",
+      "options": [
+        "`['笔记本'] 1 False`",
+        "`['笔记本', '钢笔'] 2 True`",
+        "`['钢笔'] 1 True`",
+        "`['笔记本', '钢笔'] 2 False`"
+      ],
+      "answer": 1,
+      "analysis": "`items = []` 是类属性，`a` 和 `b` 共享同一个列表。`self.items.append(item)` 通过实例找到共享列表并原地修改：先追加 `笔记本`，再追加 `钢笔`，最终两者看到的都是 `['笔记本', '钢笔']`，长度为 2，且 `a.items is b.items` 为 `True`。正确做法是在 `__init__` 里写 `self.items = []`，让每个实例拥有自己的列表。"
+    },
+    {
+      "id": "medium-add-len",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nclass Scores:\n    def __init__(self, values):\n        self.values = list(values)\n    def __add__(self, other):\n        return Scores(self.values + other.values)\n    def __len__(self):\n        return len(self.values)\n    def __str__(self):\n        return f\"Scores({len(self.values)} 项)\"\n\na = Scores([80, 90]) + Scores([100])\nprint(a, len(a))\n```",
+      "options": [
+        "`Scores(3 项) 3`",
+        "`Scores(3 项) 30`",
+        "`Scores(2 项) 3`",
+        "报错：`Scores` 对象不支持 `+` 运算"
+      ],
+      "answer": 0,
+      "analysis": "`Scores([80, 90]) + Scores([100])` 调用左边对象的 `__add__`，返回一个新的 `Scores([80, 90, 100])`；`print(a)` 调用 `__str__` 输出 `Scores(3 项)`；`len(a)` 调用 `__len__`，返回分数个数 3。这是特殊方法让自定义对象接入 `+`、`len()`、`print()` 的例子；若没有定义 `__add__` 才会报 `TypeError: unsupported operand type(s) for +`。选项 B 把输出文字里的 `3 项` 误当成了数值 30；选项 C 是只拼接了一组时的结果。"
+    },
+    {
+      "id": "medium-super-override",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return \"...\"\n    def intro(self):\n        return f\"{self.name}: {self.speak()}\"\n\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)\n        self.breed = breed\n    def speak(self):\n        return \"woof\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"meow\"\n\nd = Dog(\"Buddy\", \"Husky\")\nc = Cat(\"Kitty\")\nprint(d.intro())\nprint(c.speak(), d.breed)\n```",
+      "options": [
+        "第一行 `Buddy: ...`，第二行 `meow Husky`",
+        "第一行 `Buddy: woof`，第二行 `meow Husky`",
+        "第一行 `Buddy: woof`，第二行 `... Husky`",
+        "报错：`Dog` 没有定义 `intro` 方法"
+      ],
+      "answer": 1,
+      "analysis": "`intro` 只在父类 `Animal` 中定义，`Dog` 和 `Cat` 通过继承复用了它。`intro` 里调用 `self.speak()` 时，`self` 是实际的实例：`d` 是 `Dog` 实例，调用 `Dog.speak()` 得到 `woof`，输出 `Buddy: woof`；`c` 是 `Cat` 实例，调用 `Cat.speak()` 得到 `meow`，再打印 `d.breed` 为 `Husky`。这是继承复用与多态的配合；`Dog.__init__` 中的 `super().__init__(name)` 设置了 `self.name`。"
+    },
+    {
+      "id": "medium-immutable",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\ndef scale(scores, factor):\n    result = []\n    for s in scores:\n        result.append(s * factor)\n    return result\n\ndata = [10, 20]\nscaled = scale(data, 3)\ndata.append(30)\nprint(data, scaled)\n```",
+      "options": [
+        "`[10, 20, 30] [30, 60]`",
+        "`[30, 60] [30, 60]`",
+        "`[10, 20] [30, 60]`",
+        "`[10, 20, 30] [30, 60, 90]`"
+      ],
+      "answer": 0,
+      "analysis": "`scale` 新建了列表 `result` 保存缩放后的结果，没有修改传入的 `data`，因此 `scaled` 是 `[30, 60]`。之后的 `data.append(30)` 原地修改的是 `data`，`data` 变成 `[10, 20, 30]`，不会影响已经创建好的 `scaled`。这个函数返回新对象、不修改外部可变数据，符合不可变数据的思想；如果把函数写成直接修改 `scores` 并返回它，两个变量就会指向同一个列表。"
+    },
+    {
+      "id": "medium-reactive-multiple",
+      "type": "multiple",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "关于响应式编程，下列说法正确的有？（多选）",
+      "options": [
+        "数据源产生新值时主动通知订阅者，这属于推送模型",
+        "操作符（如过滤、映射、防抖）接收一个流并返回新的流，可以链式组合",
+        "`subscribe()` 返回订阅句柄，不再需要接收值时可以取消订阅以释放资源",
+        "响应式编程与多线程异步编程是完全等同的概念",
+        "`Subject` 既能作为可观察对象被订阅，也能手动调用 `next()` 推送新值"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "analysis": "响应式编程面向数据流和变化传播，数据源有新值就主动推给订阅者（A）；操作符是返回新流的函数，可链式组合成管道，原流不受影响（B）；`subscribe()` 返回订阅句柄，取消订阅可以防止资源泄漏和重复回调（C）；`Subject` 同时具备 Observable 和 Observer 的角色，常用于多播（E）。D 错误：响应式是数据流模型，异步编程解决的是等待 I/O 时不阻塞，两者概念不同，但经常结合使用，响应式也可以用单线程实现。"
+    },
+    {
+      "id": "medium-import-blank",
+      "type": "blank",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "填写下面代码或概念的结果：\n`import math as m` 之后，`m.floor(2.9)` 的值是 {{1}}；\n`from statistics import mean as avg` 之后，`avg([2.0, 4.0, 6.0])` 的值是 {{2}}；\n直接运行的脚本中，`__name__` 的值是字符串 {{3}}。",
+      "blanks": [
+        {
+          "answers": [
+            "2"
+          ]
+        },
+        {
+          "answers": [
+            "4.0"
+          ]
+        },
+        {
+          "answers": [
+            "__main__"
+          ]
+        }
+      ],
+      "analysis": "`m` 是 `math` 模块的别名，`m.floor(2.9)` 向下取整得 `2`（返回整数）；`avg` 是 `statistics.mean` 的别名，`[2.0, 4.0, 6.0]` 的均值是 `4.0`（浮点列表返回浮点数）；文件被直接运行时，模块的内置变量 `__name__` 为 `\"__main__\"`，被导入时才等于模块名。"
+    },
+    {
+      "id": "hard-mro",
+      "type": "single",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "下面代码的输出是？\n```python\nclass A:\n    def who(self):\n        return \"A\"\n\nclass B(A):\n    def who(self):\n        return \"B\" + super().who()\n\nclass C(A):\n    def who(self):\n        return \"C\" + super().who()\n\nclass D(B, C):\n    pass\n\nprint(D().who())\n```",
+      "options": [
+        "`BCA`",
+        "`BAC`",
+        "`CBA`",
+        "`B`"
+      ],
+      "answer": 0,
+      "analysis": "`D` 继承 `(B, C)`，两个父类都继承 `A`。按 C3 线性化，`D.__mro__` 是 `(D, B, C, A, object)`：`D` 自己没定义 `who`，先找到 `B.who`；`B.who` 返回 `\"B\" + super().who()`，此时 `super()` 沿 MRO 找到下一个有 `who` 的类 `C`（而不是直接跳到 `A`），返回 `\"C\" + super().who()`；`C` 的 `super()` 再沿 MRO 找到 `A.who`，返回 `\"A\"`。逐层拼起来是 `BCA`。这说明 `super()` 不是“调用父类”，而是按 MRO 调用下一个类；顺序取决于继承列表 `(B, C)`。"
+    },
+    {
+      "id": "hard-paradigms-multiple",
+      "type": "multiple",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "关于函数式编程、响应式编程与组合式，下列说法正确的有？（多选）",
+      "options": [
+        "纯函数对相同的输入总是返回相同结果，并且不修改任何外部状态",
+        "函数可以作为参数传给另一个函数，也可以作为返回值返回",
+        "在 `Subject` 模型里，`next(value)` 表示数据源把新值推送给所有订阅者",
+        "“组合优于继承”意味着组合可以完全取代继承，所有 is-a 关系都应改成 has-a",
+        "`Receipt(100, Discount())` 通过构造参数注入优惠对象，换成 `HalfPrice()` 就能改变行为而无需修改 `Receipt`",
+        "不可变数据的意思是对象创建后不能重新赋给变量，例如不能写 `x = 2` 覆盖 `x = 1`"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "analysis": "A 正确：纯函数由参数唯一决定输出、无副作用。B 正确：函数是一等公民，可以赋给变量、作为参数传递或作为返回值返回；接收或返回函数的函数就是高阶函数。C 正确：`next(value)` 是推送动作，遍历订阅者回调。D 错误：组合优于继承是“优先考虑组合、慎用继承”，真正的 is-a 关系（如 `Student` 是一种 `Person`）仍应使用继承。E 正确：把协作者通过构造函数传入属于依赖注入，也是组合的体现，替换对象即可改变行为。F 错误：不可变指对象创建后其值不能修改，变量重新赋值只是让名字指向另一个对象，并不违反不可变性。"
+    },
+    {
+      "id": "hard-design-short",
+      "type": "short",
+      "difficulty": "hard",
+      "points": 0,
+      "stem": "说明重写（override）、方法重载（overload）与运算符重载的区别；Python 为什么不支持方法重载，可以用哪些方式实现类似效果？",
+      "reference": "**重写（override）**：发生在子类与父类之间。子类定义与父类同名的方法，覆盖父类实现；运行时根据对象的实际类型选择调用哪一版，子类可以用 `super().方法()` 复用父类逻辑。Python 直接支持重写。\n\n**方法重载（overload）**：在同一作用域内定义多个同名函数或方法，参数个数或类型不同，由编译器在调用时根据实参选择匹配的版本。C++、Java 支持；**Python 不支持**：Python 是动态类型语言，调用时不做编译期的参数类型匹配，方法按名字绑定在类上，后定义的同名 `def` 会直接覆盖前一个，只保留最后一个。\n\n**运算符重载**：为自定义类的对象定义已有运算符或内置操作的含义，通过实现特殊方法完成，例如 `__add__` 对应 `+`、`__eq__` 对应 `==`、`__lt__` 对应 `<`、`__len__` 对应 `len()`、`__getitem__` 对应 `[]`。Python 支持运算符重载，但不能修改内置类型（如 `int`、`str`）的运算规则，也不能发明新的运算符。\n\n**Python 的替代方式**：\n\n1. 参数可以省略：默认参数，例如 `def area(self, a, b=None)`；\n2. 参数个数不定：`*args`、`**kwargs`；\n3. 按参数类型分派：`isinstance` 判断，或 `functools.singledispatchmethod`（Python 3.8+）按第一个参数的类型注册不同实现；\n4. 用仅限关键字参数区分不同选项；\n5. 运算符行为：实现对应的特殊方法，左操作数不支持时 Python 会尝试右操作数的反射方法，如 `__radd__`、`__rmul__`。\n\n总结：重写是子类覆盖父类（Python 支持），方法重载按参数列表区分版本（Python 不支持，用默认参数、`*args`、`singledispatchmethod` 等替代），运算符重载用特殊方法实现（Python 支持）。"
+    },
+    {
+      "id": "hard-text-class",
+      "type": "code",
+      "language": "python",
+      "difficulty": "hard",
+      "points": 8,
+      "stem": "定义一个 `Text` 类，让它支持长度、拼接和 `print` 输出：\n\n- `__init__(self, text)`：保存文本 `text`；\n- `__len__`：返回文本的长度（整数）；\n- `__add__`：返回拼接后的**新** `Text` 对象，不修改原来的对象；\n- `__str__`：返回形如 `Text(helloworld)` 的字符串。\n\n程序读入一行由空格分隔的若干段文本（例如 `hello world`），用 `+` 把它们依次拼接成一个 `Text`，然后输出最终文本的长度和 `str()` 结果。\n\n输入示例：\n```text\nhello world\n```\n输出示例：\n```text\n10\nText(helloworld)\n```\n提示：用 `input().split()` 拆分得到若干段文本，用一个实例保存拼接结果，再逐步 `+` 新的 `Text`。",
+      "starter": "class Text:\n    def __init__(self, text):\n        # 在这里补全：保存文本\n        ...\n\n    # 在这里补全 __len__、__add__、__str__\n\n\nparts = input().split()\nresult = Text(\"\")\n# 在这里补全：依次拼接各部分，并输出长度与 str(result)\n",
+      "answer": "class Text:\n    def __init__(self, text):\n        self.text = text\n\n    def __len__(self):\n        return len(self.text)\n\n    def __add__(self, other):\n        return Text(self.text + other.text)\n\n    def __str__(self):\n        return f\"Text({self.text})\"\n\nparts = input().split()\nresult = Text(\"\")\nfor part in parts:\n    result = result + Text(part)\nprint(len(result))\nprint(result)\n",
+      "hint": "用 `input().split()` 读入，用 `print()` 输出；实现 `__len__`、`__add__`、`__str__` 后，`len(result)` 和 `print(result)` 会自动调用它们。",
+      "cases": [
+        {
+          "input": "hello world",
+          "output": "10\nText(helloworld)"
+        },
+        {
+          "input": "a",
+          "output": "1\nText(a)"
+        },
+        {
+          "input": "data structure",
+          "output": "13\nText(datastructure)"
+        },
+        {
+          "input": "python code",
+          "output": "10\nText(pythoncode)",
+          "hidden": true
+        },
+        {
+          "input": "abc def g",
+          "output": "7\nText(abcdefg)",
+          "hidden": true
+        }
+      ],
+      "analysis": "**类的设计**：`__init__` 用 `self.text = text` 保存文本；`__len__` 返回 `len(self.text)`；`__add__(self, other)` 返回 `Text(self.text + other.text)`，即创建一个新对象而不修改 `self.text`；`__str__` 返回 `f\"Text({self.text})\"`。\n\n**主流程**：`parts = input().split()` 按空白拆分；`result = Text(\"\")` 作为空串起点；循环 `result = result + Text(part)`，每次 `+` 都调用 `result.__add__` 返回新的 `Text`；最后 `print(len(result))` 触发 `__len__`，`print(result)` 触发 `__str__`。\n\n以 `hello world` 为例：依次拼接 `Text(\"hello\")`、`Text(\"helloworld\")`，长度 10，输出两行 `10` 和 `Text(helloworld)`。\n\n也可以先构造一个 Python 字符串再一次性包装：\n```python\nresult = Text(\"\".join(parts))\n```\n或者定义 `__radd__` 让 `sum(...)` 可用，但对本题用循环直接调用 `+` 最清楚。注意不要用 `result.text += part` 绕过 `__add__`，题目考查的正是运算符重载。"
+    }
+  ]
+}

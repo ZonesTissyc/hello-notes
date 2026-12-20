@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 314" width="720" height="314" role="img" aria-labelledby="title desc">
+  <title id="title">多态：鸭子类型与抽象基类</title>
+  <desc id="desc">左侧鸭子类型：同一个 show(obj) 调用 obj.speak()，Cat 和 Robot 没有共同父类也能各自实现；右侧抽象基类：Animal(ABC) 用 @abstractmethod 规定 speak() 接口，子类 Dog 实现后可以实例化，子类 Fish 未实现时实例化报 TypeError。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 10.5px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+    .badge { font-size: 9.5px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="312" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">多态的两种常见做法：鸭子类型与抽象基类</text>
+
+  <!-- 左：鸭子类型 -->
+  <rect x="16" y="50" width="334" height="244" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="74" fill="#0a7669">鸭子类型：只看有没有这个方法</text>
+  <rect x="42" y="86" width="282" height="52" rx="8" fill="#ffffff" stroke="#0a7669" stroke-width="1.4"/>
+  <text class="tt mono code" x="54" y="106">def show(obj):</text>
+  <text class="tt mono code" x="54" y="124">    print(obj.speak())</text>
+
+  <line x1="126" y1="138" x2="102" y2="166" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <line x1="240" y1="138" x2="264" y2="166" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+  <rect x="30" y="170" width="144" height="54" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt mono code" x="40" y="190">class Cat</text>
+  <text class="tt badge" x="40" y="208" fill="#9a5a12">speak() → “喵~”</text>
+
+  <rect x="192" y="170" width="144" height="54" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt mono code" x="202" y="190">class Robot</text>
+  <text class="tt badge" x="202" y="208" fill="#9a5a12">speak() → “你好”</text>
+
+  <text class="tt note" x="30" y="246">Cat 与 Robot 没有共同父类，也能传给同一个 show()。</text>
+  <text class="tt note" x="30" y="262">只要对象有 speak() 方法，调用就能成功；</text>
+  <text class="tt note" x="30" y="278">缺少方法时，要到运行时才抛 AttributeError。</text>
+
+  <!-- 右：抽象基类 -->
+  <rect x="370" y="50" width="334" height="244" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt panel-title" x="384" y="74" fill="#9a5a12">抽象基类：用接口约束子类</text>
+
+  <rect x="402" y="86" width="270" height="82" rx="8" fill="#ffffff" stroke="#c9791a" stroke-width="1.4"/>
+  <text class="tt mono code" x="414" y="104">from abc import ABC, abstractmethod</text>
+  <text class="tt mono code" x="414" y="121">class Animal(ABC):</text>
+  <text class="tt mono code" x="414" y="138">    @abstractmethod</text>
+  <text class="tt mono code" x="414" y="155">    def speak(self): pass</text>
+
+  <line x1="470" y1="168" x2="446" y2="190" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <line x1="604" y1="168" x2="628" y2="190" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+
+  <rect x="384" y="194" width="146" height="50" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="394" y="214">class Dog(Animal)</text>
+  <text class="tt badge" x="394" y="232" fill="#0a7669">实现 speak() ✓</text>
+
+  <rect x="538" y="194" width="152" height="50" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="548" y="214">class Fish(Animal)</text>
+  <text class="tt badge" x="548" y="232" fill="#b23a2a">没实现 speak() ✗</text>
+
+  <text class="tt note" x="384" y="264">抽象基类不能直接实例化；子类必须实现所有抽象方法，</text>
+  <text class="tt note" x="384" y="280">否则创建对象时就抛 TypeError，问题在开发阶段暴露。</text>
+</svg>

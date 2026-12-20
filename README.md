@@ -25,7 +25,9 @@
 │   │   │   ├── ch1-databases/         第1章 数据库
 │   │   │   └── ch2-alignment/         第2章 双序列比对
 │   │   ├── python/         Python 语言编程
-│   │   │   └── ch0-preface/            前言（01-python-introduction / 02-online-python-runner / 03-python-basics-quiz）
+│   │   │   ├── ch0-preface/            前言（01-python-introduction / 02-online-python-runner / 03-python-basics-quiz）
+│   │   │   ├── ch1-language-basics/    第1单元 语言基础（01-python-overview … 08-unit-test）
+│   │   │   └── ch2-oop-modules/        第2单元 面向对象与模块（01-oop-basics … 06-unit-test）
 │   │   └── assets/        公共资源：样式、交互脚本与共用图片
 │   ├── zensical.toml     导航、主题、静态资源配置
 │   ├── preview.ps1       一键建虚拟环境、装依赖、本地预览/构建
