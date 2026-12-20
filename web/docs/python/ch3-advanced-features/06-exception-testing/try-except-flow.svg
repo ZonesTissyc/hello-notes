@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" role="img" aria-labelledby="title desc">
+  <title id="title">try / except / else / finally 的执行路线</title>
+  <desc id="desc">流程图：执行 try 块后判断是否抛出异常。没有异常时走 else 分支；抛出异常时按顺序匹配 except，命中第一个匹配分支则执行对应 except 块，没有匹配则跳过 except。无论走哪条路，都会执行 finally 清理资源；之后若没有未处理异常则继续执行后面的代码，若异常未被捕获则继续向外传播。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 11px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .label { font-size: 10px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="422" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="29">try / except / else / finally：无论走哪条路都会经过 finally</text>
+
+  <!-- try -->
+  <rect x="24" y="54" width="178" height="64" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="38" y="76" fill="#0a7669">try：尝试执行</text>
+  <text class="tt mono code" x="38" y="97">n = int(text)</text>
+  <line x1="204" y1="86" x2="244" y2="86" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <!-- 判断菱形 -->
+  <polygon points="350,40 450,86 350,132 250,86" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="350" y="82" text-anchor="middle" fill="#9a5a12">是否抛出异常？</text>
+  <text class="tt note" x="350" y="99" text-anchor="middle">在 try 块中</text>
+
+  <!-- 否 -> else -->
+  <line x1="452" y1="86" x2="520" y2="86" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+  <text class="tt label" x="472" y="77" fill="#0a7669">否</text>
+  <rect x="526" y="54" width="168" height="64" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="540" y="76" fill="#0a7669">else：无异常时执行</text>
+  <text class="tt note" x="540" y="97">try 正常结束后才走到</text>
+
+  <!-- 是 -> except 匹配 -->
+  <line x1="350" y1="134" x2="350" y2="156" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <text class="tt label" x="362" y="149" fill="#9a5a12">是：抛出异常</text>
+  <rect x="246" y="160" width="208" height="54" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="260" y="181" fill="#9a5a12">按顺序匹配 except</text>
+  <text class="tt note" x="260" y="199">从上到下，只执行第一个匹配分支</text>
+
+  <!-- 匹配 -> 执行 except -->
+  <line x1="244" y1="187" x2="210" y2="187" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <text class="tt label" x="211" y="179" fill="#9a5a12">匹配</text>
+  <rect x="20" y="160" width="184" height="54" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="32" y="181" fill="#9a5a12">执行对应 except 块</text>
+  <text class="tt note" x="32" y="199">处理错误、记录日志或重新抛出</text>
+
+  <!-- 无匹配 -> 跳过 except -->
+  <line x1="456" y1="187" x2="486" y2="187" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <text class="tt label" x="456" y="179" fill="#9a5a12">无匹配</text>
+  <rect x="490" y="160" width="164" height="54" rx="10" fill="#f4f7f6" stroke="#c3d2ce" stroke-width="1.4"/>
+  <text class="tt panel-title" x="504" y="181" fill="#40524e">跳过全部 except</text>
+  <text class="tt note" x="504" y="199">不在这里处理这个异常</text>
+
+  <!-- 汇入 finally 的三条路径 -->
+  <path d="M112,214 L112,270 L270,270 L270,296" fill="none" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <path d="M572,214 L572,270 L450,270 L450,296" fill="none" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <path d="M674,118 L674,328 L514,328" fill="none" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+  <!-- finally -->
+  <rect x="210" y="300" width="300" height="56" rx="10" fill="#eef9f6" stroke="#0a7669" stroke-width="1.6"/>
+  <text class="tt panel-title" x="360" y="325" text-anchor="middle" fill="#0a7669">finally：一定会执行</text>
+  <text class="tt note" x="360" y="343" text-anchor="middle">清理资源，如关闭文件、释放锁</text>
+
+  <!-- 两种结果 -->
+  <path d="M360,356 L360,366 L205,366 L205,374" fill="none" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <path d="M360,366 L515,366 L515,374" fill="none" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <rect x="62" y="378" width="282" height="32" rx="16" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt note" x="203" y="398" text-anchor="middle" fill="#17332e">正常结束或已处理：继续执行后面的代码</text>
+  <rect x="366" y="378" width="292" height="32" rx="16" fill="#fff8eb" stroke="#e2bd7c"/>
+  <text class="tt note" x="512" y="398" text-anchor="middle" fill="#9a5a12">异常未被捕获：继续向外传播</text>
+</svg>

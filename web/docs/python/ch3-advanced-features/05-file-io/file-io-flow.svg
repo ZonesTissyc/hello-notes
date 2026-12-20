@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 388" width="720" height="388" role="img" aria-labelledby="title desc">
+  <title id="title">文件读写流程：open 打开、读写、with 自动关闭</title>
+  <desc id="desc">open() 按路径和模式打开文件，文本模式返回 TextIOWrapper 并做编码解码，二进制模式读写字节；with 语句进入时调用 __enter__ 返回文件对象，块内用 read、readline、for 循环读取或用 write、writelines 写入，离开时无论是正常结束、return 还是抛出异常都会调用 __exit__ 关闭文件，关闭后 f.closed 为 True；文件对象的 __exit__ 不吞异常，异常继续向外传播。下方列出常用模式 r、w、a、x、b。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 11px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .chip { font-size: 10px; fill: #17332e; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="386" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">文件读写：open 打开，with 保证收尾</text>
+
+  <!-- 顶部三步 -->
+  <rect x="20" y="48" width="210" height="74" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="32" y="67" fill="#0a7669">① 打开：open()</text>
+  <text class="tt mono code-sm" x="32" y="85">open("menu.txt", "r",</text>
+  <text class="tt mono code-sm" x="32" y="99">     encoding="utf-8")</text>
+  <text class="tt note" x="32" y="115">文本读写 str，二进制读写 bytes</text>
+  <line x1="232" y1="85" x2="252" y2="85" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="256" y="48" width="200" height="74" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="268" y="68" fill="#0a7669">② 文件对象 + 读写位置</text>
+  <text class="tt mono code-sm" x="268" y="88">read / readline / write / seek</text>
+  <text class="tt note" x="268" y="108">每次读写都从当前位置开始</text>
+  <line x1="458" y1="85" x2="478" y2="85" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="482" y="48" width="218" height="74" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt panel-title" x="494" y="68" fill="#9a5a12">③ 关闭：close()</text>
+  <text class="tt note" x="494" y="88">刷新缓冲区，释放系统文件句柄</text>
+  <text class="tt note" x="494" y="108">用 with 时由 __exit__ 自动调用</text>
+
+  <!-- with 生命周期 -->
+  <rect x="20" y="136" width="680" height="188" rx="12" fill="#f5fbf9" stroke="#b9dfd5" stroke-width="1.3"/>
+  <text class="tt panel-title" x="34" y="158" fill="#0a7669">with 语句：进入前调用 __enter__，离开时必调用 __exit__</text>
+
+  <rect x="34" y="174" width="166" height="78" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt mono code" x="46" y="195">__enter__()</text>
+  <text class="tt note" x="46" y="214">返回文件对象，绑定给 as 后的 f</text>
+  <text class="tt mono code-sm" x="46" y="235">f = open(...) 的结果</text>
+
+  <line x1="202" y1="213" x2="246" y2="213" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="250" y="170" width="258" height="86" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt panel-title" x="262" y="190" fill="#17332e">with 块：读和写</text>
+  <text class="tt mono code-sm" x="262" y="211">读：read / readline / for line in f</text>
+  <text class="tt mono code-sm" x="262" y="230">写：write / writelines / print(file=f)</text>
+  <text class="tt note" x="262" y="248">块内抛异常会中断剩余语句</text>
+
+  <line x1="510" y1="213" x2="546" y2="213" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="550" y="174" width="134" height="78" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="562" y="195">__exit__()</text>
+  <text class="tt note" x="562" y="214">关闭文件，刷新缓冲</text>
+  <text class="tt mono code-sm" x="562" y="235">f.closed == True</text>
+
+  <!-- 异常路径 -->
+  <path d="M379,258 L379,290 L617,290 L617,256" fill="none" stroke="#c9791a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrWarm)"/>
+  <text class="tt note" x="394" y="282" fill="#9a5a12">异常时也会先执行 __exit__，再继续抛出</text>
+  <text class="tt note" x="34" y="312">文件对象的 __exit__ 只负责关闭、返回 None，不会吞掉异常；需要处理错误时在外层写 try...except。</text>
+
+  <!-- 模式标签 -->
+  <rect x="20" y="342" width="76" height="28" rx="14" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono chip" x="38" y="360">r 只读</text>
+  <rect x="106" y="342" width="118" height="28" rx="14" fill="#fff8eb" stroke="#e2bd7c"/>
+  <text class="tt mono chip" x="124" y="360">w 清空重写</text>
+  <rect x="234" y="342" width="98" height="28" rx="14" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono chip" x="252" y="360">a 追加</text>
+  <rect x="342" y="342" width="118" height="28" rx="14" fill="#fff8eb" stroke="#e2bd7c"/>
+  <text class="tt mono chip" x="360" y="360">x 独占创建</text>
+  <rect x="470" y="342" width="108" height="28" rx="14" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono chip" x="488" y="360">b 二进制</text>
+  <text class="tt note" x="592" y="360">+ 表示可读可写</text>
+</svg>
