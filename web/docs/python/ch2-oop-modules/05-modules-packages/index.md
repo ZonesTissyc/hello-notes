@@ -8,7 +8,7 @@ comment_id: python-modules-packages
 
 Python 把每个 `.py` 文件称为一个**模块**（module），把一组相关模块放进同一个目录、加上 `__init__.py` 就得到**包**（package），一组提供某类功能的包或模块合起来称为**库**（library）。这一节讲清楚三件事：怎样**定义**模块和包，怎样用 `import` **导入**它们，以及 Python 的导入机制（缓存、搜索路径、`__name__`、`__init__.py`）是怎么回事。
 
-## 为什么需要模块
+## 模块的作用
 
 拆成模块带来的好处不只是“文件变小了”：
 
@@ -22,7 +22,7 @@ Python 把每个 `.py` 文件称为一个**模块**（module），把一组相�
 
 在 Python 的世界里，**一个 `.py` 文件就是一个模块**，不需要像 Java 那样（通常一个文件一个 public 类）或 C++ 那样（头文件和源文件分开）做额外的组织。模块名就是文件名去掉 `.py` 后缀：`text.py` 的模块名是 `text`。
 
-## 模块：定义与运行
+## 模块的定义与运行
 
 ### 定义一个模块
 
@@ -97,7 +97,7 @@ else:
 
 > **`__pycache__` 与 `.pyc`**：模块被导入时，解释器会把编译好的字节码缓存到模块旁边的 `__pycache__/` 目录（文件名如 `wordstats.cpython-313.pyc`），下次导入且源文件没改动时直接加载字节码，源文件一改就重新编译。这和第 1 单元 1.1 讲的“CPython 先把源码编译成字节码再执行”是同一件事，只不过对模块来说字节码会被持久化保存。
 
-## import 的几种写法
+## 模块的导入（🔴必考）
 
 导入模块的语法有好几种，区别在于**把什么名字绑定到当前命名空间**：
 
@@ -177,7 +177,7 @@ from .text import normalize   # 本地模块（包内相对导入）
 
 如果确实需要在函数内部导入（例如延迟加载耗时模块，或解决循环导入），Python 也允许在函数里写 `import`，此时导入操作在函数被调用时才执行。但普通情况下都应放在模块顶部，让依赖关系一目了然。
 
-## 模块的搜索路径：sys.path
+## 模块搜索路径
 
 执行 `import foo` 时，Python 去哪里找 `foo`？它有一张有序的“地址簿”——`sys.path` 列表，按顺序查找，**找到即停**：
 
@@ -251,7 +251,7 @@ print(len([n for n in dir(math) if not n.startswith("_")]), "个公开名字")
 
 前两行输出 `math module` 和 `True True`：`sys.modules["math"]` 和 `math` 指向同一个模块对象；第三行打印 `math` 模块公开名字的数量（不同 Python 版本数量略有差异）。`import sys` 放在 `import math` 之前也没关系：导入 `math` 时会自动把 `math` 登记进 `sys.modules`。
 
-## 包（package）与 `__init__.py`
+## 包（package）
 
 ### 包是什么
 
@@ -398,7 +398,7 @@ ImportError: cannot import name 'A' from partially initialized module 'a' (most 
 
 常见解决方式有三种：把两个模块都需要的东西抽到第三个模块（比如 `common.py`）里；把其中一处 `import` 移到函数内部延迟导入；或改成 `import a` 只导入模块对象、在真正使用时再访问属性。设计包时保持**单向依赖**（`text` 不依赖 `fmt`，`fmt` 可以依赖 `text`）是最根本的办法。
 
-## 标准库、第三方库与虚拟环境
+## 库与环境（⭐重点）
 
 ### 标准库：随 Python 自带
 
