@@ -46,6 +46,13 @@ nav = [
       { "1.7　Python 函数" = "python/ch1-language-basics/07-functions/index.md" },
       { "1.8　第1单元测试" = "python/ch1-language-basics/08-unit-test/index.md" },
     ] },
+    { "第2单元　面向对象与模块" = [
+      { "2.1　面向对象基本术语" = "python/ch2-oop-modules/01-oop-basics/index.md" },
+      { "2.2　Python 面向对象" = "python/ch2-oop-modules/02-python-oop/index.md" },
+      { "2.3　其他软件工程思想" = "python/ch2-oop-modules/03-other-paradigms/index.md" },
+      { "2.4　模块与库的定义与导入" = "python/ch2-oop-modules/04-modules-packages/index.md" },
+      { "2.5　第2单元测试" = "python/ch2-oop-modules/05-unit-test/index.md" },
+    ] },
   ] },
 ]
 
