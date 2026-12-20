@@ -78,6 +78,16 @@ print(total)
 
 编辑器基于 CodeMirror 6，打包后的文件是 `docs/assets/python-code-editor.js`（全局暴露 `window.PythonCodeEditor`），源码与打包配置在 `web/editor/`；修改源码后在 `web/editor/` 里执行 `npm ci && npm run build` 重新生成。`python-runner.js` 通过 `window.PythonCodeEditor.create(...)` 创建编辑器，`data-py-editable` 中的行号按模板源码（去掉 `___` 前的原始模板）的 1 起始行号计算。
 
+## 数学公式
+
+课程页面支持 LaTeX 数学公式：行内写在 `$...$` 中，独立成行的公式写在 `$$...$$` 中，也可以直接写 `\(...\)`、`\[...\]`。构建时由 `pymdownx.arithmatex` 输出数学标记，页面加载后由 `docs/assets/math.js` 调用 KaTeX 渲染成 HTML，数学内容不需要联网。
+
+KaTeX 的样式、脚本和字体放在 `docs/assets/katex/`（MIT 许可，来自 KaTeX 0.16.22 的 `dist/`，字体只保留 `.woff2`）。写作时注意：
+
+- 公式里的 `$` 不要留多余空格，例如 `$3^2 + 6^2 + 9^2$` 能识别，`$ 3^2 $` 不会按公式处理；
+- 正文里表示金额等字面美元符号时，写成 `\$` 或放在反引号内，避免被当成公式；
+- 图片的 HTML 块（`figure.doc-figure`）中也可以写 `$...$` 公式。
+
 ## 课程测验（通用组件）
 
 任何课程页面都可以嵌入自动判分的测验。在 Markdown 里放一个占位块，题库 JSON 与页面 `index.md` 放在同一目录：

@@ -227,11 +227,11 @@ print(rect.area)
 
 `__init__` 里用条件表达式完成范围检查，`@property` 让 `area` 能像属性一样直接用 `rect.area` 访问；类与对象的细节会在后续单元展开。
 
-## 思考题
+## 【思考题】
 
 把下面的 C++ 代码改成 Python 风格的代码：
 
-输入一个正整数 n，求 1 到 n 中所有能被 3 整除的数的平方和。例如输入 `10`，输出 `126`（3² + 6² + 9²）。
+输入一个正整数 n，求 1 到 n 中所有能被 3 整除的数的平方和。例如输入 `10`，输出 `126`, （$3^2 + 6^2 + 9^2$） 。
 
 ```cpp
 #include <iostream>
@@ -250,7 +250,7 @@ int main() {
 }
 ```
 
-下面的 Python 代码只留下核心的一行 `total = ___`，其余部分已经写好并锁定。请只修改这一行，用列表推导式或生成器表达式配合 `sum()` 完成同样的计算：
+下面的 Python 代码只留下核心的一行 `total = ___`，其余部分已经写好并锁定。请 **只修改这一行** ，用列表推导式或生成器表达式配合 `sum()` 完成同样的计算：
 
 <div class="py-run" data-py-run data-title="思考题：只改核心行" data-py-editable="2" data-py-input="10;5;100" data-py-answer>
 <script type="text/x-python">

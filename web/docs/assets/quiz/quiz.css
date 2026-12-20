@@ -487,6 +487,27 @@
   line-height: 1.5;
 }
 
+.md-typeset .quiz__level {
+  padding: .06rem .42rem;
+  border-radius: 999px;
+  background: var(--quiz-info-bg);
+  color: var(--seq-accent, #076761);
+  font-size: .62rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.md-typeset .quiz__level--medium {
+  background: var(--quiz-warn-bg);
+  color: var(--quiz-warn);
+}
+
+.md-typeset .quiz__level--hard {
+  background: var(--quiz-bad-bg);
+  color: var(--quiz-bad);
+}
+
 .md-typeset .quiz__points {
   color: var(--seq-muted, var(--md-default-fg-color--light));
   font-size: .64rem;

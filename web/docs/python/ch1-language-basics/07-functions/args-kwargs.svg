@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">可变长参数 *args 与 **kwargs</title>
+  <desc id="desc">调用 report("期中", 80, 90, 100, student="小满", full=True) 时，普通参数 title 得到 "期中"，*scores 把多余的位置参数收集成元组 (80, 90, 100)，**info 把多余的关键字参数收集成字典 {"student": "小满", "full": True}。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .card-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 11.5px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d4f8c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="298" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">可变长参数：多出来的参数被收集进 *args 和 **kwargs</text>
+
+  <!-- 定义与调用 -->
+  <rect x="16" y="48" width="688" height="60" rx="10" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.4"/>
+  <text class="tt mono" x="32" y="69" style="font-size:12.5px;fill:#17332e;">def report(title, *scores, **info):</text>
+  <text class="tt note" x="388" y="69">← 定义处：* 与 ** 负责“打包”</text>
+  <text class="tt note" x="32" y="89">调用：<tspan class="mono" style="fill:#17332e;">report("期中", 80, 90, 100, student="小满", full=True)</tspan></text>
+
+  <line x1="110" y1="108" x2="110" y2="128" stroke="#0a7669" stroke-width="1.7" marker-end="url(#arrTeal)"/>
+  <line x1="360" y1="108" x2="360" y2="128" stroke="#c9791a" stroke-width="1.7" marker-end="url(#arrWarm)"/>
+  <line x1="596" y1="108" x2="596" y2="128" stroke="#1d4f8c" stroke-width="1.7" marker-end="url(#arrBlue)"/>
+
+  <!-- 普通参数 -->
+  <rect x="16" y="132" width="216" height="110" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt card-title" x="30" y="156" fill="#0a7669">普通参数 title</text>
+  <text class="tt mono code" x="30" y="182">"期中"</text>
+  <text class="tt note" x="30" y="208">按位置依次匹配</text>
+  <text class="tt note" x="30" y="226">只接收一个值</text>
+
+  <!-- *args -->
+  <rect x="252" y="132" width="216" height="110" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt card-title" x="266" y="156" fill="#9a5a12">*scores（即 *args）</text>
+  <text class="tt mono code" x="266" y="182">(80, 90, 100)</text>
+  <text class="tt note" x="266" y="208">多余的位置参数收成元组</text>
+  <text class="tt note" x="266" y="226">没有多余参数时是 ()</text>
+
+  <!-- **kwargs -->
+  <rect x="488" y="132" width="216" height="110" rx="10" fill="#eef4fb" stroke="#7fa9d6" stroke-width="1.5"/>
+  <text class="tt card-title" x="502" y="156" fill="#1d4f8c">**info（即 **kwargs）</text>
+  <text class="tt mono code" x="502" y="180" style="font-size:11px;">{"student": "小满",</text>
+  <text class="tt mono code" x="502" y="196" style="font-size:11px;"> "full": True}</text>
+  <text class="tt note" x="502" y="222">多余的关键字参数收成字典</text>
+
+  <text class="tt note" x="24" y="270">调用处反过来：*nums 把列表 / 元组解包成位置参数，**options 把字典解包成关键字参数。</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" width="720" height="236" role="img" aria-labelledby="title desc">
+  <title id="title">字符串 seq = ATGCGTAC 的索引与切片</title>
+  <desc id="desc">8 个字符从左到右的正索引为 0 到 7，负索引为 -8 到 -1。切片 seq[2:5] 框出索引 2、3、4 三个字符，结果为 GCG，不包含终点 5。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #17332e; }
+    .head { font-size: 14px; font-weight: 700; }
+    .note { font-size: 11.5px; fill: #5c6f6b; }
+    .side { font-size: 11px; }
+    .idx { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; text-anchor: middle; }
+    .cell { font-family: "Cascadia Mono", Consolas, monospace; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .idx-strong { font-weight: 700; }
+  </style>
+
+  <rect x="1" y="1" width="718" height="234" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+
+  <text class="tt head" x="24" y="34">字符串 seq = "ATGCGTAC" 的索引与切片</text>
+
+  <!-- 字符格子 -->
+  <rect x="166" y="100" width="46" height="46" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt cell" x="189" y="130" fill="#155f55">A</text>
+  <rect x="216" y="100" width="46" height="46" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt cell" x="239" y="130" fill="#155f55">T</text>
+  <rect x="266" y="100" width="46" height="46" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt cell" x="289" y="130" fill="#9a5a12">G</text>
+  <rect x="316" y="100" width="46" height="46" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt cell" x="339" y="130" fill="#9a5a12">C</text>
+  <rect x="366" y="100" width="46" height="46" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt cell" x="389" y="130" fill="#9a5a12">G</text>
+  <rect x="416" y="100" width="46" height="46" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt cell" x="439" y="130" fill="#155f55">T</text>
+  <rect x="466" y="100" width="46" height="46" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt cell" x="489" y="130" fill="#155f55">A</text>
+  <rect x="516" y="100" width="46" height="46" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt cell" x="539" y="130" fill="#155f55">C</text>
+
+  <!-- 正索引 -->
+  <text class="tt idx" x="189" y="90" fill="#0a7669">0</text>
+  <text class="tt idx" x="239" y="90" fill="#0a7669">1</text>
+  <text class="tt idx idx-strong" x="289" y="90" fill="#c9791a">2</text>
+  <text class="tt idx idx-strong" x="339" y="90" fill="#c9791a">3</text>
+  <text class="tt idx idx-strong" x="389" y="90" fill="#c9791a">4</text>
+  <text class="tt idx" x="439" y="90" fill="#0a7669">5</text>
+  <text class="tt idx" x="489" y="90" fill="#0a7669">6</text>
+  <text class="tt idx" x="539" y="90" fill="#0a7669">7</text>
+
+  <!-- 负索引 -->
+  <text class="tt idx" x="189" y="166" fill="#5c6f6b">-8</text>
+  <text class="tt idx" x="239" y="166" fill="#5c6f6b">-7</text>
+  <text class="tt idx idx-strong" x="289" y="166" fill="#c9791a">-6</text>
+  <text class="tt idx idx-strong" x="339" y="166" fill="#c9791a">-5</text>
+  <text class="tt idx idx-strong" x="389" y="166" fill="#c9791a">-4</text>
+  <text class="tt idx" x="439" y="166" fill="#5c6f6b">-3</text>
+  <text class="tt idx" x="489" y="166" fill="#5c6f6b">-2</text>
+  <text class="tt idx" x="539" y="166" fill="#5c6f6b">-1</text>
+
+  <!-- 切片范围 -->
+  <rect x="262" y="96" width="154" height="54" rx="10" fill="none" stroke="#c9791a" stroke-width="1.6" stroke-dasharray="6 4"/>
+
+  <!-- 右侧标注 -->
+  <text class="tt side" x="594" y="90" fill="#0a7669">正索引</text>
+  <text class="tt side" x="594" y="128" fill="#c9791a" font-weight="700">切片 seq[2:5]</text>
+  <text class="tt side" x="594" y="166" fill="#5c6f6b">负索引</text>
+
+  <text class="tt note" x="24" y="208">正索引从 0 递增，负索引从 -1 递减；seq[2:5] 取索引 2、3、4（不含终点 5），结果为 "GCG"。</text>
+</svg>

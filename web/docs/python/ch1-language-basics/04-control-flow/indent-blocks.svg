@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">C++ 花括号与 Python 缩进划分代码块</title>
+  <desc id="desc">C++ 用花括号标出 if 语句的代码块，Python 用冒号加 4 个空格缩进标出代码块，末尾不缩进的一行回到外层。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; fill: #17332e; }
+    .head { font-size: 13.5px; font-weight: 700; }
+    .note { font-size: 11px; fill: #5c6f6b; }
+    .code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+  </style>
+
+  <rect x="1" y="1" width="718" height="258" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+
+  <!-- C++ -->
+  <rect x="24" y="24" width="330" height="212" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt head" x="44" y="48" fill="#9a5a12">C++：花括号决定代码块</text>
+  <text class="tt code" x="44" y="78" fill="#6f4a17">if (score &gt;= 60) {</text>
+  <text class="tt code" x="74" y="100" fill="#6f4a17">cout &lt;&lt; "及格";</text>
+  <text class="tt code" x="74" y="122" fill="#6f4a17">cout &lt;&lt; "继续";</text>
+  <text class="tt code" x="44" y="144" fill="#6f4a17">}</text>
+  <text class="tt code" x="44" y="166" fill="#9a5a12">cout &lt;&lt; "结束";</text>
+  <text class="tt note" x="44" y="212">有没有花括号才决定代码块，缩进只为好看</text>
+
+  <!-- Python -->
+  <rect x="366" y="24" width="330" height="212" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt head" x="386" y="48" fill="#0a7669">Python：缩进决定代码块</text>
+  <text class="tt code" x="386" y="78" fill="#155f55">if score &gt;= 60:</text>
+  <rect x="390" y="84" width="16" height="48" rx="4" fill="#d3efe8"/>
+  <text class="tt code" x="410" y="100" fill="#155f55">print("及格")</text>
+  <text class="tt code" x="410" y="122" fill="#155f55">print("继续")</text>
+  <text class="tt code" x="386" y="144" fill="#155f55">print("结束")</text>
+
+  <!-- 缩进标注 -->
+  <path d="M512 88 L506 88 L506 128 L512 128" fill="none" stroke="#4f9e8e" stroke-width="1.5"/>
+  <text class="tt note" x="520" y="112" fill="#0a7669">缩进 4 空格</text>
+
+  <text class="tt note" x="386" y="212">不缩进的最后一行回到外层，总会执行</text>
+</svg>

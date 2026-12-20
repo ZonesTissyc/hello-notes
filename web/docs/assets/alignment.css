@@ -252,3 +252,13 @@
   font-size: .72rem;
   line-height: 1.55;
 }
+
+/* 数学公式（KaTeX） */
+.md-typeset .katex {
+  font-size: 1.05em;
+}
+.md-typeset .katex-display {
+  padding: .25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

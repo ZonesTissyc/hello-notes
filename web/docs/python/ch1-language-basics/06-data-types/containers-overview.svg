@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">Python 常用容器一览</title>
+  <desc id="desc">序列包括可变的 list、不可变的 tuple、同类型的 array 和双端队列 deque；映射包括 dict、defaultdict、Counter 和 OrderedDict；集合包括 set 和 frozenset。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .head { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .card-title { font-size: 12.5px; font-weight: 700; }
+    .item { font-size: 11.5px; fill: #17332e; }
+    .name { font-family: "Cascadia Mono", Consolas, monospace; font-weight: 700; }
+    .desc { font-size: 11px; fill: #5c6f6b; }
+    .note { font-size: 11px; fill: #5c6f6b; }
+  </style>
+
+  <rect x="1" y="1" width="718" height="238" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt head" x="24" y="34">Python 常用容器一览</text>
+
+  <!-- 序列 -->
+  <rect x="24" y="50" width="210" height="154" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt card-title" x="38" y="74" fill="#0a7669">序列 · 有序可重复</text>
+  <line x1="38" y1="83" x2="220" y2="83" stroke="#c3e4dc" stroke-width="1"/>
+  <text class="tt item" x="38" y="104"><tspan class="name">list</tspan><tspan class="desc">　[1, "A"] · 可变</tspan></text>
+  <text class="tt item" x="38" y="126"><tspan class="name">tuple</tspan><tspan class="desc">　(1, "A") · 不可变</tspan></text>
+  <text class="tt item" x="38" y="148"><tspan class="name">array</tspan><tspan class="desc">　array('d', …) · 同类型</tspan></text>
+  <text class="tt item" x="38" y="170"><tspan class="name">deque</tspan><tspan class="desc">　双端队列</tspan></text>
+  <text class="tt note" x="38" y="192">按位置索引，list / tuple 可切片</text>
+
+  <!-- 映射 -->
+  <rect x="255" y="50" width="210" height="154" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt card-title" x="269" y="74" fill="#9a5a12">映射 · 键 → 值</text>
+  <line x1="269" y1="83" x2="451" y2="83" stroke="#f0dcb6" stroke-width="1"/>
+  <text class="tt item" x="269" y="104"><tspan class="name">dict</tspan><tspan class="desc">　{"A": 1} · 可变</tspan></text>
+  <text class="tt item" x="269" y="126"><tspan class="name">defaultdict</tspan><tspan class="desc">　缺失自动建</tspan></text>
+  <text class="tt item" x="269" y="148"><tspan class="name">Counter</tspan><tspan class="desc">　计数</tspan></text>
+  <text class="tt item" x="269" y="170"><tspan class="name">OrderedDict</tspan><tspan class="desc">　记录顺序</tspan></text>
+  <text class="tt note" x="269" y="192">按键查找，键必须可哈希</text>
+
+  <!-- 集合 -->
+  <rect x="486" y="50" width="210" height="154" rx="12" fill="#eef4fb" stroke="#9dbde0" stroke-width="1.5"/>
+  <text class="tt card-title" x="500" y="74" fill="#1d4f8c">集合 · 唯一无序</text>
+  <line x1="500" y1="83" x2="682" y2="83" stroke="#ccdbef" stroke-width="1"/>
+  <text class="tt item" x="500" y="104"><tspan class="name">set</tspan><tspan class="desc">　{"A", "T"} · 可变</tspan></text>
+  <text class="tt item" x="500" y="126"><tspan class="name">frozenset</tspan><tspan class="desc">　不可变，可哈希</tspan></text>
+  <text class="tt item" x="500" y="148"><tspan class="name">in / &amp; - ^</tspan><tspan class="desc">　判断与运算</tspan></text>
+  <text class="tt note" x="500" y="192">无下标，不保证遍历顺序</text>
+
+  <text class="tt note" x="24" y="224">序列按位置访问，映射按键查找，集合用于去重；可变对象可原地修改，不可变对象只能生成新对象。</text>
+</svg>
