@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 268" width="720" height="268" role="img" aria-labelledby="title desc">
+  <title id="title">函数式数据处理管道：filter → map → reduce</title>
+  <desc id="desc">列表 [1, 2, 3, 4, 5, 6] 依次经过 filter 筛选偶数得到 [2, 4, 6]，map 平方得到 [4, 16, 36]，reduce 求和得到 56。每一步返回新对象，原列表保持不变。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 11.5px; font-weight: 700; }
+    .code { font-size: 10px; fill: #17332e; }
+    .value { font-size: 12px; font-weight: 700; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+    <marker id="arrSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9bb3ad"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="266" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">函数式管道：把 filter、map、reduce 串起来处理数据</text>
+
+  <!-- 阶段 1 -->
+  <rect x="18" y="50" width="150" height="64" rx="10" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="30" y="70" fill="#0a7669">输入 nums</text>
+  <text class="tt mono code" x="30" y="92">[1, 2, 3, 4, 5, 6]</text>
+  <line x1="168" y1="82" x2="196" y2="82" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <!-- 阶段 2 -->
+  <rect x="200" y="50" width="150" height="64" rx="10" fill="#eef9f6" stroke="#0a7669" stroke-width="1.4"/>
+  <text class="tt panel-title" x="212" y="70" fill="#0a7669">filter 筛选</text>
+  <text class="tt mono code" x="212" y="90">lambda x:</text>
+  <text class="tt mono code" x="212" y="104">x % 2 == 0</text>
+  <line x1="350" y1="82" x2="378" y2="82" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <!-- 阶段 3 -->
+  <rect x="382" y="50" width="150" height="64" rx="10" fill="#eef9f6" stroke="#0a7669" stroke-width="1.4"/>
+  <text class="tt panel-title" x="394" y="70" fill="#0a7669">map 映射</text>
+  <text class="tt mono code" x="394" y="90">lambda x:</text>
+  <text class="tt mono code" x="394" y="104">x * x</text>
+  <line x1="532" y1="82" x2="560" y2="82" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <!-- 阶段 4 -->
+  <rect x="564" y="50" width="140" height="64" rx="10" fill="#fff8eb" stroke="#c9791a" stroke-width="1.4"/>
+  <text class="tt panel-title" x="576" y="70" fill="#9a5a12">reduce 归约</text>
+  <text class="tt mono code" x="576" y="90">lambda acc, x:</text>
+  <text class="tt mono code" x="576" y="104">acc + x</text>
+
+  <!-- 中间结果 -->
+  <line x1="93" y1="114" x2="93" y2="136" stroke="#9bb3ad" stroke-width="1.4" marker-end="url(#arrSoft)"/>
+  <line x1="275" y1="114" x2="275" y2="136" stroke="#9bb3ad" stroke-width="1.4" marker-end="url(#arrSoft)"/>
+  <line x1="457" y1="114" x2="457" y2="136" stroke="#9bb3ad" stroke-width="1.4" marker-end="url(#arrSoft)"/>
+  <line x1="634" y1="114" x2="634" y2="136" stroke="#9bb3ad" stroke-width="1.4" marker-end="url(#arrSoft)"/>
+
+  <rect x="18" y="140" width="150" height="42" rx="9" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.2"/>
+  <text class="tt mono value" x="93" y="167" text-anchor="middle" fill="#17332e">[1, 2, 3, 4, 5, 6]</text>
+
+  <rect x="200" y="140" width="150" height="42" rx="9" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.2"/>
+  <text class="tt mono value" x="275" y="167" text-anchor="middle" fill="#17332e">[2, 4, 6]</text>
+
+  <rect x="382" y="140" width="150" height="42" rx="9" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.2"/>
+  <text class="tt mono value" x="457" y="167" text-anchor="middle" fill="#17332e">[4, 16, 36]</text>
+
+  <rect x="564" y="140" width="140" height="42" rx="9" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt mono value" x="634" y="167" text-anchor="middle" fill="#9a5a12">56</text>
+
+  <text class="tt note" x="24" y="212">每一步都把上一步的结果当作输入并返回新对象，原列表 nums 始终不变；</text>
+  <text class="tt note" x="24" y="230">声明式地描述“做什么”（筛选偶数、平方、求和），循环细节交给内置函数；</text>
+  <text class="tt note" x="24" y="248">等价的列表推导式：[x * x for x in nums if x % 2 == 0]，再交给 sum() 求和。</text>
+</svg>

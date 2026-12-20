@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 326" width="720" height="326" role="img" aria-labelledby="title desc">
+  <title id="title">特殊方法与 Python 语法之间的对应</title>
+  <desc id="desc">内置语法会调用对象上的特殊方法：len(s) 调用 s.__len__()；s1 + s2 调用 s1.__add__(s2)；print(s) 调用 s.__str__()；a == b 调用 a.__eq__(b)；s[0] 调用 s.__getitem__(0)；for x in s 调用 s.__iter__()。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .label { font-size: 10.5px; font-weight: 700; fill: #0a7669; }
+    .code { font-size: 11px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+    .badge { font-size: 9.5px; font-weight: 700; fill: #9a5a12; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="324" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">特殊方法：把自定义对象接入 Python 的语法</text>
+
+  <!-- 第一行 -->
+  <rect x="16" y="50" width="334" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt label" x="30" y="70">内置函数 len()</text>
+  <text class="tt mono code" x="30" y="92">len(s)</text>
+  <line x1="136" y1="88" x2="176" y2="88" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="186" y="92">s.__len__()</text>
+  <text class="tt note" x="30" y="111">返回长度；没有 __bool__ 时还决定真假值</text>
+
+  <rect x="370" y="50" width="334" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt label" x="384" y="70">运算符 +</text>
+  <text class="tt mono code" x="384" y="92">s1 + s2</text>
+  <line x1="480" y1="88" x2="520" y2="88" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="530" y="92">s1.__add__(s2)</text>
+  <text class="tt note" x="384" y="111">运算符重载就靠实现这类方法</text>
+
+  <!-- 第二行 -->
+  <rect x="16" y="132" width="334" height="70" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt label" x="30" y="152" style="fill:#9a5a12">打印与字符串转换</text>
+  <text class="tt mono code" x="30" y="174">print(s)</text>
+  <line x1="136" y1="170" x2="176" y2="170" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="186" y="174">s.__str__()</text>
+  <text class="tt note" x="30" y="193">交互式回显和容器内显示用 __repr__()</text>
+
+  <rect x="370" y="132" width="334" height="70" rx="10" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt label" x="384" y="152" style="fill:#9a5a12">比较运算符 ==</text>
+  <text class="tt mono code" x="384" y="174">a == b</text>
+  <line x1="480" y1="170" x2="520" y2="170" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="530" y="174">a.__eq__(b)</text>
+  <text class="tt note" x="384" y="193">&lt;、&lt;=、&gt;、&gt;= 分别对应 __lt__、__le__ 等</text>
+
+  <!-- 第三行 -->
+  <rect x="16" y="214" width="334" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt label" x="30" y="234">下标访问</text>
+  <text class="tt mono code" x="30" y="256">s[0]</text>
+  <line x1="136" y1="252" x2="176" y2="252" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="186" y="256">s.__getitem__(0)</text>
+  <text class="tt note" x="30" y="275">切片 s[1:3] 也走 __getitem__()</text>
+
+  <rect x="370" y="214" width="334" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt label" x="384" y="234">for 循环</text>
+  <text class="tt mono code" x="384" y="256">for x in s:</text>
+  <line x1="480" y1="252" x2="520" y2="252" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt mono code" x="530" y="256">s.__iter__()</text>
+  <text class="tt note" x="384" y="275">迭代器再实现 __next__()，耗尽时抛 StopIteration</text>
+
+  <text class="tt note" x="24" y="310">语法是入口，特殊方法是出口：写一次特殊方法，对象就能用在 len()、+、print、==、[]、for 等所有对应位置。</text>
+</svg>

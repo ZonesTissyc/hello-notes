@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" width="720" height="316" role="img" aria-labelledby="title desc">
+  <title id="title">import 的查找与加载流程</title>
+  <desc id="desc">import foo 时先检查 sys.modules 缓存，命中就直接返回；未命中则按 sys.path 顺序查找（内置模块、脚本目录、PYTHONPATH、标准库目录、site-packages）；找到后创建模块对象、执行顶层代码一次并存入 sys.modules 缓存，再绑定名字；全部找不到时抛出 ModuleNotFoundError。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 11.5px; font-weight: 700; }
+    .code { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+    .badge { font-size: 9.5px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="314" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">import 做了什么：先查缓存，再找路径，找到后执行并缓存</text>
+
+  <!-- 第一行流程 -->
+  <rect x="16" y="52" width="102" height="56" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt mono code" x="28" y="76" style="font-weight:700">import foo</text>
+  <text class="tt note" x="28" y="94">导入语句</text>
+  <line x1="118" y1="80" x2="138" y2="80" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="142" y="52" width="158" height="56" rx="10" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt panel-title" x="154" y="74">① sys.modules 已缓存？</text>
+  <text class="tt note" x="154" y="93" style="font-size:9.5px">命中 → 直接返回，不重新执行</text>
+  <line x1="300" y1="80" x2="322" y2="80" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+  <text class="tt badge" x="304" y="72" fill="#0a7669">否</text>
+
+  <rect x="326" y="52" width="192" height="56" rx="10" fill="#eef9f6" stroke="#0a7669" stroke-width="1.4"/>
+  <text class="tt panel-title" x="338" y="74" fill="#0a7669">② 按 sys.path 顺序查找</text>
+  <text class="tt note" x="338" y="93">先内置模块，再依次查找 foo.py</text>
+  <line x1="518" y1="80" x2="540" y2="80" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="544" y="52" width="160" height="56" rx="10" fill="#fff8eb" stroke="#c9791a" stroke-width="1.4"/>
+  <text class="tt panel-title" x="556" y="74" fill="#9a5a12">③ 加载并缓存</text>
+  <text class="tt note" x="556" y="93">执行顶层代码一次并缓存</text>
+
+  <!-- 结果行 -->
+  <line x1="624" y1="108" x2="624" y2="128" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <rect x="544" y="132" width="160" height="44" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt code mono" x="556" y="151">foo 绑定到模块对象</text>
+  <text class="tt note" x="556" y="168">之后访问 foo.attr</text>
+
+  <line x1="401" y1="108" x2="401" y2="128" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <rect x="326" y="132" width="192" height="44" rx="9" fill="#fff2ef" stroke="#e3a79c" stroke-width="1.3"/>
+  <text class="tt code mono" x="338" y="151" style="fill:#b23a2a">找不到 → ModuleNotFoundError</text>
+  <text class="tt note" x="338" y="168">检查模块名拼写与 sys.path</text>
+
+  <line x1="221" y1="108" x2="221" y2="128" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <rect x="142" y="132" width="158" height="44" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt note" x="154" y="151">再次 import 同一模块</text>
+  <text class="tt note" x="154" y="167">不会重复执行顶层代码</text>
+
+  <!-- sys.path 顺序 -->
+  <text class="tt panel-title" x="24" y="204" fill="#17332e">sys.path 的查找顺序（从左到右，找到即停）：</text>
+  <rect x="20" y="216" width="150" height="32" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt code mono" x="30" y="236">脚本目录 / 当前目录</text>
+  <line x1="170" y1="232" x2="186" y2="232" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <rect x="190" y="216" width="112" height="32" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt code mono" x="200" y="236">PYTHONPATH</text>
+  <line x1="302" y1="232" x2="318" y2="232" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <rect x="322" y="216" width="128" height="32" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt code mono" x="332" y="236">标准库目录</text>
+  <line x1="450" y1="232" x2="466" y2="232" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <rect x="470" y="216" width="140" height="32" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt code mono" x="480" y="236" style="font-size:9.5px">site-packages（pip）</text>
+  <text class="tt note" x="622" y="236">内置模块最先</text>
+
+  <text class="tt note" x="24" y="282">每个模块第一次 import 时执行一次顶层代码并被缓存；可用 sys.path 查看和临时修改搜索路径，</text>
+  <text class="tt note" x="24" y="298">但脚本目录排在标准库前面，自己写的 random.py 会遮蔽标准库的 random，命名时要注意。</text>
+</svg>

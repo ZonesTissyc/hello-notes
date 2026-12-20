@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 342" width="720" height="342" role="img" aria-labelledby="title desc">
+  <title id="title">响应式数据流：数据源、操作符与订阅者</title>
+  <desc id="desc">数据源 Subject 随时间推送温度值，经过 filter 只保留大于 37.5 的值，再经 map 格式化为告警文本，推送给两个订阅者记录日志和发热报警。时间线上 36.2 与 37.1 被过滤，38.8 与 39.5 到达订阅者。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 11.5px; font-weight: 700; }
+    .code { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .badge { font-size: 9.5px; font-weight: 700; }
+    .value { font-size: 11px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="340" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="34">响应式数据流：数据源推送新值，操作符变换，订阅者被动收到通知</text>
+
+  <!-- 数据源 -->
+  <rect x="16" y="50" width="168" height="100" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="72" fill="#0a7669">数据源 Subject</text>
+  <text class="tt mono code" x="30" y="94">temps.next(36.2)</text>
+  <text class="tt mono code" x="30" y="112">temps.next(38.8)</text>
+  <text class="tt mono code" x="30" y="130">…随时间不断产生值</text>
+
+  <line x1="184" y1="100" x2="238" y2="100" stroke="#0a7669" stroke-width="1.7" marker-end="url(#arrTeal)"/>
+  <text class="tt badge" x="188" y="88" fill="#0a7669">推送</text>
+
+  <!-- 操作符管道 -->
+  <rect x="242" y="50" width="230" height="100" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt panel-title" x="256" y="72" fill="#9a5a12">操作符管道：只保留 t &gt; 37.5</text>
+  <text class="tt mono code" x="256" y="94">filter(lambda t: t &gt; 37.5)</text>
+  <text class="tt mono code" x="256" y="113">map(lambda t: f"发热 {t}℃")</text>
+  <text class="tt note" x="256" y="136">操作符返回新的流，原流不受影响</text>
+
+  <line x1="472" y1="100" x2="508" y2="100" stroke="#c9791a" stroke-width="1.7" marker-end="url(#arrWarm)"/>
+  <text class="tt badge" x="474" y="88" fill="#9a5a12">通知</text>
+
+  <!-- 订阅者 -->
+  <rect x="512" y="50" width="192" height="44" rx="10" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt mono code" x="524" y="68">订阅者 A：记录日志</text>
+  <text class="tt badge" x="524" y="84" fill="#5c6f6b">收到 “发热 38.8℃”</text>
+
+  <rect x="512" y="106" width="192" height="44" rx="10" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt mono code" x="524" y="124">订阅者 B：发送告警</text>
+  <text class="tt badge" x="524" y="140" fill="#b23a2a">收到 “发热 39.5℃”</text>
+
+  <!-- 时间线 -->
+  <rect x="16" y="166" width="688" height="132" rx="12" fill="#ffffff" stroke="#ccdcd7" stroke-width="1.2"/>
+  <text class="tt panel-title" x="30" y="188" fill="#17332e">时间线：数据源依次发出的值（横轴向右表示时间推进）</text>
+  <line x1="46" y1="228" x2="682" y2="228" stroke="#ccdcd7" stroke-width="1.5"/>
+
+  <!-- 点 1 -->
+  <circle cx="110" cy="228" r="7" fill="#c9d6d3" stroke="#9bb3ad" stroke-width="1.5"/>
+  <text class="tt mono value" x="110" y="212" text-anchor="middle" fill="#5c6f6b">36.2</text>
+  <text class="tt note" x="110" y="250" text-anchor="middle">被 filter 拦下</text>
+
+  <!-- 点 2 -->
+  <circle cx="290" cy="228" r="8" fill="#c9791a" stroke="#9a5a12" stroke-width="1.5"/>
+  <text class="tt mono value" x="290" y="212" text-anchor="middle" fill="#9a5a12">38.8</text>
+  <text class="tt note" x="290" y="250" text-anchor="middle">通过 filter → map</text>
+  <text class="tt badge" x="290" y="270" text-anchor="middle" fill="#0a7669">订阅者收到 “发热 38.8℃”</text>
+
+  <!-- 点 3 -->
+  <circle cx="470" cy="228" r="7" fill="#c9d6d3" stroke="#9bb3ad" stroke-width="1.5"/>
+  <text class="tt mono value" x="470" y="212" text-anchor="middle" fill="#5c6f6b">37.1</text>
+  <text class="tt note" x="470" y="250" text-anchor="middle">被 filter 拦下</text>
+
+  <!-- 点 4 -->
+  <circle cx="630" cy="228" r="8" fill="#c9791a" stroke="#9a5a12" stroke-width="1.5"/>
+  <text class="tt mono value" x="630" y="212" text-anchor="middle" fill="#9a5a12">39.5</text>
+  <text class="tt note" x="630" y="250" text-anchor="middle">通过 filter → map</text>
+  <text class="tt badge" x="630" y="270" text-anchor="middle" fill="#0a7669">订阅者收到 “发热 39.5℃”</text>
+
+  <text class="tt note" x="24" y="322">subscribe() 建立订阅关系后，数据变化由流自动推送；dispose() 或取消订阅用来释放资源，避免回调堆积。</text>
+</svg>
