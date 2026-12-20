@@ -6,16 +6,16 @@ comment_id: python-oop-inheritance
 
 2.2 学会了定义类、管理实例属性与类属性，以及用特殊方法让对象接入 Python 的语法。这一节转向**类与类之间的关系**：怎样用继承复用和扩展已有类，子类重写方法后怎样用 `super()` 调用父类实现，多继承时 Python 按什么顺序查找方法（MRO），多态在 Python 中如何通过继承与鸭子类型体现，最后彻底理清常被混淆的重写、方法重载与运算符重载。
 
-例子接着上一节继续扩展：从最基础的 `Seq` 类出发，派生出 `DNASequence`、`CodingSeq` 等子类，观察继承、重写和多态如何让同一组接口适应不同的序列类型。
+例子从身边的角色开始：`Person` 派生出 `Student` 和 `Teacher`，`Animal` 派生出 `Cat` 和 `Dog`。重点看继承、重写和多态如何让同一组接口适应不同的对象。
 
 ## 继承与 super()
 
 ### 定义子类
 
-**继承**的写法是在类名后的括号里写父类：`class 子类(父类):`。子类自动拥有父类的属性和方法（通过查找链访问，而不是复制一份），还可以新增方法、重写方法、增加自己的属性。子类表达的是“**是一种**”（is-a）关系：`DNASequence` 是一种 `Sequence`。
+**继承**的写法是在类名后的括号里写父类：`class 子类(父类):`。子类自动拥有父类的属性和方法（通过查找链访问，而不是复制一份），还可以新增方法、重写方法、增加自己的属性。子类表达的是“**是一种**”（is-a）关系：`Student` 是一种 `Person`。
 
 <figure class="doc-figure doc-figure--diagram">
-  <img src="./inheritance-super.svg" alt="继承与 super() 示意图：父类 Seq 定义 __init__ 和 describe()；子类 DNASequence 没有写 __init__，直接沿用父类构造方法并新增 reverse_complement()；子类 CodingSeq 重写 __init__，通过 super().__init__(seq) 先初始化父类部分再设置 protein；底部给出 MRO 顺序 CodingSeq → Seq → object" width="720" height="386" loading="lazy">
+  <img src="./inheritance-super.svg" alt="继承与 super() 示意图：父类 Person 定义 __init__ 和 intro()；子类 Student 没有写 __init__，直接沿用父类构造方法并新增 study()；子类 Teacher 重写 __init__，通过 super().__init__(name) 先初始化父类部分再设置 subject；底部给出 MRO 顺序 Teacher → Person → object" width="720" height="386" loading="lazy">
   <figcaption>子类可以完全不写 <code>__init__</code>，直接沿用父类的；需要自己的属性时重写 <code>__init__</code>，并在开头用 <code>super().__init__(...)</code> 先完成父类部分的初始化。</figcaption>
 </figure>
 
@@ -23,24 +23,23 @@ comment_id: python-oop-inheritance
 
 <div class="py-run" data-py-run data-title="子类继承父类方法并新增方法">
 <script type="text/x-python">
-class Sequence:
-    def __init__(self, seq):
-        self.seq = seq.upper()
-    def length(self):
-        return len(self.seq)
+class Person:
+    def __init__(self, name):
+        self.name = name
+    def intro(self):
+        return f"我是 {self.name}"
 
-class DNASequence(Sequence):
-    def reverse_complement(self):
-        table = str.maketrans("ATGC", "TACG")
-        return self.seq.translate(table)[::-1]
+class Student(Person):
+    def study(self):
+        return f"{self.name} 正在学习"
 
-d = DNASequence("atgc")
-print(d.seq, d.length(), d.reverse_complement())
-print(isinstance(d, Sequence), issubclass(DNASequence, Sequence))
+s = Student("小满")
+print(s.name, s.intro(), s.study())
+print(isinstance(s, Person), issubclass(Student, Person))
 </script>
 </div>
 
-输出 `ATGC 4 GCAT True True`。`DNASequence` 里只写了一个新方法 `reverse_complement`，但 `DNASequence("atgc")` 依然能调用父类的 `__init__` 把序列转成大写，`d.length()` 也能在父类找到。最后一行说明 `d` 既是 `DNASequence` 的实例，也是 `Sequence` 的实例；`issubclass` 用来判断类与类的继承关系。
+输出 `小满 我是 小满 小满 正在学习` 和 `True True`。`Student` 里只写了一个新方法 `study`，但 `Student("小满")` 依然能调用父类的 `__init__` 设置 `name`，`s.intro()` 也能在父类找到。最后一行说明 `s` 既是 `Student` 的实例，也是 `Person` 的实例；`issubclass` 用来判断类与类的继承关系。
 
 `isinstance(obj, 类)` 会沿着继承链判断，比 `type(obj) is 类` 更常用：后者只看最具体的类型，子类实例会得到 `False`。
 
@@ -50,29 +49,29 @@ print(isinstance(d, Sequence), issubclass(DNASequence, Sequence))
 
 <div class="py-run" data-py-run data-title="重写方法与 super() 调用父类实现">
 <script type="text/x-python">
-class Seq:
-    def __init__(self, seq):
-        self.seq = seq.upper()
-    def describe(self):
-        return f"Seq({self.seq})"
+class Person:
+    def __init__(self, name):
+        self.name = name
+    def intro(self):
+        return f"我是 {self.name}"
 
-class CodingSeq(Seq):
-    def __init__(self, seq, protein):
-        super().__init__(seq)          # 先初始化父类部分
-        self.protein = protein         # 再设置自己的属性
-    def describe(self):
-        return super().describe() + f" -> {self.protein}"
+class Teacher(Person):
+    def __init__(self, name, subject):
+        super().__init__(name)          # 先初始化父类部分
+        self.subject = subject          # 再设置自己的属性
+    def intro(self):
+        return super().intro() + f"，教 {self.subject}"
 
-print(CodingSeq("atg", "M").describe())
+print(Teacher("老王", "数学").intro())
 </script>
 </div>
 
-输出 `Seq(ATG) -> M`。这个例子包含两个关键点：
+输出 `我是 老王，教 数学`。这个例子包含两个关键点：
 
-- **`CodingSeq` 重写了 `__init__`**：它比父类多一个 `protein` 参数，必须先调用 `super().__init__(seq)` 让父类把 `self.seq` 设好，再执行 `self.protein = protein`。如果忘了 `super().__init__(seq)`，`self.seq` 就不存在，后面调用 `describe()` 会报 `AttributeError: 'CodingSeq' object has no attribute 'seq'`。
-- **`CodingSeq` 重写了 `describe`**：用 `super().describe()` 拿到父类拼好的前半段，再拼接自己的内容。`super()` 会直接绑定给当前对象 `self`，所以父类方法里访问的也是同一个实例。
+- **`Teacher` 重写了 `__init__`**：它比父类多一个 `subject` 参数，必须先调用 `super().__init__(name)` 让父类把 `self.name` 设好，再执行 `self.subject = subject`。如果忘了 `super().__init__(name)`，`self.name` 就不存在，后面调用 `intro()` 会报 `AttributeError: 'Teacher' object has no attribute 'name'`。
+- **`Teacher` 重写了 `intro`**：用 `super().intro()` 拿到父类拼好的前半段，再拼接自己的内容。`super()` 会直接绑定给当前对象 `self`，所以父类方法里访问的也是同一个实例。
 
-Python 3 中的 `super()` 不需要参数，它会根据定义所在的类和当前实例自动确定要查找的位置；旧写法 `super(CodingSeq, self).__init__(seq)` 是它的等价形式，现在不必再写。注意 `super()` 不是“调用父类”那么简单——它按 **MRO** 查找下一个类，在多继承时尤其重要。
+Python 3 中的 `super()` 不需要参数，它会根据定义所在的类和当前实例自动确定要查找的位置；旧写法 `super(Teacher, self).__init__(name)` 是它的等价形式，现在不必再写。注意 `super()` 不是“调用父类”那么简单——它按 **MRO** 查找下一个类，在多继承时尤其重要。
 
 ### 多继承与 MRO（选读）
 
@@ -102,10 +101,10 @@ MRO 由 C3 线性化算法生成，保证子类在父类之前、同一父类在
 
 ## 多态与鸭子类型
 
-**多态**（polymorphism）是指**同一个方法调用，作用在不同类的对象上，产生不同的行为**。调用方只写一次 `obj.describe()`，不用判断对象到底是哪个类，具体执行哪个版本由对象自己决定。
+**多态**（polymorphism）是指**同一个方法调用，作用在不同类的对象上，产生不同的行为**。调用方只写一次 `obj.speak()`，不用判断对象到底是哪个类，具体执行哪个版本由对象自己决定。
 
 <figure class="doc-figure doc-figure--diagram">
-  <img src="./polymorphism-duck.svg" alt="多态的两种做法示意图：左侧鸭子类型中 show(obj) 调用 obj.describe()，Gene 与 Protein 没有共同父类也能各自实现；右侧抽象基类 Molecule(ABC) 用 @abstractmethod 声明 formula()，子类 DNA 实现后可以实例化，子类 Sugar 未实现时实例化会抛 TypeError" width="720" height="314" loading="lazy">
+  <img src="./polymorphism-duck.svg" alt="多态的两种做法示意图：左侧鸭子类型中 show(obj) 调用 obj.speak()，Cat 与 Robot 没有共同父类也能各自实现；右侧抽象基类 Animal(ABC) 用 @abstractmethod 声明 speak()，子类 Dog 实现后可以实例化，子类 Fish 未实现时实例化会抛 TypeError" width="720" height="314" loading="lazy">
   <figcaption>鸭子类型“看方法不看类型”，代码灵活、无需事先约定；抽象基类把接口写进代码，由 Python 在实例化时强制检查。</figcaption>
 </figure>
 
@@ -115,18 +114,18 @@ Python 的多态不要求类之间有任何继承关系。**鸭子类型**（duc
 
 <div class="py-run" data-py-run data-title="鸭子类型：同一接口，不同实现">
 <script type="text/x-python">
-class Gene:
-    def describe(self):
-        return "基因：DNA 片段"
+class Cat:
+    def speak(self):
+        return "喵~"
 
-class Protein:
-    def describe(self):
-        return "蛋白质：氨基酸链"
+class Robot:
+    def speak(self):
+        return "你好，人类"
 
 def show(obj):
-    print(obj.describe())
+    print(obj.speak())
 
-for item in (Gene(), Protein()):
+for item in (Cat(), Robot()):
     show(item)
 </script>
 </div>
@@ -134,13 +133,13 @@ for item in (Gene(), Protein()):
 输出：
 
 ```text
-基因：DNA 片段
-蛋白质：氨基酸链
+喵~
+你好，人类
 ```
 
-`Gene` 和 `Protein` 没有任何共同父类，但都有 `describe()` 方法，所以都能传给 `show()`。Python 里大量内置函数都基于这种约定：`len(obj)` 只要能调用 `__len__()`，`for x in obj` 只要实现了 `__iter__()`，把自己写的类接入这些语法，就自动融入了整个语言生态。
+`Cat` 和 `Robot` 没有任何共同父类，但都有 `speak()` 方法，所以都能传给 `show()`。Python 里大量内置函数都基于这种约定：`len(obj)` 只要能调用 `__len__()`，`for x in obj` 只要实现了 `__iter__()`，把自己写的类接入这些语法，就自动融入了整个语言生态。
 
-鸭子类型的代价是**错误暴露得晚**：如果某个对象漏写了 `describe()`，要到运行时调用才报 `AttributeError`。当你希望在开发阶段就约束接口时，就该用抽象基类。
+鸭子类型的代价是**错误暴露得晚**：如果某个对象漏写了 `speak()`，要到运行时调用才报 `AttributeError`。当你希望在开发阶段就约束接口时，就该用抽象基类。
 
 ### 抽象基类（abc）
 
@@ -150,21 +149,21 @@ for item in (Gene(), Protein()):
 <script type="text/x-python">
 from abc import ABC, abstractmethod
 
-class Molecule(ABC):
+class Animal(ABC):
     @abstractmethod
-    def formula(self):
+    def speak(self):
         pass
 
-class Water(Molecule):
-    def formula(self):
-        return "H2O"
+class Dog(Animal):
+    def speak(self):
+        return "汪！"
 
-print(Water().formula())
-# Molecule() 或未实现 formula() 的子类，实例化时都会抛 TypeError
+print(Dog().speak())
+# Animal() 或未实现 speak() 的子类，实例化时都会抛 TypeError
 </script>
 </div>
 
-输出 `H2O`。如果尝试 `Molecule()`，会报 `TypeError: Can't instantiate abstract class Molecule...`。抽象基类适合定义公共接口、写框架和供多人协作的库；日常小代码用鸭子类型即可，不必每个类都套 ABC。
+输出 `汪！`。如果尝试 `Animal()`，会报 `TypeError: Can't instantiate abstract class Animal...`。抽象基类适合定义公共接口、写框架和供多人协作的库；日常小代码用鸭子类型即可，不必每个类都套 ABC。
 
 ## 重写、重载与运算符重载（必考）
 
@@ -172,9 +171,9 @@ print(Water().formula())
 
 ### 三个概念
 
-- **重写（override）**：发生在**子类与父类之间**。子类定义了与父类同名的方法，覆盖父类的实现，运行时根据对象的实际类型调用相应版本。Python 完全支持，本节前面 `CodingSeq.describe` 重写 `Seq.describe` 就是例子。
+- **重写（override）**：发生在**子类与父类之间**。子类定义了与父类同名的方法，覆盖父类的实现，运行时根据对象的实际类型调用相应版本。Python 完全支持，本节前面 `Teacher.intro` 重写 `Person.intro` 就是例子。
 - **重载（overload）**：通常指**方法重载**或**函数重载**——在同一作用域内定义多个同名函数/方法，**参数个数或类型不同**，由编译器（C++、Java）在调用时根据实参挑选匹配的版本。**Python 不支持这种方法重载**：类体里写两个同名的 `def`，后一个会直接覆盖前一个，只保留最后一个。
-- **运算符重载**：为自定义类型规定已有运算符的含义，例如让 `Seq + Seq` 表示序列拼接。Python 支持，通过实现 `__add__` 等特殊方法完成（2.2 已经介绍过具体写法，这里只作对比）。Java 不支持运算符重载，C++ 用 `operator+` 成员函数或友元函数实现。
+- **运算符重载**：为自定义类型规定已有运算符的含义，例如让两个 `Playlist` 对象相加表示歌单合并。Python 支持，通过实现 `__add__` 等特殊方法完成（2.2 已经介绍过具体写法，这里只作对比）。Java 不支持运算符重载，C++ 用 `operator+` 成员函数或友元函数实现。
 
 ### 为什么 Python 没有方法重载
 
@@ -242,11 +241,11 @@ class Formatter:
     def _(self, value: str):
         return f"文本: {value}"
 
-print(Formatter().show(3), Formatter().show("ATGC"), Formatter().show([1, 2]))
+print(Formatter().show(3), Formatter().show("摸鱼"), Formatter().show([1, 2]))
 </script>
 </div>
 
-输出 `整数: 3 文本: ATGC 其他: [1, 2]`。`@singledispatchmethod` 修饰的 `show` 是**默认实现**，`@show.register` 把带类型注解的具体版本注册进去；调用时按第一个参数（`self` 之后的值）的实际类型选择。注意 `bool` 是 `int` 的子类，`show(True)` 会匹配 `int` 版本。
+输出 `整数: 3 文本: 摸鱼 其他: [1, 2]`。`@singledispatchmethod` 修饰的 `show` 是**默认实现**，`@show.register` 把带类型注解的具体版本注册进去；调用时按第一个参数（`self` 之后的值）的实际类型选择。注意 `bool` 是 `int` 的子类，`show(True)` 会匹配 `int` 版本。
 
 ### 三者对比
 
@@ -255,7 +254,7 @@ print(Formatter().show(3), Formatter().show("ATGC"), Formatter().show([1, 2]))
 | 发生位置 | 子类和父类之间 | 同一类或同一作用域内多个同名成员 | 自定义类与运算符、内置函数之间 |
 | 区分依据 | 对象的实际类型（运行时） | 参数的个数或类型（编译期） | 运算符与操作数的类型（运行时） |
 | Python 是否支持 | 支持 | **不支持**，后定义的同名方法覆盖前者 | 支持，实现特殊方法即可 |
-| 典型例子 | 子类重写 `describe()` | Java 中 `add(int, int)` 与 `add(double, double)` | `__add__`、`__len__`、`__eq__` |
+| 典型例子 | 子类重写 `intro()` | Java 中 `add(int, int)` 与 `add(double, double)` | `__add__`、`__len__`、`__eq__` |
 
 ## 与 Java、C++ 的几个易错差异
 
@@ -269,7 +268,7 @@ print(Formatter().show(3), Formatter().show("ATGC"), Formatter().show([1, 2]))
 | 主题 | 关键写法 | 要点 |
 | --- | --- | --- |
 | 继承 | `class 子类(父类):` | 子类复用并扩展父类，表达 is-a 关系；`isinstance`/`issubclass` 沿继承链判断；支持多继承 |
-| super() | `super().__init__(...)`、`super().describe()` | 按 MRO 调用下一个类；子类重写 `__init__` 时先完成父类初始化，再设置自己的属性 |
+| super() | `super().__init__(...)`、`super().intro()` | 按 MRO 调用下一个类；子类重写 `__init__` 时先完成父类初始化，再设置自己的属性 |
 | MRO | `Cls.__mro__` | 子类到 `object` 的线性顺序，由 C3 线性化生成；多继承与 Mixin 按此顺序查找 |
 | 多态 | 鸭子类型、继承 + 重写、`abc.ABC` + `@abstractmethod` | 同一方法调用在不同对象上产生不同行为；鸭子类型看方法不看类型；ABC 在实例化时强制检查接口 |
 | 重写 override | 子类定义同名方法 | 运行时按对象实际类型分派；可用 `super()` 复用父类实现 |
@@ -294,12 +293,12 @@ print(Formatter().show(3), Formatter().show("ATGC"), Formatter().show([1, 2]))
 ??? question "名词解释 2 参考答案"
     **方法重写（override）**：子类定义与父类同名的方法，覆盖父类的实现。通过子类实例调用时优先执行子类的版本；若还需要父类逻辑，可在子类方法中用 `super().方法名(...)` 调用。重写发生在子类与父类之间，是运行时的机制，Python 直接支持。
 
-    **多态（polymorphism）**：同一个方法调用作用在不同类型的对象上，产生不同的行为，调用方只依赖接口而不关心具体类型。例如 `for s in items: print(s.describe())`，只要每个对象实现了 `describe()`，就会执行各自类的实现。Python 中既可以通过继承并重写父类方法实现多态，也可以不要求共同父类、仅靠鸭子类型实现。
+    **多态（polymorphism）**：同一个方法调用作用在不同类型的对象上，产生不同的行为，调用方只依赖接口而不关心具体类型。例如 `for pet in pets: print(pet.speak())`，只要每个对象实现了 `speak()`，就会执行各自类的实现。Python 中既可以通过继承并重写父类方法实现多态，也可以不要求共同父类、仅靠鸭子类型实现。
 
 **3.** 鸭子类型与抽象基类
 
 ??? question "名词解释 3 参考答案"
-    **鸭子类型（duck typing）**：Python 动态类型下的多态方式，不检查对象的类型，只关心它有没有被调用的方法和属性——“走起来像鸭子、叫起来像鸭子，就是鸭子”。例如函数里写 `obj.describe()`，任何实现了 `describe()` 的对象都可以传入，不需要继承共同的父类；`len(obj)`、`for x in obj` 也只要求对象实现 `__len__()`、`__iter__()`。优点是灵活、解耦；缺点是错误要到运行时才能发现。
+    **鸭子类型（duck typing）**：Python 动态类型下的多态方式，不检查对象的类型，只关心它有没有被调用的方法和属性——“走起来像鸭子、叫起来像鸭子，就是鸭子”。例如函数里写 `obj.speak()`，任何实现了 `speak()` 的对象都可以传入，不需要继承共同的父类；`len(obj)`、`for x in obj` 也只要求对象实现 `__len__()`、`__iter__()`。优点是灵活、解耦；缺点是错误要到运行时才能发现。
 
     **抽象基类（ABC）**：用标准库 `abc` 的 `ABC` 作为基类、用 `@abstractmethod` 标记抽象方法所定义的类。它不能直接实例化，子类必须实现全部抽象方法，否则实例化时抛 `TypeError`，从而把接口约束放在代码里并在开发阶段就暴露问题。适合定义公共接口、框架和多人协作的库。抽象基类仍需被继承，而鸭子类型不需要，两者都能实现多态。
 
@@ -317,37 +316,37 @@ print(Formatter().show(3), Formatter().show("ATGC"), Formatter().show([1, 2]))
 **1.** 下面代码的输出是？
 
 ```python
-class Animal:
+class Person:
     def __init__(self, name):
         self.name = name
-    def speak(self):
-        return "..."
-    def intro(self):
-        return f"{self.name}: {self.speak()}"
+    def greet(self):
+        return "你好"
 
-class Dog(Animal):
-    def __init__(self, name, breed):
+class Student(Person):
+    def __init__(self, name, grade):
         super().__init__(name)
-        self.breed = breed
-    def speak(self):
-        return "woof"
+        self.grade = grade
+    def greet(self):
+        return "同学你好"
 
-class Cat(Animal):
-    def speak(self):
-        return "meow"
+class Teacher(Person):
+    def greet(self):
+        return "同学们好"
 
-print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
+s = Student("小明", 3)
+t = Teacher("王老师")
+print(s.greet(), t.greet(), s.grade)
 ```
 
-- A. `Lucky: ...` 和 `Mimi: ...`
-- B. `Lucky: woof` 和 `Mimi: meow`
-- C. `Lucky: woof` 和 `Mimi: ...`
-- D. 报错：`intro` 在子类中没有定义
+- A. `你好 你好 3`
+- B. `同学你好 同学们好 3`
+- C. `同学你好 同学们好 王老师`
+- D. 报错：`Teacher` 没有定义 `__init__`
 
 ??? question "第 1 题参考答案与解析"
-    **B（`Lucky: woof Mimi: meow`）**。
+    **B（`同学你好 同学们好 3`）**。
 
-    `intro` 只在父类 `Animal` 中定义，子类通过继承复用了它；但 `intro` 内部调用 `self.speak()` 时，`self` 分别是 `Dog` 实例和 `Cat` 实例，Python 会先在它们的类中找到各自**重写**的 `speak()`，因此分别返回 `"woof"` 和 `"meow"`。`Dog.__init__` 通过 `super().__init__(name)` 调用父类构造方法设置 `self.name`。这正是继承（复用 `intro`）与多态（同一 `self.speak()` 调用执行不同实现）的组合。
+    `greet` 原本在父类 `Person` 中返回 `"你好"`；`Student` 和 `Teacher` 都**重写**了 `greet()`，所以 `s.greet()` 输出 `同学你好`，`t.greet()` 输出 `同学们好`。`Student.__init__` 通过 `super().__init__(name)` 设置 `self.name`，再保存 `self.grade = 3`，所以最后打印 `3`。`Teacher` 没有写 `__init__`，直接沿用 `Person.__init__`，创建 `t` 时把 `"王老师"` 传给 `name`，没有问题。
 
 **2.** （多选）关于重写与重载，下列说法正确的是？
 
@@ -371,7 +370,7 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
 **3.** 关于多态、鸭子类型和抽象基类，下列说法正确的是？
 
 - A. Python 中只有继承自同一个父类的对象才能实现多态
-- B. 只要两个类都实现了 `describe()`，没有共同父类也可以传给同一个函数调用 `obj.describe()`
+- B. 只要两个类都实现了 `speak()`，没有共同父类也可以传给同一个函数调用 `obj.speak()`
 - C. `abc.ABC` 的抽象基类可以直接实例化，只是不能调用抽象方法
 - D. 定义了 `__len__` 的自定义类对象可以传给 `len()`
 
@@ -379,8 +378,8 @@ print(Dog("Lucky", "Husky").intro(), Cat("Mimi").intro())
     **B、D**。
 
     - **A 错误**：Python 的多态不要求共同父类，鸭子类型只要求对象有需要的方法；继承和重写只是实现多态的一种方式。
-    - **B 正确**：`Gene`、`Protein` 没有共同基类，只要都有 `describe()`，函数里写 `obj.describe()` 就能对两者工作，这正是鸭子类型。
-    - **C 错误**：抽象基类不能直接实例化，调用 `Molecule()` 会抛 `TypeError`；子类没有实现全部抽象方法时同样不能实例化。
+    - **B 正确**：`Cat`、`Robot` 没有共同基类，只要都有 `speak()`，函数里写 `obj.speak()` 就能对两者工作，这正是鸭子类型。
+    - **C 错误**：抽象基类不能直接实例化，调用 `Animal()` 会抛 `TypeError`；子类没有实现全部抽象方法时同样不能实例化。
     - **D 正确**：`len(obj)` 会调用 `obj.__len__()`，实现 `__len__` 后对象就能支持 `len()`，这也是特殊方法接入 Python 语法的例子。
 
 **4.** 下面代码的输出是？
@@ -416,9 +415,9 @@ print(GrandChild().greet())
 **问题1**：什么是继承？子类重写 `__init__` 时为什么通常要先调用 `super().__init__(...)`？什么是 MRO，它在多继承中起什么作用？
 
 ??? question "问题 1 参考答案"
-    **继承**：在已有类（父类）的基础上定义新类（子类），写法 `class 子类(父类):`。子类自动拥有父类的属性和方法（通过查找链访问，不是复制一份），可新增方法或重写方法，表达“是一种”（is-a）关系：`DNASequence` 是一种 `Sequence`。`isinstance(子类实例, 父类)` 和 `issubclass(子类, 父类)` 都为 `True`。如果子类不写 `__init__`，实例化时会沿用父类的构造方法。
+    **继承**：在已有类（父类）的基础上定义新类（子类），写法 `class 子类(父类):`。子类自动拥有父类的属性和方法（通过查找链访问，不是复制一份），可新增方法或重写方法，表达“是一种”（is-a）关系：`Student` 是一种 `Person`，`Dog` 是一种 `Animal`。`isinstance(子类实例, 父类)` 和 `issubclass(子类, 父类)` 都为 `True`。如果子类不写 `__init__`，实例化时会沿用父类的构造方法。
 
-    **为什么调用 `super().__init__(...)`**：子类定义了自己的 `__init__` 后，父类的 `__init__` 不会自动执行。父类通常负责初始化它自己的属性（如 `self.seq`、`self.name`），子类新增的方法或继承来的父类方法之后都可能访问这些属性。因此子类 `__init__` 应先调用 `super().__init__(...)` 完成父类部分的初始化，再设置自己的属性（如 `self.protein`）。忘记调用时，访问父类属性会抛 `AttributeError`。同理，重写普通方法时可以用 `super().方法()` 复用父类实现再扩展。
+    **为什么调用 `super().__init__(...)`**：子类定义了自己的 `__init__` 后，父类的 `__init__` 不会自动执行。父类通常负责初始化它自己的属性（如 `self.name`），子类新增的方法或继承来的父类方法之后都可能访问这些属性。因此子类 `__init__` 应先调用 `super().__init__(...)` 完成父类部分的初始化，再设置自己的属性（如 `self.subject`）。忘记调用时，访问父类属性会抛 `AttributeError`。同理，重写普通方法时可以用 `super().方法()` 复用父类实现再扩展。
 
     **MRO**：方法解析顺序（Method Resolution Order），多继承时 Python 查找属性和方法的顺序，是由 C3 线性化算法生成的线性列表，可用 `Cls.__mro__` 查看，以子类开头、`object` 结尾。例如 `D(B, C)`（B、C 都继承 A）的 MRO 为 `(D, B, C, A, object)`。MRO 保证子类优先于父类、同一个类只出现一次；`super()` 不是简单地“调用父类”，而是按 MRO 调用下一个类，从而在菱形继承中让公共基类只被初始化一次。
 
@@ -442,9 +441,9 @@ print(GrandChild().greet())
 **问题3**：什么是多态？鸭子类型和抽象基类分别怎样实现多态，各有什么优缺点？
 
 ??? question "问题 3 参考答案"
-    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for s in items: print(s.describe())`，只要每个 `s` 都有 `describe()`，就会执行各自类中的实现。
+    **多态**：同一方法调用作用在不同类的对象上产生不同行为，调用方只依赖共同的接口（方法名和参数），不关心对象的具体类型。例如循环 `for pet in pets: print(pet.speak())`，只要每个 `pet` 都有 `speak()`，就会执行各自类中的实现。
 
-    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Gene`、`Protein` 都实现 `describe()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
+    **鸭子类型**：不要求类之间有继承关系，也不检查类型，只看对象有没有被调用的方法和属性。`Cat`、`Robot` 都实现 `speak()`，就能传给同一个函数。优点是灵活、解耦、代码简洁，内置的 `len()`、迭代等都基于这种约定；缺点是接口没有写进代码，缺少方法时要在运行时才抛 `AttributeError`。
 
     **抽象基类**：用 `abc.ABC` 作为基类，用 `@abstractmethod` 声明子类必须实现的方法。抽象基类自身不能实例化，子类没有实现全部抽象方法时实例化会抛 `TypeError`，接口约束由解释器在创建对象时强制检查。优点是接口明确、错误提前暴露，适合框架和多人协作的库；缺点是需要事先继承，增加了一层类型约束，灵活性不如鸭子类型。
 
@@ -455,88 +454,87 @@ print(GrandChild().greet())
 **1.** 补全子类构造方法与父类方法调用。需要补全 **2 处 `___`**，使程序输出：
 
 ```text
-Seq(ATG) -> M
+我是 小满，专业是 计算机
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：继承、重写与 super()" data-py-answer>
 <script type="text/x-python">
-class Seq:
-    def __init__(self, seq):
-        self.seq = seq.upper()
+class Person:
+    def __init__(self, name):
+        self.name = name
 
-    def describe(self):
-        return f"Seq({self.seq})"
+    def intro(self):
+        return f"我是 {self.name}"
 
-class CodingSeq(Seq):
-    def __init__(self, seq, protein):
-        ___.__init__(seq)                    # ① 调用父类构造方法
-        self.protein = protein
+class Student(Person):
+    def __init__(self, name, major):
+        ___.__init__(name)                    # ① 调用父类构造方法
+        self.major = major
 
-    def describe(self):
-        return ___ + f" -> {self.protein}"   # ② 复用父类描述
+    def intro(self):
+        return ___ + f"，专业是 {self.major}"   # ② 复用父类描述
 
-print(CodingSeq("atg", "M").describe())
+print(Student("小满", "计算机").intro())
 </script>
 <script type="text/x-python" data-py-answer>
-class Seq:
-    def __init__(self, seq):
-        self.seq = seq.upper()
+class Person:
+    def __init__(self, name):
+        self.name = name
 
-    def describe(self):
-        return f"Seq({self.seq})"
+    def intro(self):
+        return f"我是 {self.name}"
 
-class CodingSeq(Seq):
-    def __init__(self, seq, protein):
-        super().__init__(seq)
-        self.protein = protein
+class Student(Person):
+    def __init__(self, name, major):
+        super().__init__(name)
+        self.major = major
 
-    def describe(self):
-        return super().describe() + f" -> {self.protein}"
+    def intro(self):
+        return super().intro() + f"，专业是 {self.major}"
 
-print(CodingSeq("atg", "M").describe())
+print(Student("小满", "计算机").intro())
 </script>
 </div>
 
 ??? question "代码填空 1 参考答案与解析"
     **两处答案**：
 
-    1. `___.__init__(seq)` 填 **`super()`**：调用父类 `Seq` 的构造方法初始化 `self.seq`，再执行 `self.protein = protein`；
-    2. `return ___ + f" -> {self.protein}"` 填 **`super().describe()`**：调用被重写的父类 `describe()`，得到 `"Seq(ATG)"`，再拼接 `" -> M"`。
+    1. `___.__init__(name)` 填 **`super()`**：调用父类 `Person` 的构造方法初始化 `self.name`，再执行 `self.major = major`；
+    2. `return ___ + f"，专业是 {self.major}"` 填 **`super().intro()`**：调用被重写的父类 `intro()`，得到 `"我是 小满"`，再拼接专业信息。
 
     完整代码：
 
     ```python
-    class Seq:
-        def __init__(self, seq):
-            self.seq = seq.upper()
+    class Person:
+        def __init__(self, name):
+            self.name = name
 
-        def describe(self):
-            return f"Seq({self.seq})"
+        def intro(self):
+            return f"我是 {self.name}"
 
-    class CodingSeq(Seq):
-        def __init__(self, seq, protein):
-            super().__init__(seq)
-            self.protein = protein
+    class Student(Person):
+        def __init__(self, name, major):
+            super().__init__(name)
+            self.major = major
 
-        def describe(self):
-            return super().describe() + f" -> {self.protein}"
+        def intro(self):
+            return super().intro() + f"，专业是 {self.major}"
 
-    print(CodingSeq("atg", "M").describe())
+    print(Student("小满", "计算机").intro())
     ```
 
     **要点**：
 
-    - `cls`/`self` 别混：`super().__init__(seq)` 里不要再手动写 `self`，`super()` 会自动绑定当前对象；写成 `Seq.__init__(self, seq)` 也能工作，但 `super()` 更符合多继承的 MRO 规则。
-    - 第一空如果写成 `Seq.__init__(seq)`，会把 `seq` 误当成 `self`，报错；正确是 `super().__init__(seq)` 或 `Seq.__init__(self, seq)`。
-    - 第二空如果只写 `self.describe()` 会无限递归，报 `RecursionError`；要复用父类实现必须用 `super().describe()`。
-    - `CodingSeq("atg", "M")` 构造时 `seq.upper()` 得到 `"ATG"`，所以输出 `Seq(ATG) -> M`。
+    - `super().__init__(name)` 里不要再手动写 `self`，`super()` 会自动绑定当前对象；写成 `Person.__init__(self, name)` 也能工作，但 `super()` 更符合多继承的 MRO 规则。
+    - 第一空如果写成 `Person.__init__(name)`，会把 `name` 误当成 `self`，报错。
+    - 第二空如果只写 `self.intro()` 会无限递归，报 `RecursionError`；要复用父类实现必须用 `super().intro()`。
 
 **2.** 补全抽象基类的定义与实现。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-H2O
+汪！
 ```
 
 其余代码已锁定：
@@ -545,38 +543,38 @@ H2O
 <script type="text/x-python">
 from abc import ABC, ___            # ① 导入抽象方法装饰器
 
-class Molecule(___):                # ② 让 Molecule 成为抽象基类
+class Animal(___):                  # ② 让 Animal 成为抽象基类
     @abstractmethod
-    def formula(self):
+    def speak(self):
         pass
 
-class Water(Molecule):
+class Dog(Animal):
     def ___(self):                  # ③ 实现父类要求的抽象方法
-        return "H2O"
+        return "汪！"
 
-print(Water().formula())
+print(Dog().speak())
 </script>
 <script type="text/x-python" data-py-answer>
 from abc import ABC, abstractmethod
 
-class Molecule(ABC):
+class Animal(ABC):
     @abstractmethod
-    def formula(self):
+    def speak(self):
         pass
 
-class Water(Molecule):
-    def formula(self):
-        return "H2O"
+class Dog(Animal):
+    def speak(self):
+        return "汪！"
 
-print(Water().formula())
+print(Dog().speak())
 </script>
 </div>
 
 ??? question "代码填空 2 参考答案与解析"
     **三处答案**：
 
-    1. `from abc import ABC, ___` 填 **`abstractmethod`**：后面用 `@abstractmethod` 装饰 `formula`，必须先把这个名字导入当前命名空间；
-    2. `class Molecule(___):` 填 **`ABC`**：让 `Molecule` 继承抽象基类 `ABC`，它就成为不能直接实例化的抽象基类；
-    3. `def ___(self):` 填 **`formula`**：子类必须实现与抽象方法同名的方法，签名与父类一致。若写成其他名字（如 `get_formula`），`Water` 仍然缺少抽象方法 `formula`，实例化 `Water()` 时会抛 `TypeError: Can't instantiate abstract class Water with abstract method formula`。
+    1. `from abc import ABC, ___` 填 **`abstractmethod`**：后面用 `@abstractmethod` 装饰 `speak`，必须先把这个名字导入当前命名空间；
+    2. `class Animal(___):` 填 **`ABC`**：让 `Animal` 继承抽象基类 `ABC`，它就成为不能直接实例化的抽象基类；
+    3. `def ___(self):` 填 **`speak`**：子类必须实现与抽象方法同名的方法，签名与父类一致。若写成其他名字（如 `bark`），`Dog` 仍然缺少抽象方法 `speak`，实例化 `Dog()` 时会抛 `TypeError: Can't instantiate abstract class Dog with abstract method speak`。
 
-    输出 `H2O`。补充：`Molecule()` 本身不能实例化，同样会抛 `TypeError`；抽象基类的作用正是把这些错误从运行到 `formula()` 时才出现，提前到创建对象时就暴露。
+    输出 `汪！`。补充：`Animal()` 本身不能实例化，同样会抛 `TypeError`；抽象基类的作用正是把这些错误从运行到 `speak()` 时才出现，提前到创建对象时就暴露。

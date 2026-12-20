@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 302" width="720" height="302" role="img" aria-labelledby="title desc">
   <title id="title">组合优于继承：is-a 与 has-a</title>
-  <desc id="desc">左侧继承：Analysis 父类定义 read、stats、report，GCReport 与 VariantReport 继承它，父类改动会波及所有子类；右侧组合：Report 类持有 reader、stats、writer 三个对象并把工作委托给它们，替换组件即可改变行为。</desc>
+  <desc id="desc">左侧继承：Exporter 父类定义 load、format、save，CSVExporter 与 JSONExporter 继承它，父类改动会波及所有子类；右侧组合：Receipt 类持有 price 和 discount 对象并把计算委托给 discount，替换优惠对象即可改变行为。</desc>
   <style>
     .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
     .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
@@ -27,19 +27,19 @@
   <text class="tt panel-title" x="30" y="72" fill="#0a7669">继承：is-a（子类“是一种”父类）</text>
 
   <rect x="88" y="84" width="192" height="46" rx="8" fill="#ffffff" stroke="#0a7669" stroke-width="1.4"/>
-  <text class="tt mono code" x="100" y="103">class Analysis</text>
-  <text class="tt badge" x="100" y="121" fill="#0a7669">read() · stats() · report()</text>
+  <text class="tt mono code" x="100" y="103">class Exporter</text>
+  <text class="tt badge" x="100" y="121" fill="#0a7669">load() · format() · save()</text>
 
   <line x1="140" y1="130" x2="112" y2="158" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
   <line x1="228" y1="130" x2="256" y2="158" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
 
   <rect x="34" y="160" width="140" height="50" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
-  <text class="tt mono code" x="44" y="179">class GCReport</text>
-  <text class="tt badge" x="44" y="197" fill="#0a7669">继承 Analysis</text>
+  <text class="tt mono code" x="44" y="179">class CSVExporter</text>
+  <text class="tt badge" x="44" y="197" fill="#0a7669">继承 Exporter</text>
 
   <rect x="190" y="160" width="150" height="50" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.3"/>
-  <text class="tt mono code" x="200" y="179">class VariantReport</text>
-  <text class="tt badge" x="200" y="197" fill="#0a7669">继承 Analysis</text>
+  <text class="tt mono code" x="200" y="179">class JSONExporter</text>
+  <text class="tt badge" x="200" y="197" fill="#0a7669">继承 Exporter</text>
 
   <text class="tt note" x="30" y="228">子类自动拥有父类全部方法，父类一改，</text>
   <text class="tt note" x="30" y="244">所有子类都受影响；层级越深越难修改。</text>
@@ -49,25 +49,23 @@
   <rect x="368" y="50" width="336" height="212" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
   <text class="tt panel-title" x="382" y="72" fill="#9a5a12">组合：has-a（对象“有一个”其他对象）</text>
 
-  <rect x="382" y="100" width="104" height="62" rx="8" fill="#ffffff" stroke="#c9791a" stroke-width="1.4"/>
-  <text class="tt mono code" x="394" y="122">class Report</text>
-  <text class="tt mono code" x="394" y="142">def run(): …</text>
+  <rect x="382" y="102" width="110" height="64" rx="8" fill="#ffffff" stroke="#c9791a" stroke-width="1.4"/>
+  <text class="tt mono code" x="394" y="124">class Receipt</text>
+  <text class="tt mono code" x="394" y="144">def show(): …</text>
 
-  <line x1="486" y1="118" x2="528" y2="116" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
-  <line x1="486" y1="132" x2="528" y2="146" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
-  <line x1="486" y1="150" x2="528" y2="178" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <line x1="492" y1="124" x2="524" y2="122" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <line x1="492" y1="146" x2="524" y2="166" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
 
-  <rect x="532" y="96" width="162" height="32" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
-  <text class="tt mono code" x="542" y="116">self.reader：读取序列</text>
+  <rect x="530" y="98" width="168" height="40" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="542" y="115">self.price</text>
+  <text class="tt badge" x="542" y="131" fill="#5c6f6b">订单原价</text>
 
-  <rect x="532" y="136" width="162" height="32" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
-  <text class="tt mono code" x="542" y="156">self.stats：计算 GC</text>
+  <rect x="530" y="144" width="168" height="40" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code" x="542" y="161">self.discount</text>
+  <text class="tt badge" x="542" y="177" fill="#9a5a12">优惠策略：apply(price)</text>
 
-  <rect x="532" y="176" width="160" height="32" rx="8" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.3"/>
-  <text class="tt mono code" x="542" y="196">self.writer：输出报告</text>
-
-  <text class="tt note" x="382" y="226">Report 只负责调度，具体工作委托给持有的对象，</text>
-  <text class="tt note" x="382" y="242">构造时还能注入不同的实现，替换组件就能改变行为。</text>
+  <text class="tt note" x="382" y="226">Receipt 只负责组装，优惠计算委托给持有的对象，</text>
+  <text class="tt note" x="382" y="242">构造时还能注入不同的优惠，替换组件就能改变行为。</text>
 
   <text class="tt note" x="24" y="280">先问“是不是一种”：是，才用继承；如果只是“用到了它”，就把对方作为属性持有，用组合和委托完成协作。</text>
 </svg>

@@ -26,8 +26,8 @@ comment_id: python-other-paradigms
 2. 没有**副作用**（side effect）：不修改全局变量或可变参数，不打印、不读写文件、不访问网络。
 
 ```python
-def gc_content(seq):              # 纯函数：只看参数，只返回结果
-    return sum(ch in "GC" for ch in seq) / len(seq)
+def word_count(text):             # 纯函数：只看参数，只返回结果
+    return len(text.split())
 
 def scale_in_place(scores):       # 不纯：原地修改传入的列表，还打印了内容
     for i in range(len(scores)):
@@ -59,7 +59,7 @@ print(with_tax, prices)
 
 - `sorted(nums)` 返回排好序的**新列表**，`nums.sort()` 才是原地排序（返回 `None`）；
 - `s.strip()`、`s.upper()`、`s.replace(...)` 都返回新字符串；
-- 要“修改”列表可以写 `scores + [extra]`，要“修改”字典可以写 `{**old, "GC": 0.52}` 或 `old | {"GC": 0.52}`。
+- 要“修改”列表可以写 `scores + [extra]`，要“修改”字典可以写 `{**old, "theme": "dark"}` 或 `old | {"theme": "dark"}`。
 
 <div class="py-run" data-py-run data-title="返回新列表，原列表保持不变">
 <script type="text/x-python">
@@ -86,11 +86,11 @@ def apply_twice(func, value):
 def shout(text):
     return text.upper() + "!"
 
-print(apply_twice(shout, "atgc"))
+print(apply_twice(shout, "moyu"))
 </script>
 </div>
 
-输出 `ATGC!!`：`apply_twice` 不关心 `func` 具体做什么，只负责调用两次；`shout` 第一次返回 `"ATGC!"`，第二次再变大写并加感叹号，得到 `"ATGC!!"`。函数作为返回值（闭包）在 1.7 已经见过，后续学习装饰器时还会继续使用这些概念。
+输出 `MOYU!!`：`apply_twice` 不关心 `func` 具体做什么，只负责调用两次；`shout` 第一次返回 `"MOYU!"`，第二次再变大写并加感叹号，得到 `"MOYU!!"`。函数作为返回值（闭包）在 1.7 已经见过，后续学习装饰器时还会继续使用这些概念。
 
 **取舍**：函数式写法适合数据清洗、批量转换这类“输入一批数据、输出一批新数据”的任务；但嵌套过多的匿名函数、把所有代码挤成一行会降低可读性，不可变也可能带来额外开销。核心计算尽量纯，副作用放到边界。
 
@@ -143,7 +143,7 @@ temps.next(38.8)
 
 输出依次是 `记录 36.5`、`正常`、`记录 38.8`、`告警`。`temps` 是数据源，`subscribe()` 把回调登记到 `subs`，`next()` 把新值推给所有订阅者；两个订阅者互不知晓，各自对同一个值做出不同反应。实际使用的 ReactiveX 模型（Python 实现是第三方库 RxPY）在此基础上增加了操作符、完成/错误处理和异步调度。
 
-**典型场景**：GUI 与前端的事件和搜索框防抖、传感器与测序仪进度监控、WebSocket 推送与消息队列消费、日志和交易的流式处理。它和异步编程经常一起使用，但不是同一个概念：异步解决“等待 I/O 不阻塞”，响应式解决“数据变化如何传播和变换”。
+**典型场景**：GUI 与前端的事件和搜索框防抖、传感器与设备进度监控、WebSocket 推送与消息队列消费、日志和交易的流式处理。它和异步编程经常一起使用，但不是同一个概念：异步解决“等待 I/O 不阻塞”，响应式解决“数据变化如何传播和变换”。
 
 **取舍**：响应式让生产者与消费者解耦、操作符可组合复用；但值由框架推送，调试调用栈更分散，忘掉取消订阅还会造成资源泄漏或重复回调。简单的一次性列表处理不需要响应式。
 
@@ -151,33 +151,33 @@ temps.next(38.8)
 
 ### 继承与组合
 
-继承表达 **is-a**（是一种）：`DNASequence` 是一种 `Sequence`。组合表达 **has-a**（有一个）：一个报告对象**持有一个**统计器对象，把统计工作**委托**给它。设计模式里有一条原则：**优先使用对象组合，而不是类继承**。
+继承表达 **is-a**（是一种）：`Student` 是一种 `Person`。组合表达 **has-a**（有一个）：一个收据对象**持有一个**优惠对象，把优惠计算**委托**给它。设计模式里有一条原则：**优先使用对象组合，而不是类继承**。
 
 继承的问题在于耦合紧：子类依赖父类实现，父类一改，所有子类都可能受影响（“脆弱的基类”）；需求一变就容易不断派生新子类，层级膨胀；而且对象创建后类型固定，运行时很难换掉行为。组合把可复用的能力拆成独立的小对象，在目标类里以属性持有它们，通过构造函数传入不同实现，也就是**依赖注入**：
 
 <figure class="doc-figure doc-figure--diagram">
-  <img src="./composition-vs-inheritance.svg" alt="继承与组合对比图：左侧 Analysis 父类定义 read、stats、report，GCReport 与 VariantReport 继承它，父类改动波及所有子类；右侧 Report 类持有 reader、stats、writer 三个对象并把工作委托给它们，替换组件即可改变行为" width="720" height="302" loading="lazy">
+  <img src="./composition-vs-inheritance.svg" alt="继承与组合对比图：左侧 Exporter 父类定义 load、format、save，CSVExporter 与 JSONExporter 继承它，父类改动波及所有子类；右侧 Receipt 类持有 price 和 discount 对象并把计算委托给 discount，替换优惠对象即可改变行为" width="720" height="302" loading="lazy">
   <figcaption>继承让子类“是一种”父类，复用方便但耦合紧；组合让对象“有一个”协作者，构造时注入不同实现，行为可以替换。</figcaption>
 </figure>
 
 <div class="py-run" data-py-run data-title="组合：持有协作者并委托工作">
 <script type="text/x-python">
-class GCStats:
-    def compute(self, seq):
-        return sum(ch in "GC" for ch in seq) / len(seq)
+class Discount:
+    def apply(self, price):
+        return price * 0.8
 
-class Report:
-    def __init__(self, seq, stats):
-        self.seq = seq
-        self.stats = stats          # 组合：持有一个统计器对象
+class Receipt:
+    def __init__(self, price, discount):
+        self.price = price
+        self.discount = discount      # 组合：持有一个优惠对象
     def show(self):
-        return f"GC = {self.stats.compute(self.seq):.0%}"
+        return f"实付 {self.discount.apply(self.price):.2f} 元"
 
-print(Report("ATGC", GCStats()).show())
+print(Receipt(100, Discount()).show())
 </script>
 </div>
 
-输出 `GC = 50%`。`Report` 没有继承 `GCStats`，而是持有一个有 `compute()` 方法的对象，并调用 `self.stats.compute(self.seq)`，这叫**委托**。想换一种统计方式，只要传入另一个实现了 `compute()` 的对象；单元测试时也可以传入返回固定值的“假统计器”。**什么时候仍然用继承？** 当子类确实“是一种”父类，并且需要复用父类的接口和实现时，例如 `DNASequence` 与 `Sequence`。
+输出 `实付 80.00 元`。`Receipt` 没有继承 `Discount`，而是持有一个有 `apply()` 方法的对象，并调用 `self.discount.apply(self.price)`，这叫**委托**。想换一种优惠方式，只要传入另一个实现了 `apply()` 的对象；单元测试时也可以传入返回固定值的“假优惠”。**什么时候仍然用继承？** 当子类确实“是一种”父类，并且需要复用父类的接口和实现时，例如 `Student` 与 `Person`。
 
 ### 函数组合与管道
 
@@ -193,11 +193,11 @@ def compose(*funcs):
     return run
 
 normalize = compose(str.strip, str.upper)
-print(normalize("  atgc  "))
+print(normalize("  moyu  "))
 </script>
 </div>
 
-输出 `ATGC`。`compose(str.strip, str.upper)` 得到的新函数等价于 `x -> str.strip(str.upper(x))`，`reversed(funcs)` 让列表里最后一个函数先执行。Unix 管道（`grep ... | sort | uniq`）、中间件链、`@decorator` 一层层包装函数，本质上都是组合：每一步只做一件事，通过统一接口拼接。组合的价值在于**单一职责、可替换、可拼装、易测试**。
+输出 `MOYU`。`compose(str.strip, str.upper)` 得到的新函数等价于 `x -> str.strip(str.upper(x))`，`reversed(funcs)` 让列表里最后一个函数先执行。Unix 管道（`grep ... | sort | uniq`）、中间件链、`@decorator` 一层层包装函数，本质上都是组合：每一步只做一件事，通过统一接口拼接。组合的价值在于**单一职责、可替换、可拼装、易测试**。
 
 ## 三种思想如何配合
 
@@ -205,10 +205,10 @@ print(normalize("  atgc  "))
 
 | 场景 | 思想 | 做法 |
 | --- | --- | --- |
-| 读取文件、保存状态 | 面向对象 | `FastaReader` 类持有路径，提供 `read()` |
-| 计算指标、清洗数据 | 函数式 | 纯函数输入输出确定，不修改外部状态 |
-| 实时推送质量指标 | 响应式 | `Subject` 推送，报警器与日志器订阅 |
-| 组装整个流程 | 组合式 | `Monitor` 构造时注入 `reader`、`stats` 等组件 |
+| 读取文件、保存状态 | 面向对象 | `FileReader` 类持有路径，提供 `read()` |
+| 清洗和转换文本 | 函数式 | 纯函数输入输出确定，不修改外部状态 |
+| 实时推送状态变化 | 响应式 | `Subject` 推送，报警器与日志器订阅 |
+| 组装整个流程 | 组合式 | `Pipeline` 构造时注入 `reader`、`formatter` 等组件 |
 
 函数式让计算纯粹可预测，响应式让变化有章可循，组合式让结构保持低耦合；它们共同的目标是**降低复杂度**，让每个部分容易理解、测试和替换。
 
@@ -227,7 +227,7 @@ print(normalize("  atgc  "))
 ??? question "名词解释 1 参考答案"
     **函数式编程**：把程序看作函数的求值，强调纯函数、不可变数据和函数作为一等公民，用声明式的方式描述数据变换。Python 支持多范式，不是纯函数式语言，但可以吸收这些思想。
 
-    **纯函数**：对相同的输入永远返回相同的输出，并且没有副作用的函数。例如 `add_tax(price)`、`gc_content(seq)`；它们的结果只由参数决定，因此可预测、易测试、可缓存，也便于并行。
+    **纯函数**：对相同的输入永远返回相同的输出，并且没有副作用的函数。例如 `add_tax(price)`、`word_count(text)`；它们的结果只由参数决定，因此可预测、易测试、可缓存，也便于并行。
 
     **副作用**：函数执行时对外部产生的影响，包括修改全局变量或可变参数、打印、读写文件、访问网络、依赖当前时间或随机数等。实际程序需要在程序边界读写数据，函数式的做法是把纯函数放在计算核心，把副作用集中到边界处理。
 
@@ -236,7 +236,7 @@ print(normalize("  atgc  "))
 ??? question "名词解释 2 参考答案"
     **不可变数据**：对象创建后值不能被修改，需要变化时创建新对象。Python 中 `int`、`float`、`str`、`tuple`、`frozenset` 不可变，`list`、`dict`、`set` 可变。`sorted()` 返回新列表而 `list.sort()` 原地修改；`scores + [extra]` 返回新列表而 `scores.append(extra)` 修改原列表。不可变数据可以放心共享，不必担心被别的函数悄悄改掉；代价是频繁修改会产生新对象。
 
-    **高阶函数**：接收函数作为参数，或者返回函数的函数。例如 `sorted(..., key=...)`、`apply_twice(shout, "atgc")`，以及返回内层函数的闭包工厂。它的前提是函数在 Python 中是一等公民：可以赋给变量、作为参数传递、作为返回值返回。
+    **高阶函数**：接收函数作为参数，或者返回函数的函数。例如 `sorted(..., key=...)`、`apply_twice(shout, "moyu")`，以及返回内层函数的闭包工厂。它的前提是函数在 Python 中是一等公民：可以赋给变量、作为参数传递、作为返回值返回。
 
 **3.** 响应式编程、Observable、Operator、Subscription
 
@@ -254,16 +254,16 @@ print(normalize("  atgc  "))
 ??? question "名词解释 4 参考答案"
     **组合优于继承**：面向对象设计原则，指复用与扩展行为时优先考虑对象组合（has-a，“有一个”），而不是类继承（is-a，“是一种”）。继承耦合紧、父类改动会波及子类、层级容易膨胀且运行期无法替换行为；组合把职责拆成独立小对象，在类中持有它们并在需要时替换。真正的分类层级仍应使用继承。
 
-    **委托**：对象把工作交给它持有的另一个对象完成，例如 `Report.show()` 中调用 `self.stats.compute(self.seq)`，本身不实现统计逻辑。
+    **委托**：对象把工作交给它持有的另一个对象完成，例如 `Receipt.show()` 中调用 `self.discount.apply(self.price)`，本身不实现优惠计算逻辑。
 
-    **依赖注入**：对象的依赖不在内部写死创建，而是通过构造参数等从外部传入，例如 `Report(seq, GCStats())`。这样可以替换实现（换成另一个统计器）、在运行期灵活组合，测试时也能传入假对象。
+    **依赖注入**：对象的依赖不在内部写死创建，而是通过构造参数等从外部传入，例如 `Receipt(100, Discount())`。这样可以替换实现（换成另一个优惠对象）、在运行期灵活组合，测试时也能传入假对象。
 
 ## 【选择题】
 
 **1.** 下列函数中，属于**纯函数**的是？
 
 - A. `print_report(name)`：把报告打印到屏幕后返回 `None`
-- B. `gc_content(seq)`：只根据参数 `seq` 计算并返回 GC 比例，不修改任何外部状态
+- B. `word_count(text)`：只根据参数 `text` 统计并返回单词数，不修改任何外部状态
 - C. `normalize_file(path)`：读取文件内容并把结果写入同目录的新文件
 - D. `now()`：调用 `datetime.now()` 返回当前时间
 
@@ -322,35 +322,35 @@ def compose(*funcs):
     return run
 
 step = compose(str.upper, lambda s: s + "!")
-print(step("atgc"))
+print(step("moyu"))
 ```
 
-- A. `ATGC!`
-- B. `atgc!`
-- C. `ATGC`
-- D. `!ATGC`
+- A. `MOYU!`
+- B. `moyu!`
+- C. `MOYU`
+- D. `!MOYU`
 
 ??? question "第 4 题参考答案与解析"
-    **A（`ATGC!`）**。
+    **A（`MOYU!`）**。
 
-    `compose(f, g)` 的语义是 `f(g(x))`，所以 `compose(str.upper, lambda s: s + "!")` 先执行最后一个函数“末尾加 `!`”，再执行 `str.upper`：`"atgc"` → `"atgc!"` → `"ATGC!"`。代码里的 `reversed(funcs)` 正是为了让列表最后一个函数最先执行；若写成正序，含义会变成 `str.upper` 先算再加 `!`，在这两个函数上碰巧结果相同，但换成 `str.strip` 与“末尾加 `!`”这类不能交换的函数就会得到不同结果。
+    `compose(f, g)` 的语义是 `f(g(x))`，所以 `compose(str.upper, lambda s: s + "!")` 先执行最后一个函数“末尾加 `!`”，再执行 `str.upper`：`"moyu"` → `"moyu!"` → `"MOYU!"`。代码里的 `reversed(funcs)` 正是为了让列表最后一个函数最先执行；若写成正序，含义会变成 `str.upper` 先算再加 `!`，在这两个函数上碰巧结果相同，但换成 `str.strip` 与“末尾加 `!`”这类不能交换的函数就会得到不同结果。
 
 **5.** （多选）关于组合式与“组合优于继承”，下列说法正确的是？
 
 - A. 继承表达 is-a（是一种）关系，组合表达 has-a（有一个）关系
-- B. `Report("ATGC", GCStats())` 把统计器作为参数传入，换成一个同样有 `compute()` 方法的对象就能改变行为
+- B. `Receipt(100, Discount())` 把优惠对象作为参数传入，换成一个同样有 `apply()` 方法的对象就能改变行为
 - C. 子类确实是父类的一种时应优先考虑继承，其他复用能力的情况优先考虑组合
 - D. “组合优于继承”意味着应该彻底禁止使用继承
-- E. 委托是组合的常见手段，例如 `Report.show()` 中调用 `self.stats.compute(self.seq)`
+- E. 委托是组合的常见手段，例如 `Receipt.show()` 中调用 `self.discount.apply(self.price)`
 
 ??? question "第 5 题参考答案与解析"
     **A、B、C、E**。
 
     - **A 正确**：继承表达“是一种”，组合表达“有一个”。
-    - **B 正确**：这是构造函数注入（依赖注入），替换传入的对象即可改变行为，`Report` 的代码不用改。
-    - **C 正确**：真正的 is-a 关系仍应使用继承，例如 `DNASequence` 是一种 `Sequence`。
+    - **B 正确**：这是构造函数注入（依赖注入），替换传入的对象即可改变行为，`Receipt` 的代码不用改。
+    - **C 正确**：真正的 is-a 关系仍应使用继承，例如 `Student` 是一种 `Person`。
     - **D 错误**：组合优于继承是“优先考虑组合、慎用继承”，不是禁止继承。
-    - **E 正确**：`self.stats.compute(self.seq)` 把计算工作交给持有的对象完成，就是委托。
+    - **E 正确**：`self.discount.apply(self.price)` 把优惠计算交给持有的对象完成，就是委托。
 
 ## 【简答题】
 
@@ -380,23 +380,23 @@ print(step("atgc"))
 
     **应用场景**：例如温度传感器实时监控——数据源不断推送温度读数，经过“只保留超过 37.5 的值”的过滤和“格式化为告警文本”的映射后，推送给记录日志和发送告警两个订阅者；又如前端搜索框配合防抖操作符，在用户停止输入几百毫秒后才发起搜索。
 
-**问题3**：什么是“组合优于继承”？以 `Report` 与统计器为例说明组合的做法和好处，并说明什么时候仍应使用继承。
+**问题3**：什么是“组合优于继承”？以 `Receipt` 与优惠对象为例说明组合的做法和好处，并说明什么时候仍应使用继承。
 
 ??? question "问题 3 参考答案"
     **含义**：设计类关系时优先考虑**对象组合**（has-a，一个对象持有另一个对象并把工作委托给它），而不是使用**类继承**（is-a，子类继承父类）。继承耦合紧，父类一改会波及所有子类，需求变化容易导致子类膨胀，而且对象创建后难以在运行期替换行为。
 
-    **例子**：把统计逻辑拆成 `GCStats` 类，提供 `compute(seq)` 方法；`Report` 在 `__init__(self, seq, stats)` 中保存传入的 `stats`，`show()` 调用 `self.stats.compute(self.seq)`（委托）。要换用 AT 含量统计，只需传入另一个有 `compute()` 方法的对象；测试时可以传入返回固定值的假对象，`Report` 的代码一行都不用改。
+    **例子**：把优惠逻辑拆成 `Discount` 类，提供 `apply(price)` 方法；`Receipt` 在 `__init__(self, price, discount)` 中保存传入的 `discount`，`show()` 调用 `self.discount.apply(self.price)`（委托）。要换成半价优惠，只需传入另一个有 `apply()` 方法的对象；测试时可以传入返回固定价格的假对象，`Receipt` 的代码一行都不用改。
 
     **好处**：单一职责、耦合低、可替换、可组合、易测试。
 
-    **何时用继承**：子类确实“是一种”父类，并且需要复用父类的接口和实现时，例如 `DNASequence` 是一种 `Sequence`，拥有 `length()`、`describe()` 等共同接口。
+    **何时用继承**：子类确实“是一种”父类，并且需要复用父类的接口和实现时，例如 `Student` 是一种 `Person`，拥有 `name`、`intro()` 等共同接口。
 
 ## 【代码填空】
 
 **1.** 补全函数组合。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-ATGC!
+MOYU!
 ```
 
 其余代码已锁定：
@@ -411,7 +411,7 @@ def compose(*funcs):
     return ___                      # ③ 返回组装好的函数
 
 shout = compose(str.upper, lambda s: s + "!")
-print(shout("atgc"))
+print(shout("moyu"))
 </script>
 <script type="text/x-python" data-py-answer>
 def compose(*funcs):
@@ -422,7 +422,7 @@ def compose(*funcs):
     return run
 
 shout = compose(str.upper, lambda s: s + "!")
-print(shout("atgc"))
+print(shout("moyu"))
 </script>
 </div>
 
@@ -433,66 +433,66 @@ print(shout("atgc"))
     2. `x = ___(x)` 填 **`func`**：把当前累积结果传给当前函数，结果再交给下一轮；
     3. `return ___` 填 **`run`**：`compose` 返回的是一个记住 `funcs` 的新函数，调用它时才真正执行；写 `run(x)` 会在 `compose` 时就用未定义的 `x` 调用而报错。
 
-    执行过程：`reversed(funcs)` 先取到 `lambda s: s + "!"`，`"atgc"` 变成 `"atgc!"`；再取 `str.upper`，变成 `"ATGC!"`。若误写成 `for func in funcs`，顺序就变成先变大写再加 `!`，对这两个函数碰巧结果相同；换成 `compose(lambda s: s + "!", str.strip)("  atgc  ")` 就能看出顺序差别。
+    执行过程：`reversed(funcs)` 先取到 `lambda s: s + "!"`，`"moyu"` 变成 `"moyu!"`；再取 `str.upper`，变成 `"MOYU!"`。若误写成 `for func in funcs`，顺序就变成先变大写再加 `!`，对这两个函数碰巧结果相同；换成 `compose(lambda s: s + "!", str.strip)("  moyu  ")` 就能看出顺序差别。
 
 **2.** 补全组合式设计。需要补全 **3 处 `___`**，使程序输出：
 
 ```text
-GC = 50%
-AT = 50%
+原价 = 100.0 元
+半价 = 50.0 元
 ```
 
 其余代码已锁定：
 
 <div class="py-run" data-py-run data-title="代码填空：对象组合与委托" data-py-answer>
 <script type="text/x-python">
-class GCStats:
-    def compute(self, seq):
-        return sum(ch in "GC" for ch in seq) / len(seq)
+class NoDiscount:
+    def apply(self, price):
+        return price
 
-class ATStats:
-    def compute(self, seq):
-        return sum(ch in "AT" for ch in seq) / len(seq)
+class HalfPrice:
+    def apply(self, price):
+        return price / 2
 
-class Report:
-    def __init__(self, seq, stats):
-        self.seq = seq
-        ___.stats = stats                 # ① 把协作者保存为实例属性
+class Receipt:
+    def __init__(self, price, discount):
+        self.price = price
+        ___.discount = discount           # ① 把协作者保存为实例属性
     def show(self, label):
-        value = ___.stats.compute(___ )   # ② 委托；③ 传入持有的序列
-        return f"{label} = {value:.0%}"
+        value = ___.discount.apply(___ )  # ② 委托；③ 传入持有的价格
+        return f"{label} = {value:.1f} 元"
 
-print(Report("ATGC", GCStats()).show("GC"))
-print(Report("ATGC", ATStats()).show("AT"))
+print(Receipt(100, NoDiscount()).show("原价"))
+print(Receipt(100, HalfPrice()).show("半价"))
 </script>
 <script type="text/x-python" data-py-answer>
-class GCStats:
-    def compute(self, seq):
-        return sum(ch in "GC" for ch in seq) / len(seq)
+class NoDiscount:
+    def apply(self, price):
+        return price
 
-class ATStats:
-    def compute(self, seq):
-        return sum(ch in "AT" for ch in seq) / len(seq)
+class HalfPrice:
+    def apply(self, price):
+        return price / 2
 
-class Report:
-    def __init__(self, seq, stats):
-        self.seq = seq
-        self.stats = stats
+class Receipt:
+    def __init__(self, price, discount):
+        self.price = price
+        self.discount = discount
 
     def show(self, label):
-        value = self.stats.compute(self.seq)
-        return f"{label} = {value:.0%}"
+        value = self.discount.apply(self.price)
+        return f"{label} = {value:.1f} 元"
 
-print(Report("ATGC", GCStats()).show("GC"))
-print(Report("ATGC", ATStats()).show("AT"))
+print(Receipt(100, NoDiscount()).show("原价"))
+print(Receipt(100, HalfPrice()).show("半价"))
 </script>
 </div>
 
 ??? question "代码填空 2 参考答案与解析"
     **三处答案**：
 
-    1. `___.stats = stats` 填 **`self`**：把传入的统计器保存为当前实例的属性，这就是组合；
-    2. `value = ___.stats.compute(...)` 填 **`self`**：通过持有的协作者调用方法，即委托；
-    3. `compute(___ )` 填 **`self.seq`**：统计器只负责计算，不保存序列，需要调用方把序列传进去。
+    1. `___.discount = discount` 填 **`self`**：把传入的优惠对象保存为当前实例的属性，这就是组合；
+    2. `value = ___.discount.apply(...)` 填 **`self`**：通过持有的协作者调用方法，即委托；
+    3. `apply(___ )` 填 **`self.price`**：优惠对象只负责计算，不保存订单价格，需要调用方把价格传进去。
 
-    两次调用分别注入 `GCStats()` 和 `ATStats()`，`Report` 的代码没有改动，只是持有的对象不同，于是分别输出 `GC = 50%` 和 `AT = 50%`。如果改用继承，就需要为两种统计各写一个 `Report` 子类；组合让行为在构造时就可以替换，也方便测试时传入假对象。
+    两次调用分别注入 `NoDiscount()` 和 `HalfPrice()`，`Receipt` 的代码没有改动，只是持有的对象不同，于是分别输出 `原价 = 100.0 元` 和 `半价 = 50.0 元`。如果改用继承，就需要为两种优惠各写一个 `Receipt` 子类；组合让行为在构造时就可以替换，也方便测试时传入假对象。

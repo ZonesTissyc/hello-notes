@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 326" width="720" height="326" role="img" aria-labelledby="title desc">
   <title id="title">模块、包与库的层次关系</title>
-  <desc id="desc">左侧目录树：mybio 目录含 __init__.py 是包，其中 io.py 与 stats.py 是模块，align 子目录也是子包，含 __init__.py 与 needleman.py 模块；右侧列出 import mybio.stats、from mybio.stats import gc_content、from mybio.align.needleman import align、from .stats import gc_content 四种导入写法及其访问方式。</desc>
+  <desc id="desc">左侧目录树：toolbox 目录含 __init__.py 是包，其中 text.py 与 utils.py 是模块，fmt 子目录也是子包，含 __init__.py 与 table.py 模块；右侧列出 import toolbox.text、from toolbox.text import word_count、from toolbox.fmt.table import render_row、from ..text import normalize 四种导入写法及其访问方式。</desc>
   <style>
     .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
     .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
@@ -18,19 +18,19 @@
   <rect x="16" y="48" width="366" height="230" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
   <text class="tt panel-title" x="30" y="70" fill="#0a7669">项目目录：包（目录）里放着模块（.py 文件）</text>
 
-  <text class="tt mono code" x="30" y="96" style="font-size:11px;font-weight:700;fill:#0a7669">mybio/</text>
+  <text class="tt mono code" x="30" y="96" style="font-size:11px;font-weight:700;fill:#0a7669">toolbox/</text>
   <text class="tt badge" x="112" y="96" fill="#0a7669">包 package</text>
   <text class="tt mono code" x="30" y="118">├── __init__.py</text>
   <text class="tt note" x="176" y="118">包初始化文件：导入包时执行一次</text>
-  <text class="tt mono code" x="30" y="140">├── io.py</text>
-  <text class="tt note" x="176" y="140">模块：read_fasta()</text>
-  <text class="tt mono code" x="30" y="162">├── stats.py</text>
-  <text class="tt note" x="176" y="162">模块：gc_content()</text>
-  <text class="tt mono code" x="30" y="184">└── align/</text>
+  <text class="tt mono code" x="30" y="140">├── text.py</text>
+  <text class="tt note" x="176" y="140">模块：word_count()、normalize()</text>
+  <text class="tt mono code" x="30" y="162">├── utils.py</text>
+  <text class="tt note" x="176" y="162">模块：reverse()</text>
+  <text class="tt mono code" x="30" y="184">└── fmt/</text>
   <text class="tt badge" x="112" y="184" fill="#0a7669">子包 subpackage</text>
   <text class="tt mono code" x="30" y="206">    ├── __init__.py</text>
-  <text class="tt mono code" x="30" y="228">    └── needleman.py</text>
-  <text class="tt note" x="200" y="228">模块：align()</text>
+  <text class="tt mono code" x="30" y="228">    └── table.py</text>
+  <text class="tt note" x="200" y="228">模块：render_row()</text>
 
   <text class="tt note" x="30" y="256">包可以包含子包，层级与目录一致；模块名是去掉 .py 的文件名。</text>
 
@@ -38,20 +38,20 @@
   <rect x="398" y="48" width="306" height="230" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
   <text class="tt panel-title" x="412" y="70" fill="#9a5a12">四种常用导入写法与访问方式</text>
 
-  <text class="tt mono code" x="412" y="94">import mybio.stats</text>
-  <text class="tt note" x="412" y="111">→ 访问 mybio.stats.gc_content(seq)</text>
+  <text class="tt mono code" x="412" y="94">import toolbox.text</text>
+  <text class="tt note" x="412" y="111">→ 访问 toolbox.text.word_count(s)</text>
 
-  <text class="tt mono code" x="412" y="134">from mybio.stats import gc_content</text>
-  <text class="tt note" x="412" y="151">→ 直接用 gc_content(seq)</text>
+  <text class="tt mono code" x="412" y="134">from toolbox.text import word_count</text>
+  <text class="tt note" x="412" y="151">→ 直接用 word_count(s)</text>
 
-  <text class="tt mono code" x="412" y="174">from mybio.align.needleman import align</text>
-  <text class="tt note" x="412" y="191">→ 直接用 align(seq1, seq2)</text>
+  <text class="tt mono code" x="412" y="174">from toolbox.fmt.table import render_row</text>
+  <text class="tt note" x="412" y="191">→ 直接用 render_row(cells)</text>
 
-  <text class="tt mono code" x="412" y="214">from .stats import gc_content</text>
-  <text class="tt note" x="412" y="231">→ 相对导入：包内部模块之间的引用</text>
+  <text class="tt mono code" x="412" y="214">from ..text import normalize</text>
+  <text class="tt note" x="412" y="231">→ 相对导入：包内模块之间引用（fmt/table.py）</text>
 
-  <text class="tt note" x="412" y="254" style="font-size:9.5px">import 把模块对象绑定到名字；</text>
-  <text class="tt note" x="412" y="269" style="font-size:9.5px">from...import 把模块里的名字绑定到当前命名空间。</text>
+  <text class="tt note" x="412" y="252" style="font-size:9.5px">import 把模块对象绑定到名字；</text>
+  <text class="tt note" x="412" y="267" style="font-size:9.5px">from...import 把模块里的名字绑定到当前命名空间。</text>
 
-  <text class="tt note" x="24" y="302">库 Library：一组提供某类功能的模块与包。标准库随 Python 自带（math、statistics、json…），第三方库需 pip 安装（numpy、Biopython…）。</text>
+  <text class="tt note" x="24" y="302">库 Library：一组提供某类功能的模块与包。标准库随 Python 自带（math、statistics、json…），第三方库需 pip 安装（requests、numpy…）。</text>
 </svg>
