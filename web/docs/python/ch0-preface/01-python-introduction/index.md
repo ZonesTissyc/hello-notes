@@ -60,10 +60,10 @@ comment_id: python-introduction
 
 | 序号 | 条目 | 细则 |
 | --- | --- | --- |
-| 1 | 常用通用模块 | 随机数 random、os 模块 |
+| 1 | 常用通用模块 | 随机数 random、eval()、exec() |
 | 2 | 正则表达式 | re 模块、通配符、match/search/findall/sub |
 | 3 | 网络编程 | socket（TCP/UDP）、urllib、poplib/smtplib |
 | 4 | 数据库编程 | sqlite3、SQL 增删改查 |
 | 5 | 并行程序设计 | threading、multiprocessing、GIL |
 | 6 | GUI 编程 | tkinter、turtle、事件驱动与回调 |
-| 7 | 其它程序设计 | 科学计算、机器学习、图像处理、嵌入式 |
+| 7 | 多领域应用 | 科学计算、机器学习、图像处理、嵌入式 |

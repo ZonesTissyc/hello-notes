@@ -64,6 +64,16 @@ nav = [
       { "3.7　异步架构" = "python/ch3-advanced-features/07-async-architecture/index.md" },
       { "第3单元测试" = "python/ch3-advanced-features/08-unit-test/index.md" },
     ] },
+    { "第4单元　高级应用" = [
+      { "4.1　常用通用模块" = "python/ch4-advanced-applications/01-common-modules/index.md" },
+      { "4.2　正则表达式" = "python/ch4-advanced-applications/02-regular-expressions/index.md" },
+      { "4.3　网络编程" = "python/ch4-advanced-applications/03-network-programming/index.md" },
+      { "4.4　数据库编程" = "python/ch4-advanced-applications/04-database-programming/index.md" },
+      { "4.5　并行程序设计" = "python/ch4-advanced-applications/05-parallel-programming/index.md" },
+      { "4.6　GUI 编程" = "python/ch4-advanced-applications/06-gui-programming/index.md" },
+      { "4.7　多领域应用" = "python/ch4-advanced-applications/07-multidomain-applications/index.md" },
+      { "第4单元测试" = "python/ch4-advanced-applications/08-unit-test/index.md" },
+    ] },
   ] },
 ]
 
