@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 378" width="720" height="378" role="img" aria-labelledby="title desc">
+  <title id="title">CPython 线程与进程：GIL 的作用与选择</title>
+  <desc id="desc">左侧是同一进程内的多个线程：线程共享进程的内存和全局变量，需要 Lock 保护共享数据；CPython 的 GIL 全局解释器锁保证同一时刻只有一个线程执行 Python 字节码，因此 CPU 密集任务用多线程不能利用多核加速，但 I/O 等待期间会释放 GIL，所以 I/O 密集任务仍可用线程并发。右侧是多个进程：每个进程有独立内存和自己的 GIL，可以同时运行在多个 CPU 核心上，适合 CPU 密集计算，但进程间通信需要 Queue 等机制，数据要可序列化。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 10.5px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="376" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">线程与进程：GIL 让线程共享一把锁，进程各用各的内存和 CPU</text>
+
+  <!-- 左：线程 -->
+  <rect x="20" y="46" width="332" height="240" rx="12" fill="#f5fbf9" stroke="#b9dfd5" stroke-width="1.3"/>
+  <text class="tt panel-title" x="34" y="66" fill="#0a7669">一个进程内的多个线程（threading）</text>
+
+  <rect x="34" y="78" width="304" height="62" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt note" x="46" y="96">共享：内存、全局变量、打开的文件</text>
+  <text class="tt mono code-sm" x="46" y="114">count += 1  →  竞态条件，需要 Lock</text>
+  <text class="tt mono code-sm" x="46" y="130">with lock:  count += 1</text>
+
+  <rect x="44" y="152" width="76" height="30" rx="8" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono code-sm" x="56" y="171">线程 1</text>
+  <rect x="132" y="152" width="76" height="30" rx="8" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono code-sm" x="144" y="171">线程 2</text>
+  <rect x="220" y="152" width="76" height="30" rx="8" fill="#eef9f6" stroke="#8fd0c2"/>
+  <text class="tt mono code-sm" x="232" y="171">线程 3</text>
+
+  <line x1="82" y1="184" x2="130" y2="204" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <line x1="170" y1="184" x2="170" y2="202" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <line x1="258" y1="184" x2="210" y2="204" stroke="#0a7669" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+
+  <rect x="118" y="206" width="104" height="30" rx="15" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt mono code-sm" x="148" y="225">GIL 锁</text>
+  <text class="tt note" x="34" y="254">同一时刻只有一个线程执行 Python 字节码</text>
+  <text class="tt note" x="34" y="270">CPU 密集：多线程不提速（还可能更慢）</text>
+
+  <!-- 右：进程 -->
+  <rect x="368" y="46" width="332" height="240" rx="12" fill="#fffaf2" stroke="#ecd2a4" stroke-width="1.3"/>
+  <text class="tt panel-title" x="382" y="66" fill="#9a5a12">多个独立进程（multiprocessing）</text>
+
+  <rect x="382" y="78" width="94" height="92" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt mono code-sm" x="392" y="96">进程 1</text>
+  <text class="tt note" x="392" y="114">独立内存</text>
+  <text class="tt note" x="392" y="130">自己的 GIL</text>
+  <text class="tt note" x="392" y="152" fill="#9a5a12">CPU 核心 1</text>
+
+  <rect x="487" y="78" width="94" height="92" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt mono code-sm" x="497" y="96">进程 2</text>
+  <text class="tt note" x="497" y="114">独立内存</text>
+  <text class="tt note" x="497" y="130">自己的 GIL</text>
+  <text class="tt note" x="497" y="152" fill="#9a5a12">CPU 核心 2</text>
+
+  <rect x="592" y="78" width="94" height="92" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt mono code-sm" x="602" y="96">进程 3</text>
+  <text class="tt note" x="602" y="114">独立内存</text>
+  <text class="tt note" x="602" y="130">自己的 GIL</text>
+  <text class="tt note" x="602" y="152" fill="#9a5a12">CPU 核心 3</text>
+
+  <text class="tt note" x="382" y="198">真正并行：多个进程同时运行在不同 CPU 核心上</text>
+  <text class="tt note" x="382" y="218">适合 CPU 密集计算（纯 Python 循环、数值处理）</text>
+  <text class="tt note" x="382" y="238">进程不共享全局变量，用 Queue / Pipe 传数据</text>
+  <text class="tt note" x="382" y="258">参数和返回值需要可序列化（pickle）</text>
+  <text class="tt note" x="382" y="276">Windows 下入口要写 if __name__ == "__main__":</text>
+
+  <!-- 底部选择 -->
+  <rect x="20" y="300" width="680" height="62" rx="10" fill="#ffffff" stroke="#d5e3df" stroke-width="1.2"/>
+  <text class="tt panel-title" x="34" y="320" fill="#0a7669">怎么选</text>
+  <text class="tt note" x="94" y="320">I/O 密集（网络请求、读写文件、等待接口）→ 线程（threading / ThreadPoolExecutor）或协程（asyncio）</text>
+  <text class="tt note" x="94" y="338">CPU 密集（大量计算、循环、加密压缩）→ 多进程（multiprocessing / ProcessPoolExecutor）或 NumPy 等原生扩展</text>
+  <text class="tt note" x="94" y="356">GIL 是 CPython 的实现细节：阻塞 I/O 时会释放 GIL，所以线程仍能改善 I/O 密集任务的吞吐。</text>
+</svg>

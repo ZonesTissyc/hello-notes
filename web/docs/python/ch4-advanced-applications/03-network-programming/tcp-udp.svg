@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" width="720" height="392" role="img" aria-labelledby="title desc">
+  <title id="title">TCP 与 UDP 的 socket 编程流程对比</title>
+  <desc id="desc">TCP 是面向连接的字节流协议：服务器依次调用 socket、bind、listen、accept 等待客户端，客户端调用 socket、connect 连接服务器，连接建立后双方用 sendall 发送字节、recv 接收字节，最后 close 关闭；TCP 保证可靠、有序，但没有消息边界。UDP 是无连接的数据报协议：服务器 socket 后 bind，双方用 sendto 发送一个数据报、recvfrom 接收数据报及对方地址，不需要 listen 和 accept；UDP 开销小、延迟低，但不保证到达、顺序，可能重复。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 10.5px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="390" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">TCP 与 UDP：一个先连再传字节流，一个直接发数据报</text>
+
+  <!-- TCP 面板 -->
+  <rect x="20" y="46" width="680" height="196" rx="12" fill="#f5fbf9" stroke="#b9dfd5" stroke-width="1.3"/>
+  <text class="tt panel-title" x="34" y="66" fill="#0a7669">TCP（SOCK_STREAM）：面向连接、可靠、有序的字节流</text>
+
+  <rect x="34" y="78" width="290" height="134" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt panel-title" x="46" y="97" fill="#17332e">服务器 tcp_server.py</text>
+  <text class="tt mono code" x="46" y="116">server = socket(AF_INET, SOCK_STREAM)</text>
+  <text class="tt mono code" x="46" y="133">server.bind(("127.0.0.1", 9000))</text>
+  <text class="tt mono code" x="46" y="150">server.listen(5)</text>
+  <text class="tt mono code" x="46" y="167">conn, addr = server.accept()  # 阻塞</text>
+  <text class="tt mono code" x="46" y="184">data = conn.recv(1024)        # bytes</text>
+  <text class="tt mono code" x="46" y="201">conn.sendall(reply.encode())</text>
+
+  <rect x="396" y="78" width="290" height="134" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt panel-title" x="408" y="97" fill="#17332e">客户端 tcp_client.py</text>
+  <text class="tt mono code" x="408" y="116">client = socket(AF_INET, SOCK_STREAM)</text>
+  <text class="tt mono code" x="408" y="133">client.connect(("127.0.0.1", 9000))</text>
+  <text class="tt mono code" x="408" y="150">client.sendall(msg.encode())</text>
+  <text class="tt mono code" x="408" y="167">reply = client.recv(1024)</text>
+  <text class="tt mono code" x="408" y="184">print(reply.decode("utf-8"))</text>
+  <text class="tt mono code" x="408" y="201">client.close()</text>
+
+  <line x1="352" y1="120" x2="368" y2="120" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <line x1="368" y1="152" x2="352" y2="152" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text class="tt note" x="334" y="114" fill="#0a7669">连接</text>
+  <text class="tt note" x="334" y="170" fill="#0a7669">字节流</text>
+
+  <text class="tt note" x="34" y="230">先启动服务器再启动客户端；accept() 返回专门用于该客户端的 conn 和客户端地址；TCP 不保留消息边界，长数据要循环 recv 或自定义分隔/长度。</text>
+
+  <!-- UDP 面板 -->
+  <rect x="20" y="252" width="680" height="112" rx="12" fill="#fffaf2" stroke="#ecd2a4" stroke-width="1.3"/>
+  <text class="tt panel-title" x="34" y="272" fill="#9a5a12">UDP（SOCK_DGRAM）：无连接、保留数据报边界、不保证到达和顺序</text>
+
+  <rect x="34" y="284" width="290" height="72" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt panel-title" x="46" y="302" fill="#17332e">服务器 udp_server.py</text>
+  <text class="tt mono code-sm" x="46" y="319">server = socket(AF_INET, SOCK_DGRAM)</text>
+  <text class="tt mono code-sm" x="46" y="334">server.bind(("127.0.0.1", 9001))</text>
+  <text class="tt mono code-sm" x="46" y="349">data, addr = server.recvfrom(1024)</text>
+
+  <rect x="396" y="284" width="290" height="72" rx="9" fill="#ffffff" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt panel-title" x="408" y="302" fill="#17332e">客户端 udp_client.py</text>
+  <text class="tt mono code-sm" x="408" y="319">client = socket(AF_INET, SOCK_DGRAM)</text>
+  <text class="tt mono code-sm" x="408" y="334">client.sendto(msg, ("127.0.0.1", 9001))</text>
+  <text class="tt mono code-sm" x="408" y="349">data, addr = client.recvfrom(1024)</text>
+
+  <line x1="352" y1="320" x2="368" y2="320" stroke="#c9791a" stroke-width="1.5" marker-end="url(#arrWarm)"/>
+  <text class="tt note" x="330" y="338" fill="#9a5a12">数据报</text>
+
+  <text class="tt note" x="34" y="380">没有 listen / accept / connect；每个 sendto 是一个独立数据报，可能丢失、重复或乱序，适合 DNS、直播、游戏、物联网上报等。</text>
+</svg>

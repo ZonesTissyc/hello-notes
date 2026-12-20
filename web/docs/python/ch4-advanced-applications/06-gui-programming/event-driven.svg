@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" width="720" height="392" role="img" aria-labelledby="title desc">
+  <title id="title">GUI 事件驱动与回调流程：创建控件、绑定回调、mainloop 分发事件</title>
+  <desc id="desc">事件驱动程序的流程：先创建 Tk 窗口和控件，给按钮设置 command 回调或用 bind 绑定鼠标、键盘事件，然后调用 mainloop() 进入事件循环。mainloop 不断从事件队列取出事件，交给对应的回调函数处理，回调更新控件后回到等待状态；窗口关闭时事件循环结束。常见的按钮 command 应写函数名不带括号，否则会在创建按钮时立即调用。回调在 GUI 主线程中执行，耗时操作会冻结界面，应改用 after 定时或后台线程处理。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 10.5px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10px; fill: #5c6f6b; }
+    .step { font-size: 11px; font-weight: 700; fill: #0a7669; }
+  </style>
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7669"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="390" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">事件驱动：先布置界面并登记回调，再由 mainloop 等待并分发事件</text>
+
+  <!-- 步骤 -->
+  <rect x="20" y="48" width="152" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt step" x="32" y="68">① 创建窗口控件</text>
+  <text class="tt mono code-sm" x="32" y="87">root = tk.Tk()</text>
+  <text class="tt mono code-sm" x="32" y="103">Button(root, text=...)</text>
+
+  <line x1="174" y1="83" x2="192" y2="83" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="196" y="48" width="152" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt step" x="208" y="68">② 绑定回调</text>
+  <text class="tt mono code-sm" x="208" y="87">command=convert</text>
+  <text class="tt mono code-sm" x="208" y="103">widget.bind("&lt;Key&gt;", f)</text>
+
+  <line x1="350" y1="83" x2="368" y2="83" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="372" y="48" width="152" height="70" rx="10" fill="#fffaf2" stroke="#e2bd7c" stroke-width="1.3"/>
+  <text class="tt step" x="384" y="68" fill="#9a5a12">③ 进入事件循环</text>
+  <text class="tt mono code-sm" x="384" y="87">root.mainloop()</text>
+  <text class="tt note" x="384" y="104">阻塞运行，直到关闭窗口</text>
+
+  <line x1="526" y1="83" x2="544" y2="83" stroke="#0a7669" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+
+  <rect x="548" y="48" width="152" height="70" rx="10" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.3"/>
+  <text class="tt step" x="560" y="68">④ 等待事件</text>
+  <text class="tt note" x="560" y="87">点击、按键、定时器……</text>
+  <text class="tt note" x="560" y="103">事件进入事件队列</text>
+
+  <!-- 循环 -->
+  <rect x="20" y="134" width="680" height="132" rx="12" fill="#f5fbf9" stroke="#b9dfd5" stroke-width="1.3"/>
+  <text class="tt panel-title" x="34" y="154" fill="#0a7669">事件循环（mainloop 内部）</text>
+
+  <rect x="34" y="168" width="140" height="54" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt step" x="46" y="188">事件队列</text>
+  <text class="tt mono code-sm" x="46" y="206">点击 / 按键 / 定时</text>
+
+  <line x1="176" y1="195" x2="198" y2="195" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+  <rect x="202" y="168" width="140" height="54" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt step" x="214" y="188">取出事件</text>
+  <text class="tt note" x="214" y="206">找到绑定的回调</text>
+
+  <line x1="344" y1="195" x2="366" y2="195" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+  <rect x="370" y="168" width="150" height="54" rx="9" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.2"/>
+  <text class="tt step" x="382" y="188" fill="#9a5a12">调用回调</text>
+  <text class="tt mono code-sm" x="382" y="206">convert(event)</text>
+
+  <line x1="522" y1="195" x2="544" y2="195" stroke="#0a7669" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+
+  <rect x="548" y="168" width="138" height="54" rx="9" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.2"/>
+  <text class="tt step" x="560" y="188">更新界面</text>
+  <text class="tt note" x="560" y="206">改文字、重绘控件</text>
+
+  <path d="M617,224 L617,244 L104,244 L104,226" fill="none" stroke="#0a7669" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrTeal)"/>
+  <text class="tt note" x="250" y="258" fill="#0a7669">处理完回到队列等待下一个事件；关闭窗口时 mainloop 返回</text>
+
+  <!-- 事件来源 -->
+  <rect x="20" y="280" width="178" height="46" rx="9" fill="#ffffff" stroke="#d5e3df"/>
+  <text class="tt panel-title" x="32" y="299" fill="#0a7669">按钮 command</text>
+  <text class="tt mono code-sm" x="32" y="316">Button(..., command=convert)</text>
+
+  <rect x="208" y="280" width="160" height="46" rx="9" fill="#ffffff" stroke="#d5e3df"/>
+  <text class="tt panel-title" x="220" y="299" fill="#0a7669">bind 通用事件</text>
+  <text class="tt mono code-sm" x="220" y="316">bind("&lt;Button-1&gt;", f)</text>
+
+  <rect x="378" y="280" width="150" height="46" rx="9" fill="#ffffff" stroke="#d5e3df"/>
+  <text class="tt panel-title" x="390" y="299" fill="#0a7669">键盘 / 鼠标</text>
+  <text class="tt mono code-sm" x="390" y="316">&lt;KeyPress&gt; / &lt;Motion&gt;</text>
+
+  <rect x="538" y="280" width="162" height="46" rx="9" fill="#ffffff" stroke="#d5e3df"/>
+  <text class="tt panel-title" x="550" y="299" fill="#0a7669">定时器</text>
+  <text class="tt mono code-sm" x="550" y="316">root.after(1000, tick)</text>
+
+  <!-- 底部提示 -->
+  <rect x="20" y="338" width="680" height="42" rx="10" fill="#fff4f0" stroke="#e8b4a6" stroke-width="1.2"/>
+  <text class="tt panel-title" x="34" y="356" fill="#a23b24">两个关键点：command=convert 不要写成 command=convert()；回调在主线程执行，耗时操作会冻结界面。</text>
+  <text class="tt note" x="34" y="373">需要在后台等待时用 root.after(ms, func) 定时轮询，或把耗时任务放进线程/进程，完成后通过队列通知主线程更新界面。</text>
+</svg>
