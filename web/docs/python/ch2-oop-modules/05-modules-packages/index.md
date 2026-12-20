@@ -2,13 +2,13 @@
 comment_id: python-modules-packages
 ---
 
-# 2.5　模块与库的定义与导入
+# 2.5　模块与库
 
 到目前为止，我们的代码基本都写在一个脚本里：定义几个类、几个函数，最后在文件末尾调用。可当项目变大，一个文件会膨胀到几千行——读取文件、统计序列、比对、画图、测试代码全混在一起，改一个函数要上下翻半天，几个人同时改同一个文件还容易冲突。解决思路和整理房间一样：**按功能把代码拆到不同的文件里**。
 
 Python 把每个 `.py` 文件称为一个**模块**（module），把一组相关模块放进同一个目录、加上 `__init__.py` 就得到**包**（package），一组提供某类功能的包或模块合起来称为**库**（library）。这一节讲清楚三件事：怎样**定义**模块和包，怎样用 `import` **导入**它们，以及 Python 的导入机制（缓存、搜索路径、`__name__`、`__init__.py`）是怎么回事。
 
-## 为什么需要模块
+## 模块的作用
 
 拆成模块带来的好处不只是“文件变小了”：
 
@@ -22,7 +22,7 @@ Python 把每个 `.py` 文件称为一个**模块**（module），把一组相�
 
 在 Python 的世界里，**一个 `.py` 文件就是一个模块**，不需要像 Java 那样（通常一个文件一个 public 类）或 C++ 那样（头文件和源文件分开）做额外的组织。模块名就是文件名去掉 `.py` 后缀：`stats.py` 的模块名是 `stats`。
 
-## 模块：定义与运行
+## 模块的定义与使用
 
 ### 定义一个模块
 
@@ -97,11 +97,11 @@ else:
 
 > **`__pycache__` 与 `.pyc`**：模块被导入时，解释器会把编译好的字节码缓存到模块旁边的 `__pycache__/` 目录（文件名如 `stats.cpython-313.pyc`），下次导入且源文件没改动时直接加载字节码，源文件一改就重新编译。这和第 1 单元 1.1 讲的“CPython 先把源码编译成字节码再执行”是同一件事，只不过对模块来说字节码会被持久化保存。
 
-## import 的几种写法
+## 模块的导入（🔴必考）
 
-导入模块的语法有好几种，区别在于**把什么名字绑定到当前命名空间**：
+导入模块的语法有好几种，区别在于 **绑定到命名空间的名字不同**：
 
-| 写法 | 绑定到当前命名空间的名字 | 之后怎么写 |
+| 写法 | 绑定到当前命名空间的名字 | 如何调用 |
 | --- | --- | --- |
 | `import math` | 模块对象 `math` | `math.sqrt(16)` |
 | `import math as m` | 模块对象 `math`，但名字是 `m` | `m.sqrt(16)` |
@@ -198,7 +198,7 @@ print(sys.path)
 
 列表里的常见目录：
 
-1. **脚本所在目录**（或交互式环境下的当前目录，通常表示为空字符串 `""`）——所以和自己的脚本放在同一目录的 `stats.py` 不用任何配置就能 `import stats`（课件里的示例：`hello.py` 和调用它的脚本放在同一目录即可导入，但要先确认脚本所在目录已在 `sys.path` 中）；
+1. **脚本所在目录**（或交互式环境下的当前目录，通常表示为空字符串 `""`）——所以和自己的脚本放在同一目录的 `stats.py` 不用任何配置就能 `import stats`；
 2. **`PYTHONPATH` 环境变量**列出的目录（如果有）；
 3. **标准库目录**；
 4. **第三方库目录 `site-packages`**（用 `pip` 安装的包都在这里）。
@@ -251,11 +251,11 @@ print(len([n for n in dir(math) if not n.startswith("_")]), "个公开名字")
 
 前两行输出 `math module` 和 `True True`：`sys.modules["math"]` 和 `math` 指向同一个模块对象；第三行打印 `math` 模块公开名字的数量（不同 Python 版本数量略有差异）。`import sys` 放在 `import math` 之前也没关系：导入 `math` 时会自动把 `math` 登记进 `sys.modules`。
 
-## 包（package）与 `__init__.py`
+## 包（package）
 
 ### 包是什么
 
-当模块多了，把它们按主题放进目录里。**包**是一个以文件系统目录形式组织的模块集合，目录里放一个名为 **`__init__.py`** 的文件来标识它，并且可以有**子包**，形成和目录一致的树状层级。课件里的说法是：模块文件所在的目录就是包，前提是目录中包含初始化文件 `__init__.py`；多层包里每一层目录下都要有 `__init__.py`。
+当模块多了，把它们按主题放进目录里。**包**是一个以文件系统目录形式组织的模块集合，目录里放一个名为 **`__init__.py`** 的文件来标识它，并且可以有**子包**，形成和目录一致的树状层级。模块文件所在的目录就是包，前提是目录中包含初始化文件 `__init__.py`；多层包里每一层目录下都要有 `__init__.py`。
 
 <figure class="doc-figure doc-figure--diagram">
   <img src="./package-tree.svg" alt="模块、包与库层次示意图：mybio 目录包含 __init__.py 是包，其中 io.py、stats.py 是模块，align 是子包，含 __init__.py 与 needleman.py 模块；右侧给出 import mybio.stats、from mybio.stats import gc_content、from mybio.align.needleman import align 和 from .stats import gc_content 四种写法" width="720" height="326" loading="lazy">
@@ -353,7 +353,7 @@ print(mybio.__version__)           # 0.1.0
 print(gc_content("ATGC"))          # 0.5
 ```
 
-课件里提到用 `dir(包名)` 查看包里的名字、用 `包.__all__` 看它公开了哪些接口，指的就是这套机制。注意 `__init__.py` 导入子模块时子模块的顶层代码也会执行，因此它同样不应该做耗时初始化；如果 `__init__.py` 里导入的模块又反过来 `from mybio import ...`，还可能引发循环导入（下面会讲）。
+用 `dir(包名)` 可以查看包里的名字，用 `包.__all__` 可以看它公开了哪些接口，靠的就是这套机制。注意 `__init__.py` 导入子模块时子模块的顶层代码也会执行，因此它同样不应该做耗时初始化；如果 `__init__.py` 里导入的模块又反过来 `from mybio import ...`，还可能引发循环导入（下面会讲）。
 
 ### 相对导入与绝对导入
 
@@ -390,7 +390,7 @@ ImportError: cannot import name 'A' from partially initialized module 'a' (most 
 
 ### 标准库：随 Python 自带
 
-标准库（Standard Library）是 Python 安装包里自带的一组模块和包，**不需要安装**，直接 `import` 就能用。前文已经用过 `math`、`statistics`、`sys`、`json`、`functools`、`abc`、`copy`；课件里还点名了这些常用模块：
+标准库（Standard Library）是 Python 安装包里自带的一组模块和包，**不需要安装**，直接 `import` 就能用。前文已经用过 `math`、`statistics`、`sys`、`json`、`functools`、`abc`、`copy`；下面这些模块也很常用：
 
 | 模块 | 主要功能 |
 | --- | --- |
