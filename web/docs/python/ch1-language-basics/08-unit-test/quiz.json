@@ -1,0 +1,238 @@
+{
+  "title": "第1单元测试：语言基础",
+  "questions": [
+    {
+      "id": "basic-overview",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "关于 Python 语言，下列说法正确的是？",
+      "options": [
+        "Python 2 与 Python 3 完全兼容，代码可以不加修改地混用",
+        "Python 是解释型语言，解释器通常先把源码编译为字节码再执行",
+        "Python 的变量在使用前必须先声明类型",
+        "Python 使用花括号 `{}` 划分代码块，缩进只影响可读性"
+      ],
+      "answer": 1,
+      "analysis": "Python 2 已于 2020 年停止支持，现在主要使用 Python 3，两者并不完全兼容；Python 是解释型语言，CPython 会先把源码编译成字节码，再由解释器执行；Python 变量赋值即创建，类型由对象决定，不需要预先声明；Python 用冒号加缩进划分代码块，不用花括号，缩进是语法的一部分。"
+    },
+    {
+      "id": "basic-naming",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下列变量名中，既合法又符合 PEP 8 变量命名风格的是？",
+      "options": [
+        "`GeneLength`",
+        "`gene-length`",
+        "`gene_length`",
+        "`2nd_gene`"
+      ],
+      "answer": 2,
+      "analysis": "PEP 8 建议普通变量使用小写字母加下划线，`gene_length` 既合法又规范。`GeneLength` 语法合法，但 CapWords 风格通常留给类名；`gene-length` 中的连字符会被当作减号，导致语法错误；`2nd_gene` 以数字开头，不能作为标识符。"
+    },
+    {
+      "id": "basic-floor-mod",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "表达式 `-7 // 2` 和 `-7 % 2` 的结果依次是？",
+      "options": [
+        "`-3`、`-1`",
+        "`-4`、`1`",
+        "`-4`、`-1`",
+        "`-3`、`1`"
+      ],
+      "answer": 1,
+      "analysis": "`//` 向下取整（朝负无穷方向），`-7 / 2 = -3.5`，所以 `-7 // 2` 得 `-4`；余数满足 `被除数 = 除数 × 商 + 余数`，`-7 = 2 × (-4) + 1`，所以 `-7 % 2` 得 `1`，余数符号与除数一致。C++ 的整数除法向零截断，会得到 `-3` 和 `-1`，不要与 Python 混淆。"
+    },
+    {
+      "id": "basic-range",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下面代码的输出是？\n```python\nfor i in range(1, 5, 2):\n    print(i, end=\" \")\n```",
+      "options": [
+        "`1 3`",
+        "`1 3 5`",
+        "`1 2 3 4`",
+        "`0 2 4`"
+      ],
+      "answer": 0,
+      "analysis": "`range(start, stop, step)` 从 `start` 开始、到 `stop` 之前结束、每次增加 `step`，所以 `range(1, 5, 2)` 依次产生 `1`、`3`。`end=\" \"` 让每个数后面用空格代替换行，屏幕上显示为 `1 3 `。"
+    },
+    {
+      "id": "basic-slice",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "已知 `s = \"ATGCGTAC\"`，表达式 `s[1:7:2]` 的结果是？",
+      "options": [
+        "`\"TCT\"`",
+        "`\"TGC\"`",
+        "`\"TC\"`",
+        "`\"TCTC\"`"
+      ],
+      "answer": 0,
+      "analysis": "切片 `s[start:stop:step]` 含起点、不含终点，步长为 `2`。`s[1:7:2]` 依次取索引 `1`、`3`、`5` 的字符：`T`、`C`、`T`，得到 `\"TCT\"`。索引 `7` 的 `C` 不在区间 `[1, 7)` 内；若误把终点算进去写成 `s[1:8:2]`，才会得到 `\"TCTC\"`。"
+    },
+    {
+      "id": "basic-types-blank",
+      "type": "blank",
+      "difficulty": "basic",
+      "points": 3,
+      "stem": "填写结果：\n`(5)` 的数据类型名是 {{1}}；\n`(5,)` 的数据类型名是 {{2}}；\n`len({1, 2, 2, 3})` 的结果是 {{3}}。",
+      "blanks": [
+        { "answers": ["int"] },
+        { "answers": ["tuple"] },
+        { "answers": ["3"] }
+      ],
+      "analysis": "`(5)` 只是加了括号的整数 `5`，类型是 `int`；`(5,)` 末尾有逗号，才是只有一个元素的元组 `tuple`，逗号不能省略；`{1, 2, 2, 3}` 是集合，重复的 `2` 会自动去重，剩下 `{1, 2, 3}`，`len()` 得 `3`。"
+    },
+    {
+      "id": "medium-base-bitwise",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下列哪个表达式的值为 `29`？",
+      "options": [
+        "`0b101 + 0o10 + 0x10`",
+        "`0b111 + 0o10 + 0x10`",
+        "`(5 ^ 3) * 4`",
+        "`1 << 5`"
+      ],
+      "answer": 0,
+      "analysis": "A 中 `0b101 = 5`、`0o10 = 8`、`0x10 = 16`，相加得 `29`。B 中 `0b111 = 7`，结果为 `31`；C 中 `5 ^ 3` 按位异或得 `6`，乘 `4` 得 `24`；D 中 `1 << 5` 把 1 左移 5 位，等于 `32`（即 `2 ** 5`）。"
+    },
+    {
+      "id": "medium-for-else",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nfor i in range(2, 10):\n    if i % 2 == 0:\n        continue\n    if i > 6:\n        break\nelse:\n    print(\"done\")\nprint(i)\n```",
+      "options": [
+        "`7`",
+        "`9`",
+        "`done` 换行后输出 `7`",
+        "`done` 换行后输出 `9`"
+      ],
+      "answer": 0,
+      "analysis": "`i` 为偶数时 `continue` 跳过本轮；`i = 3`、`5` 时两个条件都不触发；`i = 7` 时满足 `i > 6`，执行 `break` 直接结束循环。循环被 `break` 中断时 `else` 分支不会执行，所以只输出 `7`；只有循环正常结束、没有遇到 `break` 时才执行 `else`。"
+    },
+    {
+      "id": "medium-string-multiple",
+      "type": "multiple",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "已知 `s = \"GATTACA\"`，下列表达式结果为 `True` 的是？（多选）",
+      "options": [
+        "`s[1:4] == \"ATT\"`",
+        "`s.find(\"CC\") == -1`",
+        "`s[::-1] == \"ACATTAG\"`",
+        "`s.count(\"T\") == 3`"
+      ],
+      "answer": [0, 1, 2],
+      "analysis": "`s` 各索引依次为 `0:G`、`1:A`、`2:T`、`3:T`、`4:A`、`5:C`、`6:A`。A：`s[1:4]` 取索引 1 到 3，得 `\"ATT\"`，正确；B：`find()` 找不到子串时返回 `-1`，正确（`index()` 找不到才会抛出 `ValueError`）；C：`[::-1]` 反转整个字符串，得 `\"ACATTAG\"`，正确；D：`s` 中 `T` 只出现 2 次，`count(\"T\")` 返回 `2`，错误。"
+    },
+    {
+      "id": "medium-copy",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nimport copy\n\na = [[1, 2], [3, 4]]\nb = a[:]\nc = copy.deepcopy(a)\na[0].append(9)\nprint(b, c)\n```",
+      "options": [
+        "`[[1, 2, 9], [3, 4]] [[1, 2], [3, 4]]`",
+        "`[[1, 2], [3, 4]] [[1, 2, 9], [3, 4]]`",
+        "`[[1, 2, 9], [3, 4]] [[1, 2, 9], [3, 4]]`",
+        "`[[1, 2], [3, 4]] [[1, 2], [3, 4]]`"
+      ],
+      "answer": 0,
+      "analysis": "`b = a[:]` 是浅拷贝：`b` 外层是新列表，但 `b[0]` 与 `a[0]` 仍是同一个内层列表，因此 `a[0].append(9)` 后 `b` 也变成 `[[1, 2, 9], [3, 4]]`；`c = copy.deepcopy(a)` 是深拷贝，内层也复制了一份，`c` 保持 `[[1, 2], [3, 4]]` 不变。"
+    },
+    {
+      "id": "medium-closure",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\ndef make_adder(n):\n    def add(x):\n        return x + n\n    return add\n\nadd5 = make_adder(5)\nprint(add5(3), make_adder(10)(2))\n```",
+      "options": [
+        "`8 12`",
+        "`8 7`",
+        "`15 12`",
+        "`8 2`"
+      ],
+      "answer": 0,
+      "analysis": "`make_adder` 返回内层函数 `add`，它引用外层变量 `n` 形成闭包：`add5 = make_adder(5)` 记住 `n = 5`，`add5(3)` 得 `3 + 5 = 8`；`make_adder(10)(2)` 先创建一个记住 `n = 10` 的函数，再以 `2` 调用，得 `2 + 10 = 12`。返回函数时没有加括号，`add` 本身没有被执行。"
+    },
+    {
+      "id": "medium-format-blank",
+      "type": "blank",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "填写下面 f-string 的输出：\n`f\"{0.256:.1%}\"` 得到 {{1}}；\n`f\"{255:#x}\"` 得到 {{2}}；\n`f\"{7:03d}\"` 得到 {{3}}。",
+      "blanks": [
+        { "answers": ["25.6%"] },
+        { "answers": ["0xff"] },
+        { "answers": ["007"] }
+      ],
+      "analysis": "`%` 格式说明符会把数值乘以 100 并加上百分号，`.1` 保留一位小数，所以 `0.256` 输出 `25.6%`；`#x` 输出带 `0x` 前缀的十六进制，字母为小写，`255` 得 `0xff`；`03d` 表示宽度为 3、不足补 `0` 的十进制整数，`7` 输出 `007`。"
+    },
+    {
+      "id": "hard-alias",
+      "type": "single",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "下面代码的输出是？\n```python\nd = {\"A\": 1, \"T\": 2}\nrows = [d] * 2\nrows[0][\"A\"] = 9\nrows[1][\"G\"] = 3\nprint(d, len(rows))\n```",
+      "options": [
+        "`{'A': 9, 'T': 2, 'G': 3} 2`",
+        "`{'A': 9, 'T': 2} 2`",
+        "`{'A': 1, 'T': 2, 'G': 3} 2`",
+        "`{'A': 9, 'T': 2, 'G': 3} 1`"
+      ],
+      "answer": 0,
+      "analysis": "`[d] * 2` 把同一个字典对象的引用重复两次，`rows[0]`、`rows[1]` 和 `d` 指向同一个字典，而不是两份副本。因此 `rows[0][\"A\"] = 9` 和 `rows[1][\"G\"] = 3` 都修改了 `d`，`d` 变成 `{'A': 9, 'T': 2, 'G': 3}`；列表里仍是两个元素，`len(rows)` 为 `2`。需要两个独立字典时应写 `[d.copy() for _ in range(2)]`，同理 `[[0] * 3] * 2` 也有共享内层的问题。"
+    },
+    {
+      "id": "hard-params-multiple",
+      "type": "multiple",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "已知函数定义如下，下列说法正确的是？（多选）\n```python\ndef f(a, b=2, *args, sep=\"-\", **kwargs):\n    return a, b, args, sep, kwargs\n```",
+      "options": [
+        "`f(1)` 返回 `(1, 2, (), '-', {})`",
+        "`f(1, 3, 5, 7, sep=\":\", extra=9)` 返回 `(1, 3, (5, 7), ':', {'extra': 9})`",
+        "`f(1, 3, sep=\":\", 5)` 合法，`5` 会被收进 `args`",
+        "`f(1, sep=\":\")` 合法，`b` 取默认值 `2`",
+        "`f(1, 2, 3, \":\", 4)` 中 `':'` 会绑定到 `sep`"
+      ],
+      "answer": [0, 1, 3],
+      "analysis": "- A 正确：只传 `a=1`，`b` 取默认值 `2`，`args` 是空元组 `()`，`sep` 取默认 `'-'`，`kwargs` 是空字典 `{}`。\n- B 正确：位置参数依次给 `a=1`、`b=3`，多余的 `5`、`7` 收进 `args=(5, 7)`；`sep=\":\"` 按关键字绑定 `sep`，`extra=9` 收进 `kwargs={'extra': 9}`。\n- C 错误：调用时关键字参数后面不能再跟位置参数，会报 `SyntaxError: positional argument follows keyword argument`。\n- D 正确：`b` 有默认值，`sep` 在 `*args` 之后，是仅限关键字参数，只能通过 `sep=\":\"` 传入。\n- E 错误：`sep` 是仅限关键字参数，位置上传入的第 4 个值 `\":\"` 会被收进 `args`，此时 `args=(3, ':', 4)`，`sep` 仍为 `'-'`。"
+    },
+    {
+      "id": "hard-copy-short",
+      "type": "short",
+      "difficulty": "hard",
+      "points": 0,
+      "stem": "以 `a = [[1, 2], [3, 4]]` 为例，说明 `b = a.copy()`（浅拷贝）和 `c = copy.deepcopy(a)`（深拷贝）的区别：分别指出修改哪一层会互相影响，并说明什么场景下需要深拷贝。",
+      "reference": "`a` 是一个嵌套列表，外层列表包含两个内层列表。\n\n**浅拷贝 `b = a.copy()`**：只新建外层列表，内层列表仍与 `a` 共享。所以 `b.append([5, 6])` 只改变 `b` 的外层，不影响 `a`；但 `a[0].append(9)` 或 `b[0][1] = 99` 修改的是同一个内层列表，`a` 和 `b` 都会看到变化。可以用 `a[0] is b[0]` 验证，结果为 `True`。\n\n**深拷贝 `c = copy.deepcopy(a)`**：递归复制外层和所有内层可变对象，`a[0] is c[0]` 为 `False`。修改 `a` 或 `c` 的任意一层都不会影响另一个。\n\n**什么时候需要深拷贝**：数据有多层嵌套，并且希望副本与原数据完全独立、后续修改互不影响时（例如保存一份原始数据快照，再对副本做增删改）。如果列表只存数字、字符串等不可变对象，浅拷贝就足够；只有两层时也可以手写 `c = [row[:] for row in a]`。注意 `b = a` 只是别名，不是拷贝。"
+    },
+    {
+      "id": "hard-word-frequency",
+      "type": "code",
+      "language": "python",
+      "difficulty": "hard",
+      "points": 8,
+      "stem": "读入一行由空格分隔的小写英文单词，统计每个单词出现的次数，按**次数从多到少**排序；次数相同时按**字典序从小到大**排序。每行输出一个 `单词 次数`（用一个空格分隔）。\n\n输入示例：\n```text\ngene exon gene intron exon gene\n```\n输出示例：\n```text\ngene 3\nexon 2\nintron 1\n```\n提示：`input().split()` 按空白拆分单词，`dict.get()` 可以统计次数，`sorted()` 的 `key` 可以同时指定次数和字典序。",
+      "starter": "words = input().split()\ncounts = {}\n# 在这里补全：统计每个单词出现的次数，按要求排序并输出\n\n",
+      "answer": "words = input().split()\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nitems = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\nfor word, count in items:\n    print(word, count)\n",
+      "cases": [
+        { "input": "gene exon gene intron exon gene", "output": "gene 3\nexon 2\nintron 1" },
+        { "input": "a", "output": "a 1" },
+        { "input": "b a b a c", "output": "a 2\nb 2\nc 1" },
+        { "input": "t c g a t c g t", "output": "t 3\nc 2\ng 2\na 1", "hidden": true },
+        { "input": "z y x", "output": "x 1\ny 1\nz 1", "hidden": true }
+      ],
+      "analysis": "**统计**：遍历 `words`，`counts.get(word, 0)` 在单词第一次出现时返回 `0`，之后返回已有次数，再加 `1` 写回字典。\n\n**排序**：`counts.items()` 给出 `(单词, 次数)`，`key=lambda item: (-item[1], item[0])` 中 `-item[1]` 把次数变成负数，实现次数从大到小；`item[0]` 在次数相同时按单词字典序从小到大。元组比较先比第一个元素，再比第二个元素。\n\n**输出**：`for word, count in items: print(word, count)`，`print` 默认用空格分隔，正好每行 `单词 次数`。\n\n若只写 `sorted(counts.items(), key=lambda item: item[1], reverse=True)`，次数相同时会保留单词第一次出现的顺序，而不是字典序。"
+    }
+  ]
+}

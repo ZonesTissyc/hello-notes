@@ -14,6 +14,11 @@
     short: "主观题",
     code: "代码题",
   };
+  const DIFFICULTY_LABELS = {
+    basic: "基础",
+    medium: "进阶",
+    hard: "挑战",
+  };
   const SELF_LABELS = {
     full: "掌握了",
     part: "部分掌握",
@@ -60,18 +65,24 @@
     return Number.isInteger(number) ? String(number) : String(Number(number.toFixed(2)));
   }
 
+  // 行内富文本：HTML 转义后支持 `行内代码` 与 **加粗**；反引号内的星号不参与加粗。
   function renderInline(text) {
-    return escapeHtml(text).replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    const codes = [];
+    let html = escapeHtml(text).replace(/`([^`\n]+)`/g, (match, code) => {
+      codes.push(`<code>${code}</code>`);
+      return `\u0000${codes.length - 1}\u0000`;
+    });
+    html = html.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+    return html.replace(/\u0000(\d+)\u0000/g, (match, index) => codes[Number(index)]);
   }
 
-  // 简单的题面富文本：``` 代码块、`行内代码`、换行，以及可选的 {{n}} 填空槽位。
+  // 简单的题面富文本：``` 代码块、`行内代码`、**加粗**、换行，以及可选的 {{n}} 填空槽位。
   function renderRich(text, options) {
     const opts = options || {};
     const slots = Boolean(opts.slots);
     const source = String(text == null ? "" : text);
     const plain = (chunk) =>
-      escapeHtml(chunk)
-        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+      renderInline(chunk)
         .replace(/\{\{\s*(\d+)\s*\}\}/g, (match, number) =>
           slots ? `<span class="quiz__slot" data-slot="${number}"></span>` : match,
         )
@@ -170,10 +181,19 @@
     const head = el("header", "quiz__item-head");
     const number = el("span", "quiz__number", `第 ${index + 1} 题`);
     const typeTag = el("span", "quiz__type", TYPE_LABELS[type] || type || "未知");
+    const level = typeof def.difficulty === "string" ? def.difficulty.trim().toLowerCase() : "";
+    const levelTag = DIFFICULTY_LABELS[level]
+      ? el("span", `quiz__level quiz__level--${level}`, DIFFICULTY_LABELS[level])
+      : null;
     const pointsTag = el("span", "quiz__points", opts.pointsText || `${formatScore(points)} 分`);
     const badge = el("span", "quiz__badge", "未作答");
     badge.dataset.tone = "idle";
-    head.append(number, typeTag, pointsTag, badge);
+    if (levelTag) {
+      article.dataset.difficulty = level;
+      head.append(number, typeTag, levelTag, pointsTag, badge);
+    } else {
+      head.append(number, typeTag, pointsTag, badge);
+    }
     const stem = el("div", "quiz__stem");
     stem.id = `${ctx.uid}-${ctx.id}-stem`;
     stem.innerHTML = renderRich(def.stem, { slots: Boolean(opts.slots) });

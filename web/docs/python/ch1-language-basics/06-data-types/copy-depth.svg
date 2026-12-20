@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">浅拷贝与深拷贝对比</title>
+  <desc id="desc">对于嵌套列表 a = [["A", 1], ["T", 2]]，浅拷贝 b = a.copy() 新建外层列表，但内层列表与 a 共享；深拷贝 c = copy.deepcopy(a) 外层和内层都独立复制。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12.5px; font-weight: 700; }
+    .var { font-size: 13px; font-weight: 700; fill: #17332e; }
+    .code { font-size: 11.5px; fill: #17332e; }
+    .note { font-size: 11px; fill: #5c6f6b; }
+    .tag { font-size: 10.5px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7b918c"/>
+    </marker>
+    <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9791a"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d4f8c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="338" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="32">浅拷贝 vs 深拷贝：a = [[&quot;A&quot;, 1], [&quot;T&quot;, 2]]</text>
+
+  <!-- 左：浅拷贝 -->
+  <rect x="16" y="48" width="336" height="264" rx="12" fill="#fffdf7" stroke="#e8d3a3" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="72" fill="#9a5a12">浅拷贝：b = a.copy()、a[:]、copy.copy(a)</text>
+
+  <!-- 行1：a -->
+  <rect x="30" y="96" width="30" height="32" rx="7" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt var mono" x="45" y="117" text-anchor="middle">a</text>
+  <line x1="60" y1="112" x2="86" y2="112" stroke="#7b918c" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="88" y="92" width="74" height="40" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.4"/>
+  <rect x="101" y="106" width="14" height="12" rx="3" fill="#d3efe8"/>
+  <rect x="125" y="106" width="14" height="12" rx="3" fill="#d3efe8"/>
+  <text class="tt note" x="125" y="126" text-anchor="middle" style="font-size:9.5px;">外层 list</text>
+  <line x1="162" y1="112" x2="194" y2="112" stroke="#7b918c" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="196" y="84" width="140" height="56" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt mono code" x="210" y="107">[&quot;A&quot;, 1]</text>
+  <text class="tt mono code" x="210" y="128">[&quot;T&quot;, 2]</text>
+
+  <!-- 行2：b -->
+  <rect x="30" y="188" width="30" height="32" rx="7" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <text class="tt var mono" x="45" y="209" text-anchor="middle">b</text>
+  <line x1="60" y1="204" x2="86" y2="204" stroke="#c9791a" stroke-width="1.6" marker-end="url(#arrWarm)"/>
+  <rect x="88" y="184" width="74" height="40" rx="8" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.4"/>
+  <rect x="101" y="198" width="14" height="12" rx="3" fill="#f6e3bd"/>
+  <rect x="125" y="198" width="14" height="12" rx="3" fill="#f6e3bd"/>
+  <text class="tt note" x="125" y="218" text-anchor="middle" style="font-size:9.5px;">新外层 list</text>
+  <path d="M162,200 C186,196 200,172 222,143" fill="none" stroke="#c9791a" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrWarm)"/>
+  <text class="tt tag" x="238" y="164" fill="#c9791a">共享同一个内层列表</text>
+
+  <text class="tt note" x="30" y="268">只复制外层容器；内层列表仍是同一个对象。</text>
+  <text class="tt note" x="30" y="288">修改 b[0][1] 会影响 a，给 b 追加元素则不会。</text>
+
+  <!-- 右：深拷贝 -->
+  <rect x="368" y="48" width="336" height="264" rx="12" fill="#f8fbfe" stroke="#b9d3ec" stroke-width="1.5"/>
+  <text class="tt panel-title" x="382" y="72" fill="#1d4f8c">深拷贝：c = copy.deepcopy(a)</text>
+
+  <!-- 行1：a -->
+  <rect x="382" y="96" width="30" height="32" rx="7" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.4"/>
+  <text class="tt var mono" x="397" y="117" text-anchor="middle">a</text>
+  <line x1="412" y1="112" x2="438" y2="112" stroke="#7b918c" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="440" y="92" width="74" height="40" rx="8" fill="#ffffff" stroke="#8fd0c2" stroke-width="1.4"/>
+  <rect x="453" y="106" width="14" height="12" rx="3" fill="#d3efe8"/>
+  <rect x="477" y="106" width="14" height="12" rx="3" fill="#d3efe8"/>
+  <text class="tt note" x="477" y="126" text-anchor="middle" style="font-size:9.5px;">外层 list</text>
+  <line x1="514" y1="112" x2="546" y2="112" stroke="#7b918c" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="548" y="84" width="140" height="56" rx="8" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt mono code" x="562" y="107">[&quot;A&quot;, 1]</text>
+  <text class="tt mono code" x="562" y="128">[&quot;T&quot;, 2]</text>
+
+  <!-- 行2：c -->
+  <rect x="382" y="188" width="30" height="32" rx="7" fill="#eef4fb" stroke="#7fa9d6" stroke-width="1.4"/>
+  <text class="tt var mono" x="397" y="209" text-anchor="middle">c</text>
+  <line x1="412" y1="204" x2="438" y2="204" stroke="#1d4f8c" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <rect x="440" y="184" width="74" height="40" rx="8" fill="#eef4fb" stroke="#7fa9d6" stroke-width="1.4"/>
+  <rect x="453" y="198" width="14" height="12" rx="3" fill="#c9dcf0"/>
+  <rect x="477" y="198" width="14" height="12" rx="3" fill="#c9dcf0"/>
+  <text class="tt note" x="477" y="218" text-anchor="middle" style="font-size:9.5px;">新外层 list</text>
+  <line x1="514" y1="204" x2="546" y2="204" stroke="#1d4f8c" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <rect x="548" y="184" width="140" height="56" rx="8" fill="#eef4fb" stroke="#7fa9d6" stroke-width="1.5"/>
+  <text class="tt mono code" x="562" y="207">[&quot;A&quot;, 1]</text>
+  <text class="tt mono code" x="562" y="228">[&quot;T&quot;, 2]</text>
+  <text class="tt tag" x="676" y="164" text-anchor="end" fill="#1d4f8c">内层也是新对象</text>
+
+  <text class="tt note" x="382" y="268">外层和内层都递归复制，两份数据互不影响。</text>
+  <text class="tt note" x="382" y="288">修改 c[0][1] 不会改变 a；代价是复制整棵结构。</text>
+</svg>
