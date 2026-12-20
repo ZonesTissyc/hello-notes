@@ -1,0 +1,302 @@
+{
+  "title": "第3单元测试：迭代器、生成器、装饰器、语法糖、文件 IO 与异常处理",
+  "questions": [
+    {
+      "id": "basic-iter-protocol",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "关于可迭代对象、迭代器与迭代协议，下列说法正确的是？",
+      "options": [
+        "列表、字符串和 `range` 都是迭代器，可以直接用 `next()` 取值",
+        "迭代器的 `__iter__()` 返回迭代器自身，`__next__()` 逐个返回元素，耗尽后抛出 `StopIteration`",
+        "迭代器遍历完后再调用 `iter()` 会回到开头，可以重新遍历一次",
+        "一个对象只要实现了 `__next__()` 就是可迭代对象，`for` 循环就能遍历它"
+      ],
+      "answer": 1,
+      "analysis": "列表、字符串和 `range` 是可迭代对象，不是迭代器，`next([1, 2])` 会报 `TypeError: 'list' object is not an iterator`，要先对它们调用 `iter(...)` 得到迭代器。迭代器同时实现 `__iter__()`（返回 `self`）和 `__next__()`，耗尽后每次都抛 `StopIteration`；`iter(it) is it`，不会重置位置，所以迭代器只能消费一次。只实现 `__next__()` 而没有 `__iter__()` 的对象不能被 `for` 遍历，因为 `for` 会先调用 `iter()`；可迭代对象必须实现的是 `__iter__()`。"
+    },
+    {
+      "id": "basic-comprehension-output",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下面代码的输出是？\n```python\nnums = [1, 2, 3, 4, 5, 6]\nfirst = [x * 10 for x in nums if x % 2 == 0]\nsecond = [x if x % 2 else 0 for x in nums]\nprint(first)\nprint(second)\n```",
+      "options": [
+        "`[20, 40, 60]` 和 `[1, 0, 3, 0, 5, 0]`",
+        "`[20, 40, 60]` 和 `[0, 2, 0, 4, 0, 6]`",
+        "`[2, 4, 6]` 和 `[1, 0, 3, 0, 5, 0]`",
+        "`[1, 0, 3, 0, 5, 0]` 和 `[20, 40, 60]`"
+      ],
+      "answer": 0,
+      "analysis": "`first` 末尾的 `if x % 2 == 0` 是筛选器，只保留偶数再乘 10，得到 `[20, 40, 60]`。`second` 中位于 `for` 前面的 `x if x % 2 else 0` 是条件表达式，对每个元素二选一：奇数时 `x % 2` 为 1（真），取 `x`；偶数时取 0。它做的是变换，元素个数不变，得到 `[1, 0, 3, 0, 5, 0]`。记忆要点：末尾的 `if` 只负责筛选、不能带 `else`；前面的 `if...else` 只负责变换、必须写全两个分支。"
+    },
+    {
+      "id": "basic-decorator-syntax",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "关于装饰器与 `@` 语法，下列说法正确的是？",
+      "options": [
+        "`@deco` 等价于在函数定义之后执行 `func = deco(func)`，`deco` 接收原函数并返回新的可调用对象",
+        "`@repeat(3)` 和 `@repeat` 效果一样，带参数的装饰器只是多写一对括号而已",
+        "带参数的装饰器只需要两层函数：外层接收参数，内层接收原函数",
+        "`@deco` 在每次调用被装饰函数时都会重新执行一遍 `deco(func)`"
+      ],
+      "answer": 0,
+      "analysis": "`@deco` 是赋值语句的简写：`func = deco(func)`，它在函数定义时执行一次，之后每次调用执行的是返回的 `wrapper`。`@repeat(3)` 先调用 `repeat(3)` 得到真正的装饰器，再用它装饰函数，是三层结构：工厂接收参数，装饰器接收原函数，wrapper 接收调用实参；写成 `@repeat` 会把 `3` 当成原函数传入，导致错误。`deco(func)` 只在定义时调用一次，不会在每次调用时重新执行。"
+    },
+    {
+      "id": "basic-unpack-output",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下面代码的输出是？\n```python\nbase = {\"x\": 1, \"y\": 2}\nextra = {\"y\": 5, \"z\": 9}\nmerged = {**base, **extra}\nhead, *tail = \"abcde\"\nprint(merged[\"y\"], tail)\n```",
+      "options": [
+        "`2 ['b', 'c', 'd', 'e']`",
+        "`5 ['b', 'c', 'd', 'e']`",
+        "`5 'bcde'`",
+        "`5 ['b', 'c', 'd']`"
+      ],
+      "answer": 1,
+      "analysis": "`{**base, **extra}` 把两个字典解包进一个新字典，同名键 `y` 由后面的 `extra` 覆盖，值为 5，`base` 本身不受影响。扩展解包赋值中，带星号的 `tail` 收集剩余元素，结果总是列表，与右边是字符串、元组还是生成器无关，所以 `tail` 是 `['b', 'c', 'd', 'e']`，`head` 是 `'a'`。如果想得到单元素元组，要写 `(*tail,)`，末尾的逗号不能省。"
+    },
+    {
+      "id": "basic-file-mode-output",
+      "type": "single",
+      "difficulty": "basic",
+      "points": 2,
+      "stem": "下面代码运行后输出是？\n```python\nwith open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"第一行\")\nwith open(\"note.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"第二行\")\nwith open(\"note.txt\", \"r\", encoding=\"utf-8\") as f:\n    lines = f.readlines()\nprint(len(lines), lines[0])\n```",
+      "options": [
+        "`2 第一行`",
+        "`1 第一行第二行`",
+        "`1 第一行`",
+        "`2 第一行第二行`"
+      ],
+      "answer": 1,
+      "analysis": "`\"w\"` 模式打开文件会先清空原内容，`write(\"第一行\")` 写入 3 个字符，但不会自动追加换行；`\"a\"` 模式在末尾续写 `\"第二行\"`，同样不加换行，所以文件里只有一行 `第一行第二行`，`readlines()` 得到长度为 1 的列表，输出 `1 第一行第二行`。若想让两段各占一行，需要在 `write` 中显式写入 `\"\\n\"`，或改用 `print(..., file=f)`，它默认在末尾加换行。"
+    },
+    {
+      "id": "basic-terms-blank",
+      "type": "blank",
+      "difficulty": "basic",
+      "points": 3,
+      "stem": "填写对应的名字或术语：\n迭代器耗尽时，`__next__()` 应抛出的异常是 {{1}}；\n在函数体中使用 {{2}} 语句可以让函数返回生成器；\n自定义上下文管理器时，离开 `with` 块会自动调用的方法是 {{3}}。",
+      "blanks": [
+        {
+          "answers": [
+            "StopIteration"
+          ]
+        },
+        {
+          "answers": [
+            "yield"
+          ]
+        },
+        {
+          "answers": [
+            "__exit__"
+          ]
+        }
+      ],
+      "analysis": "迭代器用抛出 `StopIteration` 表示没有更多元素，`for` 循环会捕获它并正常结束，而不是把 `None` 当作一个元素返回。函数体中只要出现 `yield`，这个函数就变成生成器函数，调用时返回生成器对象而不执行函数体。上下文管理器协议要求实现 `__enter__()` 和 `__exit__()`：进入 `with` 时调用前者，离开时无论正常还是异常都调用后者，文件对象的 `__exit__` 负责关闭文件。"
+    },
+    {
+      "id": "medium-custom-iterator",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nclass Countdown:\n    def __init__(self, start):\n        self.n = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.n <= 0:\n            raise StopIteration\n        self.n -= 1\n        return self.n + 1\n\nc = Countdown(3)\nprint(list(c))\nprint(list(c))\n```",
+      "options": [
+        "`[3, 2, 1]` 和 `[3, 2, 1]`",
+        "`[3, 2, 1]` 和 `[]`",
+        "`[2, 1, 0]` 和 `[]`",
+        "`[3, 2, 1]` 和 `[0]`"
+      ],
+      "answer": 1,
+      "analysis": "`__next__` 在 `n > 0` 时先把 `n` 减 1 再返回 `n + 1`，依次产出 3、2、1；`n` 减到 0 后再调用就 `raise StopIteration`，`list()` 捕获它并结束，所以第一次输出 `[3, 2, 1]`。迭代器只能消费一次，`c.__iter__()` 返回的是 `self` 而不是新的迭代器，此时 `c.n` 已经是 0，第二次 `list(c)` 立刻遇到 `StopIteration`，得到 `[]`。若想让对象可以反复遍历，应把可迭代对象和迭代器分开写，例如让 `__iter__` 每次返回新的迭代器对象。"
+    },
+    {
+      "id": "medium-generator-lazy",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\ngen = (x * x for x in range(4))\nprint(next(gen), sum(gen))\nprint(list(gen))\n```",
+      "options": [
+        "`0 14` 和 `[]`",
+        "`0 30` 和 `[]`",
+        "`0 14` 和 `[1, 4, 9]`",
+        "`1 4` 和 `[9]`"
+      ],
+      "answer": 0,
+      "analysis": "生成器表达式是惰性的，创建时还没有计算任何元素。第一次 `next(gen)` 取出 `x = 0` 对应的 `0 * 0`，得到 0；`sum(gen)` 接着把剩余的元素 1、4、9 全部消费，和为 14。生成器同时也是迭代器，只能消费一次，耗尽后再 `list(gen)` 得到 `[]`。如果需要反复访问结果，应一开始就写成列表推导式 `[x * x for x in range(4)]`。"
+    },
+    {
+      "id": "medium-decorator-order",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\ndef tag(name):\n    def deco(func):\n        def wrapper(*args):\n            return f\"<{name}>{func(*args)}</{name}>\"\n        return wrapper\n    return deco\n\n@tag(\"b\")\n@tag(\"i\")\ndef greet(who):\n    return f\"你好，{who}\"\n\nprint(greet(\"小明\"))\n```",
+      "options": [
+        "`<b><i>你好，小明</i></b>`",
+        "`<i><b>你好，小明</b></i>`",
+        "`<b>你好，小明</b>`",
+        "`你好，小明`"
+      ],
+      "answer": 0,
+      "analysis": "多个装饰器从上到下写，应用时从下往上：先执行 `greet = tag(\"i\")(greet)`，再执行 `greet = tag(\"b\")(greet)`。调用时进入最外层的 `b` 包装，它调用内层 `i` 包装，最里面才是原函数，所以返回值由外到内依次套上 `<b>`、`<i>`、`你好，小明`，闭合标签顺序相反，得到 `<b><i>你好，小明</i></b>`。这里 `tag` 是带参数装饰器的工厂：`tag(\"b\")` 返回 `deco`，`deco(函数)` 返回 `wrapper`。"
+    },
+    {
+      "id": "medium-exception-flow",
+      "type": "blank",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "阅读代码，填写运行结果：\n```python\ndef check(flag):\n    try:\n        if flag:\n            raise ValueError(\"bad\")\n        print(\"try 正常\")\n    except ValueError:\n        print(\"except 捕获\")\n    else:\n        print(\"else 执行\")\n    finally:\n        print(\"finally 收尾\")\n\ncheck(False)\ncheck(True)\n```\n`check(False)` 依次输出 `try 正常`、{{1}}、`finally 收尾`；\n`check(True)` 依次输出 {{2}}、`finally 收尾`；\n`else` 子句只在 `try` 块{{3}}时执行。",
+      "blanks": [
+        {
+          "answers": [
+            "else 执行"
+          ]
+        },
+        {
+          "answers": [
+            "except 捕获"
+          ]
+        },
+        {
+          "answers": [
+            "没有异常",
+            "没有抛出异常",
+            "未发生异常",
+            "没有发生异常",
+            "无异常"
+          ]
+        }
+      ],
+      "analysis": "`check(False)` 时 `flag` 为假，不抛异常，`try` 块打印 `try 正常` 后正常结束，于是执行 `else` 打印 `else 执行`，最后执行 `finally` 打印 `finally 收尾`。`check(True)` 时 `raise ValueError(\"bad\")` 被 `except ValueError` 捕获并打印 `except 捕获`，`else` 不执行，最后仍执行 `finally`。结论：`else` 只在 `try` 块没有抛出异常时执行；`finally` 无论正常、捕获到异常还是异常继续向外传播都会执行，因此常用来释放资源或输出收尾信息。"
+    },
+    {
+      "id": "medium-file-multiple",
+      "type": "multiple",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "关于文件读写与 `with` 上下文管理器，下列说法正确的有？（多选）",
+      "options": [
+        "以 `\"w\"` 模式打开已存在的文件会先清空原内容，以 `\"a\"` 模式打开则在末尾追加",
+        "文本模式下 `f.write(\"abc\")` 返回 3，并且不会自动在末尾添加换行符",
+        "逐行遍历 `for line in f` 每次读取一行，适合大文件；`f.readlines()` 会一次把所有行读成列表",
+        "文本模式不写 `encoding` 时，所有平台都默认使用 UTF-8，读写中文不会乱码",
+        "离开 `with` 块时文件对象的 `__exit__` 会关闭文件，但块内抛出的异常仍会继续向外传播",
+        "`os.remove()` 可以删除任意目录及其内容，`os.rmdir()` 可以删除非空目录"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "analysis": "A 正确：`\"w\"` 在打开瞬间清空文件，`\"a\"` 从末尾续写（文件不存在时会创建），想做独占创建用 `\"x\"`。B 正确：`write()` 返回写入的字符个数，`write()` 和 `writelines()` 都不会自动加换行，需要换行要自己写 `\"\\n\"` 或改用 `print(..., file=f)`。C 正确：`for line in f` 每次只取一行，`readlines()` 一次读入全部行，内存占用与文件大小成正比，大文件应逐行遍历。D 错误：默认编码随平台和系统设置变化，中文 Windows 常用 GBK，Linux 常用 UTF-8，跨平台读写文本应显式写 `encoding=\"utf-8\"`。E 正确：`with` 只保证离开时调用 `__exit__` 释放资源，它不会吞掉异常，需要处理时照样要写 `try...except`。F 错误：`os.remove()` 只能删除文件，`os.rmdir()` 只能删除空目录，删除整棵非空目录要用 `shutil.rmtree`，而且没有回收站。"
+    },
+    {
+      "id": "medium-partial-call",
+      "type": "single",
+      "difficulty": "medium",
+      "points": 3,
+      "stem": "下面代码的输出是？\n```python\nfrom functools import partial\n\ndef discount(price, rate=1.0):\n    return round(price * rate, 1)\n\nvip = partial(discount, rate=0.8)\nprint(vip(100), vip(100, rate=0.5))\n```",
+      "options": [
+        "`80.0 50.0`",
+        "`80.0 80.0`",
+        "`80.0 100.0`",
+        "`100.0 50.0`"
+      ],
+      "answer": 0,
+      "analysis": "`partial(discount, rate=0.8)` 返回一个预先固定关键字参数 `rate=0.8` 的偏函数对象，它不会立即执行 `discount`。调用 `vip(100)` 相当于 `discount(100, rate=0.8)`，得到 `round(80.0, 1)` 即 `80.0`；调用 `vip(100, rate=0.5)` 时传入的 `rate=0.5` 会覆盖预设值，得到 `round(50.0, 1)` 即 `50.0`。预设的关键字参数可以被覆盖；如果预设的是位置参数（如 `partial(f, 1)` 固定最左边的参数），调用时就不能在该位置重复传值，否则报 `TypeError`。"
+    },
+    {
+      "id": "hard-exception-chain",
+      "type": "single",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "下面代码的输出是？\n```python\nclass AppError(Exception):\n    pass\n\ndef run(data):\n    try:\n        value = int(data[\"count\"])\n    except KeyError as e:\n        raise AppError(\"缺少字段 count\") from e\n    except ValueError:\n        raise AppError(\"count 不是整数\")\n    return value\n\ntry:\n    run({})\nexcept Exception as e:\n    print(type(e).__name__, type(e.__cause__).__name__)\n```",
+      "options": [
+        "`AppError KeyError`",
+        "`AppError NoneType`",
+        "`KeyError AppError`",
+        "`ValueError KeyError`"
+      ],
+      "answer": 0,
+      "analysis": "`run({})` 执行 `data[\"count\"]` 时发生 `KeyError`，被 `except KeyError as e` 捕获；`raise AppError(\"缺少字段 count\") from e` 抛出新的 `AppError`，并把原异常显式设置为它的 `__cause__`。最外层 `except Exception as e` 捕获到的就是 `AppError`，它的 `__cause__` 是 `KeyError`，因此打印 `AppError KeyError`。若写 `raise AppError(...) from None`，`__cause__` 为 `None`，traceback 中不再显示原异常；`except ValueError` 分支只在 `int(...)` 转换失败（例如 `{\"count\": \"abc\"}`）时才会进入。"
+    },
+    {
+      "id": "hard-mixed-multiple",
+      "type": "multiple",
+      "difficulty": "hard",
+      "points": 4,
+      "stem": "关于迭代器、生成器、装饰器、解包、文件与异常处理，下列说法正确的有？（多选）",
+      "options": [
+        "迭代器只能消费一次；`next([1, 2])` 会报 `TypeError`，必须先调用 `iter()` 得到迭代器",
+        "生成器表达式 `(x * 2 for x in range(3))` 创建时就会立即算出所有元素，因此支持 `len()` 和下标访问",
+        "`@deco` 装饰后的函数名指向 `deco(原函数)` 的返回值；wrapper 若只调用 `func(*args, **kwargs)` 而不 `return`，原函数的返回值就会丢失",
+        "`{**d1, **d2}` 中同名键由后者覆盖前者；而 `f(**d1, **d2)` 中同一形参同时收到两份值会抛出 `TypeError`",
+        "以 `\"a\"` 模式打开不存在的文件会报 `FileNotFoundError`；以 `\"w\"` 模式打开已存在的文件会保留原内容并在末尾写入",
+        "裸 `except:` 会捕获 `KeyboardInterrupt`、`SystemExit` 等 `BaseException`；只想兜底普通异常应写 `except Exception:`"
+      ],
+      "answer": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "analysis": "A 正确：能被 `for` 遍历的是可迭代对象；列表不是迭代器，`next()` 需要迭代器，得先 `iter([1, 2])`，而且迭代器耗尽后不能复用。B 错误：生成器表达式是惰性的，创建时不会计算元素，也没有 `len()` 和下标访问，要长度或索引应改用列表推导式。C 正确：`@deco` 等价于 `func = deco(func)`，通用的 wrapper 必须 `return func(*args, **kwargs)`，否则原函数的返回值会丢失。D 正确：字典字面量解包遇到同名键安静地由后者覆盖；函数调用时同一形参同时收到两份值属于错误，Python 直接报 `TypeError`。E 错误：`\"a\"` 模式在文件不存在时会新建文件，不会报错；`\"w\"` 会先清空已存在的文件再写入，原内容不会保留。F 正确：`KeyboardInterrupt`、`SystemExit` 直接继承 `BaseException` 而不是 `Exception`，裸 `except:` 会把它们一起捕获，导致 Ctrl+C 无法中断、`sys.exit()` 失效，`except Exception:` 才是普通异常的兜底。"
+    },
+    {
+      "id": "hard-context-manager-short",
+      "type": "short",
+      "difficulty": "hard",
+      "points": 0,
+      "stem": "说明为什么推荐用 `with open(...)` 代替手动 `open()` 后再 `close()`，上下文管理器的 `__enter__` 与 `__exit__` 如何工作。",
+      "reference": "**为什么用 `with`**：手动 `f = open(...)` 后必须记得调用 `f.close()`。如果读写中途抛出异常，`close()` 可能被跳过，缓冲区里尚未刷盘的内容会丢失，大量未关闭的文件还会耗尽文件描述符。用 `with open(...) as f:` 后，无论块内正常结束、执行 `return`/`break` 还是抛出异常，离开时都会自动调用 `f.close()`，把关闭操作交给解释器保证。\n\n**上下文管理器的协议**：`with` 后面的对象要实现两个特殊方法。进入 `with` 块时调用 `__enter__()`，它的返回值绑定到 `as` 后面的变量（文件对象返回自身）；离开 `with` 块时调用 `__exit__(exc_type, exc, tb)`，文件对象在这里关闭文件。块内正常结束时三个参数都是 `None`；块内抛出异常时，三个参数分别是异常类型、异常实例和 traceback。`__exit__` 返回假值（`None` 或 `False`）时异常继续向外传播，也就是说 `with` 本身不会吞异常，需要处理时仍要写 `try...except`；只有 `__exit__` 返回 `True` 才表示异常已被处理、不再向外抛出。\n\n**对比手动关闭**：手写 `try...finally` 也能保证调用 `close()`，但每处打开文件都要重复这段模板；`with` 把“打开—使用—清理”收拢成一个语句块，也让文件对象的生命周期一目了然。自己写类实现 `__enter__`/`__exit__` 就能自定义上下文管理器（例如加锁与解锁、计时开始与结束），标准库的 `contextlib.contextmanager` 也可以把生成器函数改写成上下文管理器。"
+    },
+    {
+      "id": "hard-score-generator-report",
+      "type": "code",
+      "language": "python",
+      "difficulty": "hard",
+      "points": 8,
+      "stem": "从标准输入读入若干名学生的成绩并生成报告：\n\n- 第一行是一个整数 `n`（`n >= 1`），表示后面有 `n` 行；\n- 接下来每行包含姓名和成绩两部分，用空白分隔（例如 `张三 80`）；\n- 定义异常类 `ScoreError(Exception)`，在 `__init__(self, name, raw)` 中调用 `super().__init__(...)` 并保存 `name` 和 `raw` 两个属性；\n- 写生成器函数 `parse(lines)`：逐行拆分；如果成绩不是整数，或不在 0–100 之间，就 `raise ScoreError(name, raw)`；否则 `yield (name, score)`；\n- 主程序用 `try / except / else / finally` 处理整个解析过程：\n  - `try` 中把全部结果收集成列表（只有取值时生成器才会真正运行）；\n  - 正常结束时（`else`）先输出 `共 N 人`，再输出 `平均分 X`（保留 1 位小数）；\n  - 出现 `ScoreError` 时输出 `输入有误: {name} {raw}`，不再输出人数和平均分；\n  - `finally` 最后输出 `检查结束`。\n\n输入示例：\n```text\n2\n张三 80\n李四 90\n```\n输出示例：\n```text\n共 2 人\n平均分 85.0\n检查结束\n```\n提示：可以用 `[input() for _ in range(n)]` 读入所有行，再把列表交给生成器 `parse` 处理。",
+      "starter": "class ScoreError(Exception):\n    def __init__(self, name, raw):\n        # 在这里补全：调用父类初始化，并保存 name、raw\n        ...\n\n\ndef parse(lines):\n    # 在这里补全：逐行解析，成绩不合法时 raise ScoreError(name, raw)\n    ...\n\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\n# 在这里补全：用 try / except / else / finally 收集结果并输出报告\n",
+      "answer": "class ScoreError(Exception):\n    def __init__(self, name, raw):\n        super().__init__(f\"{name} 的成绩不合法: {raw}\")\n        self.name = name\n        self.raw = raw\n\n\ndef parse(lines):\n    for line in lines:\n        name, raw = line.split()\n        try:\n            score = int(raw)\n        except ValueError:\n            raise ScoreError(name, raw)\n        if not 0 <= score <= 100:\n            raise ScoreError(name, raw)\n        yield name, score\n\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\ntry:\n    results = list(parse(lines))\nexcept ScoreError as e:\n    print(f\"输入有误: {e.name} {e.raw}\")\nelse:\n    print(f\"共 {len(results)} 人\")\n    average = sum(score for _, score in results) / len(results)\n    print(f\"平均分 {average:.1f}\")\nfinally:\n    print(\"检查结束\")\n",
+      "hint": "parse 中用 name, raw = line.split() 拆行；int(raw) 失败会抛 ValueError，可以捕获后 raise ScoreError(name, raw)。主程序用 results = list(parse(lines)) 触发遍历，把结果收集起来。",
+      "cases": [
+        {
+          "input": "2\n张三 80\n李四 90",
+          "output": "共 2 人\n平均分 85.0\n检查结束"
+        },
+        {
+          "input": "2\n张三 80\n王五 120",
+          "output": "输入有误: 王五 120\n检查结束"
+        },
+        {
+          "input": "1\n赵六 数学",
+          "output": "输入有误: 赵六 数学\n检查结束"
+        },
+        {
+          "input": "3\n钱七 60\n孙八 75\n周九 90",
+          "output": "共 3 人\n平均分 75.0\n检查结束",
+          "hidden": true
+        },
+        {
+          "input": "2\n吴十 59\n郑十一 60",
+          "output": "共 2 人\n平均分 59.5\n检查结束",
+          "hidden": true
+        },
+        {
+          "input": "1\n周九 100",
+          "output": "共 1 人\n平均分 100.0\n检查结束",
+          "hidden": true
+        }
+      ],
+      "analysis": "**异常类**：`ScoreError` 继承 `Exception`，`super().__init__(...)` 调用父类构造保存消息，再把 `name` 和 `raw` 保存为实例属性，方便在 `except` 中读取并格式化输出。\n\n**生成器 `parse`**：函数体含 `yield`，调用时不会执行，只有在 `list(...)` 或 `for` 真正取值时才逐行处理。`line.split()` 按空白拆分，因此可以处理多个连续空格；`int(raw)` 在 `raw` 不是整数时抛 `ValueError`，用 `try...except ValueError` 转成 `ScoreError`；再用 `0 <= score <= 100` 校验范围，注意包含 0 和 100 两个边界。生成器里的异常会在取值处出现，被外层的 `except ScoreError` 捕获。\n\n**四子句配合**：`try` 中 `results = list(parse(lines))` 一次性取出全部结果；若某一行不合法，`list()` 在取值时就会抛出 `ScoreError`，直接进入 `except`，输出 `输入有误: ...`，`else` 不执行；只有全部合法时才进入 `else`，计算并打印人数与平均分；无论哪种情况，`finally` 都会执行并打印 `检查结束`。以输入 `2`、`张三 80`、`李四 90` 为例：生成器依次产出 `(\"张三\", 80)`、`(\"李四\", 90)`，平均分 `(80 + 90) / 2 = 85.0`，输出 `共 2 人`、`平均分 85.0`、`检查结束`。若第二行是 `王五 120`，在取第二个元素时抛出 `ScoreError`，输出 `输入有误: 王五 120` 和 `检查结束`。\n\n**其他写法**：也可以在 `try` 中写 `for name, score in parse(lines): results.append((name, score))`，效果相同；如果在 `except` 中写 `raise` 重新抛出，`finally` 仍会先执行，然后异常继续向外传播。平均分要保持 1 位小数，使用 `f\"{average:.1f}\"` 即可。"
+    }
+  ]
+}
