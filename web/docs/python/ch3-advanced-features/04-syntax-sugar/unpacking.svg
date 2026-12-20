@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 412" width="720" height="412" role="img" aria-labelledby="title desc">
+  <title id="title">星号与双星号的四种使用场景</title>
+  <desc id="desc">左上：调用函数时，* 把列表等可迭代对象拆成位置实参，** 把字典等映射拆成关键字实参，可以同时写 f(1, *rest, key=2, **opts)。右上：在列表、元组、集合字面量里用 *a, *b 合并元素，在字典里用 {**d1, **d2} 合并键值，同名键后者覆盖前者。左下：函数定义处的 *args 把多余的位置实参打包成元组，**kwargs 把多余的关键字实参打包成字典。右下：赋值时的 first, *middle, last 把中间剩余元素收集成列表，同一层目标序列中带星号的目标只能有一个。</desc>
+  <style>
+    .tt { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    .mono { font-family: "Cascadia Mono", Consolas, Monaco, monospace; }
+    .title { font-size: 14px; font-weight: 700; fill: #17332e; }
+    .panel-title { font-size: 12px; font-weight: 700; }
+    .code { font-size: 11px; fill: #17332e; }
+    .code-sm { font-size: 10px; fill: #17332e; }
+    .note { font-size: 10.5px; fill: #5c6f6b; }
+    .badge { font-size: 10px; font-weight: 700; }
+  </style>
+
+  <rect x="1" y="1" width="718" height="410" rx="18" fill="#fbfdfc" stroke="#ccdcd7"/>
+  <text class="tt title" x="24" y="30">* 与 ** 的四种出场方式</text>
+
+  <!-- ① 调用时解包 -->
+  <rect x="16" y="44" width="338" height="156" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="68" fill="#0a7669">① 调用时：拆成实参</text>
+  <text class="tt mono code" x="30" y="92">order(*["拿铁", "大杯"])</text>
+  <text class="tt mono code" x="30" y="114">make_user(**{"name": "小林"})</text>
+  <text class="tt note" x="30" y="138">* 把可迭代对象拆成位置实参；** 把映射拆成关键字实参。</text>
+  <text class="tt note" x="30" y="156">** 的键必须是字符串；同一形参重复传值会报 TypeError。</text>
+  <text class="tt mono code-sm" x="30" y="180">f(1, *rest, key=2, **opts)</text>
+
+  <!-- ② 字面量里合并 -->
+  <rect x="366" y="44" width="338" height="156" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt panel-title" x="380" y="68" fill="#9a5a12">② 字面量里：合并成新容器</text>
+  <text class="tt mono code" x="380" y="94">[*a, *b]</text>
+  <text class="tt mono code" x="478" y="94">(*a, *b)</text>
+  <text class="tt mono code" x="580" y="94">{*a, *b}</text>
+  <text class="tt note" x="380" y="112">列表 list</text>
+  <text class="tt note" x="478" y="112">元组 tuple</text>
+  <text class="tt note" x="580" y="112">集合 set</text>
+  <text class="tt mono code" x="380" y="138">{**d1, **d2}  → 字典，同名键后者覆盖前者</text>
+  <text class="tt note" x="380" y="158">合并只做浅拷贝；{*d} 得到的是键的集合，不是字典。</text>
+  <text class="tt badge" x="380" y="180" fill="#9a5a12">结果是新容器，原来的 a、b、d1 不受影响</text>
+
+  <!-- ③ 定义时打包 -->
+  <rect x="16" y="212" width="338" height="156" rx="12" fill="#fff8eb" stroke="#e2bd7c" stroke-width="1.5"/>
+  <text class="tt panel-title" x="30" y="236" fill="#9a5a12">③ 定义时：把多余实参打包</text>
+  <text class="tt mono code" x="30" y="262">def f(first, *args, **kwargs):</text>
+  <text class="tt note" x="30" y="286">*args 收集多余的位置实参 → 元组 tuple</text>
+  <text class="tt note" x="30" y="308">**kwargs 收集多余的关键字实参 → 字典 dict</text>
+  <text class="tt mono code-sm" x="30" y="334">f(1, 2, 3, x=4)</text>
+  <text class="tt note" x="30" y="356">→ first=1，args=(2, 3)，kwargs={'x': 4}</text>
+
+  <!-- ④ 赋值时扩展解包 -->
+  <rect x="366" y="212" width="338" height="156" rx="12" fill="#eef9f6" stroke="#8fd0c2" stroke-width="1.5"/>
+  <text class="tt panel-title" x="380" y="236" fill="#0a7669">④ 赋值时：星号目标收集剩余元素</text>
+  <text class="tt mono code-sm" x="380" y="262">first, *middle, last = [10, 20, 30, 40]</text>
+  <text class="tt note" x="380" y="284">→ first=10，middle=[20, 30]，last=40</text>
+  <text class="tt mono code-sm" x="380" y="312">*head, tail = "ABCD"</text>
+  <text class="tt note" x="380" y="334">→ head=['A', 'B', 'C']，tail='D'</text>
+  <text class="tt badge" x="380" y="358" fill="#0a7669">同一层只能有一个星号目标，收集结果总是列表</text>
+
+  <text class="tt note" x="24" y="396">口诀：调用时拆开、定义时打包、字面量里合并；* 管位置 / 元素，** 管关键字 / 键值对。</text>
+</svg>
