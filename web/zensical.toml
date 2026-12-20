@@ -72,6 +72,7 @@ nav = [
       { "4.5　并行程序设计" = "python/ch4-advanced-applications/05-parallel-programming/index.md" },
       { "4.6　GUI 编程" = "python/ch4-advanced-applications/06-gui-programming/index.md" },
       { "4.7　多领域应用" = "python/ch4-advanced-applications/07-multidomain-applications/index.md" },
+      { "第4单元测试" = "python/ch4-advanced-applications/08-unit-test/index.md" },
     ] },
   ] },
 ]
