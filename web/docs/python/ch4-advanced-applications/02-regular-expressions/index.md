@@ -735,46 +735,52 @@ print(bool(re.fullmatch(r"1[3-9]\d{9}", "13800138000")))
 
     补全后的执行过程：`search` 定位日期并捕获三组；`findall` 找到列表中唯一的手机号；`sub` 用分组引用把手机号中间四位脱敏；`fullmatch` 校验整串手机号并返回 `True`。
 
-**2.** 补全日志解析与替换程序，使程序输出：
+**2.** 某程序把预测结果写成带 `<br>` 标签的文本，每条形如 `The predicted folding rate: log(Kf) = -0.7585/sec.<br>'`。补全程序，从多行文本中提取所有折叠速率（形如 `-0.7585/sec`，其他记录可能没有小数点或负号），使程序输出：
 
 ```text
-2026-12-20 ERROR
-2026-12-21 INFO
-error 与 info 都改成小写
-True
+['-0.7585/sec', '0.3421/sec', '-2/sec', '1/sec']
+-0.7585/sec
 ```
 
 需要补全 **4 处 `___`**。其余代码已锁定：
 
-<div class="py-run" data-py-run data-title="代码填空：finditer、命名分组、sub 函数与 fullmatch 标志" data-py-answer>
+<div class="py-run" data-py-run data-title="代码填空：compile、findall、search 与 group" data-py-answer>
 <script type="text/x-python">
 import re
 
-log = "2026-12-20 ERROR timeout\n2026-12-21 INFO ok"
-pat = re.compile(r"(?P<date>\d{4}-\d{2}-\d{2})\s+(?P<level>[A-Z]+)")
-for m in pat.___(log):                                    # ①
-    print(m.group("date"), m.___("level"))                # ②
-print(re.sub(r"[A-Z]+", ___, "ERROR 与 INFO 都改成小写"))  # ③
-print(bool(re.___(r"info", "INFO", re.I)))                # ④
+text = (
+    "The predicted folding rate: log(Kf) = -0.7585/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = 0.3421/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = -2/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = 1/sec.<br>'"
+)
+pat = re.compile(r"log\(Kf\) = (___)")    # ①
+print(pat.___(text))                      # ②
+m = pat.___(text)                         # ③
+print(m.___(1))                           # ④
 </script>
 <script type="text/x-python" data-py-answer>
 import re
 
-log = "2026-12-20 ERROR timeout\n2026-12-21 INFO ok"
-pat = re.compile(r"(?P<date>\d{4}-\d{2}-\d{2})\s+(?P<level>[A-Z]+)")
-for m in pat.finditer(log):
-    print(m.group("date"), m.group("level"))
-print(re.sub(r"[A-Z]+", lambda m: m.group().lower(), "ERROR 与 INFO 都改成小写"))
-print(bool(re.fullmatch(r"info", "INFO", re.I)))
+text = (
+    "The predicted folding rate: log(Kf) = -0.7585/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = 0.3421/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = -2/sec.<br>'\n"
+    "The predicted folding rate: log(Kf) = 1/sec.<br>'"
+)
+pat = re.compile(r"log\(Kf\) = (-?\d+(?:\.\d+)?/sec)")
+print(pat.findall(text))
+m = pat.search(text)
+print(m.group(1))
 </script>
 </div>
 
 ??? question "代码填空 2 参考答案与解析"
     **四处答案**：
 
-    1. `pat.___(log)` 填 **`finditer`**：循环体里每次都用 `m.group(...)` 读取命名分组，说明 `m` 必须是 `Match` 对象。`finditer` 返回 `Match` 对象的迭代器；`findall` 只会返回列表（这里有两个分组，元素是元组），没有 `group` 方法；`search` 只返回第一处，循环只能执行一次。
-    2. `m.___("level")` 填 **`group`**：通过命名分组名读取匹配内容，`m.group("level")` 得到 `ERROR` 或 `INFO`。对应的 `m.groups()` 是按顺序返回所有分组的元组，`m.groupdict()` 返回全部命名分组的字典，都不能直接接收 `"level"` 参数取单个值。
-    3. `re.sub(r"[A-Z]+", ___, ...)` 填 **`lambda m: m.group().lower()`**：`re.sub` 的第二个参数可以是函数，函数接收 `Match` 对象并返回替换字符串；这里把匹配到的连续大写字母整体转成小写，`ERROR` → `error`、`INFO` → `info`。也可以定义具名函数 `def lower(m): return m.group().lower()` 后传入函数名。
-    4. `re.___(...)` 填 **`fullmatch`**：判断 `"INFO"` 是否整体匹配模式 `r"info"`，并且传入了 `re.I` 忽略大小写，所以 `bool(fullmatch(...))` 为 `True`。`search` 在这里碰巧也能匹配，但 `fullmatch` 才是整串校验的标准写法；`match` 也能匹配开头，同样不如 `fullmatch` 明确。
+    1. `re.compile(r"log\(Kf\) = (___)")` 填 **`-?\d+(?:\.\d+)?/sec`**：括号内是完整的捕获组模式，整体匹配一个折叠速率。`-?` 表示负号可有可无（注意是 `-?`，不是字面量 `-`）；`\d+` 匹配整数部分的一位或多位数字；`(?:\.\d+)?` 匹配“小数点 + 至少一位数字”，整体可有可无，这里用 `(?:...)` 只分组不捕获，避免多出一个捕获组；最后是字面量 `/sec`。这样 `-0.7585/sec`、`0.3421/sec`、`-2/sec`、`1/sec` 四种写法都能匹配。常见错误是把负号和小数点写死：`-\d+\.\d+/sec` 只能匹配 `-0.7585/sec` 一条，其余三条全漏；`\d+\.\d+/sec` 只认“数字.数字”，会漏掉带负号的 `-0.7585/sec`（若不加前缀单独搜，还会从 `-0.7585/sec` 里截出 `0.7585/sec`，把负号丢掉），也漏掉 `-2/sec` 和 `1/sec`，只剩 `['0.3421/sec']`。也可以写成 `[-+]?\d+(?:\.\d+)?/sec`（同时允许正负号）或 `-?\d+\.?\d*/sec`（本题数据上结果相同，但会接受 `1./sec` 这类不规范的写法）。
+    2. `pat.___(text)` 填 **`findall`**：`pat.findall(text)` 返回所有不重叠匹配组成的列表。模式里只有一个捕获组，所以列表元素是每个捕获组的内容，即四条速率字符串，输出 `['-0.7585/sec', '0.3421/sec', '-2/sec', '1/sec']`。
+    3. `pat.___(text)` 填 **`search`**：`pat.search(text)` 从头扫描整个字符串，返回第一处匹配的 `Match` 对象。不能用 `match`——它只从字符串开头匹配，而文本开头是 `The predicted...`，只会得到 `None`。
+    4. `m.___(1)` 填 **`group`**：`m.group(1)` 按序号读取第 1 个捕获组，得到 `-0.7585/sec`。`m.group()` 或 `m.group(0)` 返回整个匹配 `log(Kf) = -0.7585/sec`，`m.groups()` 返回所有捕获组的元组。
 
-    补全后的执行过程：`finditer` 逐条遍历两行日志，每次取 `Match` 对象并读取 `date`、`level` 两个命名分组；`sub` 用函数把大写单词改成小写；最后 `fullmatch` 配合 `re.I` 验证大小写不敏感的整串匹配，输出 `True`。
+    补全后的执行过程：`re.compile` 预编译模式；`findall` 一次取出四条速率组成列表；`search` 找到第一处匹配并返回 `Match` 对象，再用 `group(1)` 读出捕获组，输出 `-0.7585/sec`。
