@@ -22,7 +22,7 @@ hello-notes 是一个中文 Zensical 教程站点，目前包含**生物信息�
 ## 编辑和构建
 
 - `docs/bioinformatics/ch0-introduction/`、`ch1-databases/`、`ch2-alignment/` 按章存放生物信息学页面；章内每一篇文章占一个带序号前缀的文件夹（如 `ch0-introduction/01-bioinformatics-basics/index.md`），页面专用资源（图片等）与该页的 `index.md` 放在同一级目录。
-- `docs/python/` 按单元存放 Python 语言编程页面：`ch0-preface/01-python-introduction/index.md` 是课程大纲页，归入「前言」章节；`ch1-language-basics/` 是第1单元 语言基础（01–08），`ch2-oop-modules/` 是第2单元 面向对象与模块（01–05）。每单元、每篇文章各建一个带序号前缀的文件夹，页面专用资源与该页 `index.md` 同级存放。
+- `docs/python/` 按单元存放 Python 语言编程页面：`ch0-preface/01-python-introduction/index.md` 是课程大纲页，归入「前言」章节；`ch1-language-basics/` 是第1单元 语言基础（01–08），`ch2-oop-modules/` 是第2单元 面向对象与模块（01–06）。每单元、每篇文章各建一个带序号前缀的文件夹，页面专用资源与该页 `index.md` 同级存放。
 - `docs/assets/` 存放多页共用的公共资源（样式、交互脚本、比对动画脚本、评论与表情、Python 在线运行器等）；页面私有资源不要放这里。`docs/assets/alignment.css` 同时定义侧栏顶层学科图标（生物信息学用 DNA 图标，Python 用品牌标志），新增学科时在这里补充对应规则。
 - `docs/index.md` 是站点入口页，访问根路径时目前自动跳转到生物信息学首篇文章 `bioinformatics/ch0-introduction/01-bioinformatics-basics/index.html`。
 - `docs/assets/alignment.js` 计算线性缺口模型下的动态规划矩阵和一条最优回溯路径。算法页和实验页共用填表动画。实验可输入两条最多 20 个碱基的 DNA 序列，计算在浏览器中完成。
