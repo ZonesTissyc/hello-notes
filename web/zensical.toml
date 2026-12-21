@@ -31,6 +31,10 @@ nav = [
       { "2.5　比对实验" = "bioinformatics/ch2-alignment/05-lab/index.md" },
       { "2.6　算法实现" = "bioinformatics/ch2-alignment/06-implementation/index.md" },
     ] },
+    { "第3章　多序列比对与分子进化" = [
+      { "3.1　多序列比对：为什么做，怎样做" = "bioinformatics/ch3-msa-evolution/01-msa-introduction/index.md" },
+      { "3.2　SP模型" = "bioinformatics/ch3-msa-evolution/02-sp-model/index.md" },
+    ] },
   ] },
   { "Python 语言编程" = [
     { "第0章　前言" = [
