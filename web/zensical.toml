@@ -96,3 +96,7 @@ scheme = "slate"
 primary = "teal"
 accent = "teal"
 toggle = { icon = "material/brightness-4", name = "切换到浅色模式" }
+
+# 访问 /python 时跳转到 Python 第一篇文章
+[project.plugins.redirects]
+redirect_maps = { "python/index.md" = "python/ch0-preface/01-python-introduction/index.md" }
