@@ -59,6 +59,22 @@
   gap: .1rem;
 }
 
+/* 个人博客入口使用博客头像（圆形） */
+.md-header__avatar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md-header__avatar {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, .4);
+}
+
 .md-typeset .seq-alignment {
   --seq-base-size: clamp(1.5rem, 7vw, 2.35rem);
   --seq-row-gap: .52rem;
