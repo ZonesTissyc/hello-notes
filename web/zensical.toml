@@ -1,6 +1,8 @@
 [project]
 site_name = "hello-notes"
 site_description = "多学科学习笔记与教程：从测序和生物数据库到双序列比对"
+repo_url = "https://github.com/ZonesTissyc/hello-notes"
+repo_name = "ZonesTissyc/hello-notes"
 use_directory_urls = false
 extra_css = ["assets/alignment.css", "assets/katex/katex.min.css", "assets/waline-3.16.3/waline.css", "assets/comments.css?v=2", "assets/python-runner.css", "assets/quiz/quiz.css"]
 extra_javascript = ["assets/alignment.js", "assets/python-code-editor.js", "assets/python-runner.js", "assets/quiz/python-adapter.js", "assets/quiz/quiz.js", "assets/katex/katex.min.js", "assets/katex/auto-render.min.js", "assets/math.js"]

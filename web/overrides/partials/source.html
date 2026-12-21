@@ -1,0 +1,11 @@
+{#- 页眉右上角外链图标：GitHub 仓库与个人博客（覆盖主题自带的仓库链接） -#}
+<div class="md-header__links">
+  <a href="https://github.com/ZonesTissyc/hello-notes" title="GitHub 仓库" aria-label="GitHub 仓库"
+     class="md-header__button md-icon" target="_blank" rel="noopener noreferrer">
+    {% include ".icons/fontawesome/brands/github.svg" %}
+  </a>
+  <a href="https://blog.ztcdream.com/" title="个人博客" aria-label="个人博客"
+     class="md-header__button md-header__avatar-link" target="_blank" rel="noopener noreferrer">
+    <img class="md-header__avatar" src="{{ 'assets/blog-avatar.png' | url }}" alt="" width="24" height="24" loading="lazy">
+  </a>
+</div>
