@@ -4,8 +4,8 @@ site_description = "多学科学习笔记与教程：从测序和生物数据库
 repo_url = "https://github.com/ZonesTissyc/hello-notes"
 repo_name = "ZonesTissyc/hello-notes"
 use_directory_urls = false
-extra_css = ["assets/alignment.css", "assets/katex/katex.min.css", "assets/waline-3.16.3/waline.css", "assets/comments.css?v=2", "assets/python-runner.css", "assets/quiz/quiz.css"]
-extra_javascript = ["assets/alignment.js", "assets/python-code-editor.js", "assets/python-runner.js", "assets/quiz/python-adapter.js", "assets/quiz/quiz.js", "assets/katex/katex.min.js", "assets/katex/auto-render.min.js", "assets/math.js"]
+extra_css = ["assets/alignment.css", "assets/msa-animations.css", "assets/katex/katex.min.css", "assets/waline-3.16.3/waline.css", "assets/comments.css?v=2", "assets/python-runner.css", "assets/quiz/quiz.css"]
+extra_javascript = ["assets/alignment.js", "assets/msa-animations.js", "assets/python-code-editor.js", "assets/python-runner.js", "assets/quiz/python-adapter.js", "assets/quiz/quiz.js", "assets/katex/katex.min.js", "assets/katex/auto-render.min.js", "assets/math.js"]
 nav = [
   { "生物信息学" = [
     { "第0章　绪论" = [
@@ -34,6 +34,12 @@ nav = [
     { "第3章　多序列比对与分子进化" = [
       { "3.1　多序列比对：为什么做，怎样做" = "bioinformatics/ch3-msa-evolution/01-msa-introduction/index.md" },
       { "3.2　SP模型" = "bioinformatics/ch3-msa-evolution/02-sp-model/index.md" },
+      { "3.3　多维动态规划与搜索空间缩减" = "bioinformatics/ch3-msa-evolution/03-multidimensional-dp/index.md" },
+      { "3.4　星形比对、树形比对与AA合并" = "bioinformatics/ch3-msa-evolution/04-star-tree/index.md" },
+      { "3.5　渐进式比对与ClustalW" = "bioinformatics/ch3-msa-evolution/05-progressive-clustalw/index.md" },
+      { "3.6　T-Coffee：利用一致性改进比对" = "bioinformatics/ch3-msa-evolution/06-t-coffee/index.md" },
+      { "3.7　经典MUSCLE：快速初始比对与迭代改进" = "bioinformatics/ch3-msa-evolution/07-muscle/index.md" },
+      { "3.8　一致序列、模式与概型" = "bioinformatics/ch3-msa-evolution/08-profiles/index.md" },
     ] },
   ] },
   { "Python 语言编程" = [
